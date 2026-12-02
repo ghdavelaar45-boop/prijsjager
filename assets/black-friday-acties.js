@@ -25,6 +25,26 @@ const fmt=date=>new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',day
 function render(promotions){
  const now=Date.now(),active=promotions.filter(x=>Date.parse(x.startAt)<=now&&now<Date.parse(x.endAt)),upcoming=promotions.filter(x=>now<Date.parse(x.startAt));
  list.replaceChildren();
+ if(list.hasAttribute('data-product-actions')){
+  const cardFor=(offer,group)=>{
+   const shop=shops[offer.shop],card=el('article',undefined,'deal');
+   card.append(el('span',group,'state'),el('h3',offer.title),el('p',offer.detail),el('p','Geldig: '+fmt(offer.startAt)+' t/m '+fmt(Date.parse(offer.endAt)-60000)+' (Nederlandse tijd)','period'));
+   if(group==='Actief'&&offer.code)card.append(el('p','Kortingscode: '+offer.code,'code'));
+   const a=el('a','Bekijk assortiment bij '+shop.name,'button');a.href=shop.href;card.append(a);return card;
+  };
+  active.sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt)||Date.parse(b.endAt)-Date.parse(a.endAt));
+  upcoming.sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));
+  if(!active.length)list.append(el('p','Momenteel zijn er geen bevestigde actieve kortingen.','muted'));
+  for(const offer of active)list.append(cardFor(offer,'Actief'));
+  if(upcoming.length){
+   const details=el('details',undefined,'upcomingActions');
+   details.append(el('summary',upcoming.length+' aangekondigde acties bekijken'));
+   for(const offer of upcoming)details.append(cardFor(offer,'Binnenkort'));
+   list.append(details);
+  }
+  status.textContent=active.length+' actuele '+(active.length===1?'actie':'acties')+' · '+upcoming.length+' aangekondigd. Controleer altijd de winkelvoorwaarden.';
+  return;
+ }
  for(const [key,shop] of Object.entries(shops)){
   const section=el('section',undefined,'shop');section.append(el('h2',shop.name));
   const current=active.filter(x=>x.shop===key),soon=upcoming.filter(x=>x.shop===key);
