@@ -95,6 +95,92 @@
       "detail": "Op geselecteerde laptops, desktops, monitoren, gamingproducten en accessoires. Korting wordt bij Acer automatisch in de winkelwagen verwerkt. Controleer daar de actuele prijs en beschikbaarheid.",
       "startAt": "2026-11-30T08:00:00+01:00",
       "endAt": "2026-12-01T09:00:00+01:00"
+    },
+    {
+      "id": "acer-kerst-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer kerstdeals: tot € 500 korting",
+      "detail": "Op geselecteerde laptops, desktops, monitoren, gamingproducten en accessoires. Korting automatisch in de winkelwagen.",
+      "startAt": "2026-12-01T09:00:00+01:00",
+      "endAt": "2027-01-05T09:00:00+01:00"
+    },
+    {
+      "id": "acer-refurbished-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op gecertificeerde refurbished producten",
+      "detail": "Controleer de actievoorwaarden bij Acer.",
+      "startAt": "2026-12-01T09:00:00+01:00",
+      "endAt": "2026-12-04T09:00:00+01:00",
+      "code": "RFB10"
+    },
+    {
+      "id": "acer-mystery-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: extra mysteriekorting tot 10%",
+      "detail": "Controleer de uiteindelijke korting bij Acer.",
+      "startAt": "2026-12-04T15:00:00+01:00",
+      "endAt": "2026-12-08T09:00:00+01:00",
+      "code": "MYSTERY"
+    },
+    {
+      "id": "acer-weekend-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 5% extra korting",
+      "detail": "Geldige periode volgens de correctiemail van 1 december. Controleer de winkelvoorwaarden.",
+      "startAt": "2026-12-11T15:00:00+01:00",
+      "endAt": "2026-12-15T09:00:00+01:00",
+      "code": "WEEKEND5"
+    },
+    {
+      "id": "acer-gpu-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op SSD’s en grafische kaarten",
+      "detail": "Controleer de deelnemende artikelen bij Acer.",
+      "startAt": "2026-12-15T09:00:00+01:00",
+      "endAt": "2026-12-18T09:00:00+01:00",
+      "code": "GPU10"
+    },
+    {
+      "id": "acer-m365-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: Microsoft 365 Personal inbegrepen bij pc-aankoop",
+      "detail": "Korting wordt automatisch verrekend in de winkelwagen. Controleer de voorwaarden bij Acer.",
+      "startAt": "2026-12-18T15:00:00+01:00",
+      "endAt": "2026-12-22T09:00:00+01:00"
+    },
+    {
+      "id": "acer-save-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op artikelen buiten de sale",
+      "detail": "Geldige periode volgens de correctiemail van 1 december.",
+      "startAt": "2026-12-25T15:00:00+01:00",
+      "endAt": "2026-12-29T09:00:00+01:00",
+      "code": "SAVE10"
+    },
+    {
+      "id": "smartphonehoesjes-kerst-2026",
+      "shop": "smartphonehoesjes",
+      "source": "awin",
+      "approved": true,
+      "title": "Smartphonehoesjes.nl: 15% kerstkorting",
+      "detail": "Volgens de officiële actievoorwaarden van Smartphonehoesjes.nl.",
+      "startAt": "2026-12-10T00:00:00+01:00",
+      "endAt": "2026-12-25T00:00:00+01:00",
+      "code": "XMAS15"
     }
   ]
 }
