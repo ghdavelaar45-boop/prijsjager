@@ -64,6 +64,25 @@ class SecurityTests(unittest.TestCase):
     def test_inline_handlers_and_new_external_scripts_rejected(self):
         for source in ['<img onerror="alert(1)">','<script src="https://evil.example/a.js"></script>']:
             with self.subTest(source=source), self.assertRaises(ValueError):security.policy(source)
+    def test_promotion_script_is_hash_pinned_and_generator_repairs_sri(self):
+        source=(ROOT.parent/'index.html').read_text()
+        src='/assets/black-friday-acties.js'
+        digest=security.local_digest(src)
+        self.assertIn('src="'+src+'" integrity="'+digest+'"', source)
+        self.assertIn("'"+digest+"'", security.policy(source))
+        self.assertNotIn('https://www.mijnkoophelder.nl'+src, security.policy(source))
+        changed=source.replace('integrity="'+digest+'"', 'integrity="sha256-invalid"', 1)
+        self.assertEqual(source, security.refresh_local_integrity(changed))
+        missing=source.replace(' integrity="'+digest+'"', '', 1)
+        with self.assertRaises(ValueError):
+            security.policy(missing)
+        self.assertEqual(security.policy(source), security.policy(security.refresh_local_integrity(missing)))
+        unknown=source.replace(src, '/assets/unreviewed.js', 1)
+        with self.assertRaises(ValueError):
+            security.policy(security.refresh_local_integrity(unknown))
+        duplicate=source.replace('</head>', '<script src="'+src+'" integrity="'+digest+'"></script></head>', 1)
+        with self.assertRaises(ValueError):
+            security.policy(duplicate)
     def test_local_script_integrity_is_required(self):
         source=(ROOT.parent/'index.html').read_text()
         for changed in [source.replace('integrity="sha256-', 'integrity="sha256-invalid', 1),

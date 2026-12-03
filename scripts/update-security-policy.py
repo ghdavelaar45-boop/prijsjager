@@ -1,6 +1,7 @@
 """Maintain the exact inline-script hashes in the static site's CSP.
 
-Run after any JavaScript edit; --check fails rather than silently relaxing CSP.
+Run after any JavaScript edit to refresh integrity attributes and CSP hashes.
+--check fails rather than silently relaxing CSP; new script paths require review.
 GitHub Pages does not apply _headers or server directives from this repository.
 """
 import argparse
@@ -35,16 +36,38 @@ class Scripts(HTMLParser):
             self.inline.append(''.join(self.current))
             self.current = None
 
+# Only these reviewed, same-origin scripts may execute on the home page.
+LOCAL_SCRIPTS = ['/assets/black-friday-acties.js', '/assets/acties.js',
+                 '/assets/awin-clickref.js', '/assets/kh-bezoekers.js']
+
+def local_digest(src):
+    return 'sha256-' + base64.b64encode(hashlib.sha256(
+        (Path(__file__).resolve().parents[1] / src.lstrip('/')).read_bytes()
+    ).digest()).decode()
+
+def refresh_local_integrity(source):
+    """Update SRI for reviewed paths only. Never authorize a new script."""
+    def update(match):
+        tag = match.group(0)
+        src = re.search(r'\ssrc="([^"]+)"', tag)
+        if not src or src.group(1) not in LOCAL_SCRIPTS:
+            return tag
+        digest = local_digest(src.group(1))
+        if re.search(r'\sintegrity="[^"]*"', tag):
+            return re.sub(r'\sintegrity="[^"]*"', ' integrity="' + digest + '"', tag)
+        return tag[:-1] + ' integrity="' + digest + '">'
+    return re.sub(r'<script\b[^>]*>', update, source)
+
 def policy(source):
     parsed = Scripts()
     parsed.feed(source)
     beacon = 'https://static.cloudflareinsights.com/beacon.min.js'
-    local_scripts = ['/assets/acties.js', '/assets/awin-clickref.js', '/assets/kh-bezoekers.js']
-    if parsed.external != local_scripts:
-        raise ValueError('Review new external scripts before allowing them')
+    if parsed.external != LOCAL_SCRIPTS:
+        raise ValueError('Review new external scripts before allowing them. '
+                         f'Expected {LOCAL_SCRIPTS!r}; found {parsed.external!r}')
     hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'" for s in parsed.inline]
-    for src in local_scripts:
-        digest = 'sha256-' + base64.b64encode(hashlib.sha256((Path(__file__).resolve().parents[1] / src.lstrip('/')).read_bytes()).digest()).decode()
+    for src in LOCAL_SCRIPTS:
+        digest = local_digest(src)
         if parsed.integrity[src] != digest:
             raise ValueError('Local script integrity does not match: ' + src)
         hashes.append("'" + digest + "'")
@@ -68,6 +91,8 @@ def main():
     args = ap.parse_args()
     path = Path(args.html)
     source = path.read_text(encoding='utf-8')
+    if not args.check:
+        source = refresh_local_integrity(source)
     # Keep charset first and the policy before all executable content/resources.
     source = re.sub(r'\n?<meta http-equiv="Content-Security-Policy"[^>]*>', '', source)
     source = re.sub(r'\n?<meta name="referrer"[^>]*>', '', source)
