@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - scripts/update-tradetracker-catalogs.py
+      - scripts/feed_retry.py
+      - scripts/test-feed-retry.py
+      - assets/black-friday-acties.js
       - scripts/update-security-policy.py
       - scripts/test-security.py
       - assets/awin-clickref.js
@@ -48,6 +51,7 @@ jobs:
         run: |
           python3 scripts/update-security-policy.py --check
           python3 scripts/test-security.py
+          python3 scripts/test-feed-retry.py
           python3 scripts/test-tradetracker-catalogs.py
           python3 scripts/test-shop-catalogs.py
           python3 scripts/test-product-matches.py

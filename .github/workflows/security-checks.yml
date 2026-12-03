@@ -6,17 +6,15 @@ on:
     paths:
       - '**.html'
       - 'scripts/**'
-      - 'assets/pastcheck-*'
-      - 'assets/catalog-shops.js'
-      - 'assets/accessoires-catalog.js'
+      - 'assets/**/*.js'
+      - 'data/acties.json'
       - '.github/workflows/**'
   pull_request:
     paths:
       - '**.html'
       - 'scripts/**'
-      - 'assets/pastcheck-*'
-      - 'assets/catalog-shops.js'
-      - 'assets/accessoires-catalog.js'
+      - 'assets/**/*.js'
+      - 'data/acties.json'
       - '.github/workflows/**'
 permissions:
   contents: read
@@ -32,6 +30,11 @@ jobs:
         run: |
           python3 scripts/update-security-policy.py --check
           python3 scripts/test-security.py
+          python3 scripts/test-feed-retry.py
+          python3 scripts/test-catalog-refresh-due.py
+          python3 scripts/test-tradetracker-catalogs.py
+          python3 scripts/test-shop-catalogs.py
+          node scripts/test-acties.cjs
           python3 scripts/test-product-matches.py
           node scripts/test-exact-prices.cjs
           node scripts/test-pastcheck.cjs

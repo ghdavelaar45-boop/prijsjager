@@ -5,6 +5,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from urllib.request import urlopen
+from feed_retry import retry_download
 ROOT=Path(__file__).resolve().parents[1]
 SHOPS={'hobo':('37535','2232033','www.hobo.nl','/tradetracker-redirect/'),'yorcom':('4837','253916','www.yorcom.nl','/shopping/'),'ep':('16964', '1944992', 'www.ep.nl', '/trade/'),'expert':('5515', '254727', 'www.expert.nl', '/tt/'),'bax':('1687', '2090520', 'www.bax-shop.nl', '/tradetracker/')}
 IMAGE_HOSTS={'ep': 'cdn.electronicpartner.io', 'expert': 'www.expert.nl', 'bax': 'static.bax-shop.nl'}
@@ -73,6 +74,12 @@ def build(data,shop,stamp=None):
  stamp=stamp or datetime.now(timezone.utc).isoformat()
  out['manifest.json']=json.dumps({'schema':2,'network':'tradetracker','merchantId':campaign,'publisherId':'518245','fetchedAt':stamp,'maxAgeHours':48,'count':len(items),'withPrices':sum(p[5] is not None for p in items),'withImages':sum(bool(p[3]) for p in items),'files':files},separators=(',',':')).encode()
  return out
+def download_feed(fid):
+ def attempt():
+  with urlopen('https://pf.tradetracker.net/?aid=518245&encoding=utf-8&type=json&fid='+fid+'&categoryType=2&additionalType=2',timeout=90) as r:
+   return r.read(100000001)
+ return retry_download(attempt, 'TradeTracker')
+
 def main():
  ap=argparse.ArgumentParser()
  for shop in SHOPS:ap.add_argument('--'+shop+'-file',dest=shop+'_file')
@@ -81,8 +88,7 @@ def main():
   local=getattr(a,shop+'_file')
   try:
    if local:raw=Path(local).read_bytes()
-   else:
-    with urlopen('https://pf.tradetracker.net/?aid=518245&encoding=utf-8&type=json&fid='+fid+'&categoryType=2&additionalType=2',timeout=90) as r:raw=r.read(100000001)
+   else:raw=download_feed(fid)
    if len(raw)>100000000:raise ValueError('Feed too large')
    data=json.loads(raw);pending[shop]=build(data,shop,stamp)
    if a.match_file:matches[shop]=list(match_rows(data,shop))

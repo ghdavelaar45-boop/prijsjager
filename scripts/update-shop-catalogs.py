@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit,urlunsplit,parse_qs,quote,unquote
 from urllib.request import Request,build_opener
 from urllib.error import HTTPError
+from feed_retry import retry_download
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('coolblue_prices',ROOT/'scripts/update-coolblue-prices.py');cb=importlib.util.module_from_spec(spec);spec.loader.exec_module(cb)
 SHOPS={'smartphonehoesjes':{'mid':'8261','fid':'20671','hosts':{'www.smartphonehoesjes.nl'}},'coolblue':{'mid':'85161','fid':'96636','hosts':{'image.coolblue.nl','coolblue.bynder.com'}},'acer':{'mid':'17133','fid':'36289','hosts':{'static2-ecemea.acer.com'}}}
@@ -75,10 +76,12 @@ def mobiel_phone(row):
  return True
 
 def download(url,limit):
- with build_opener(cb.SafeRedirect()).open(Request(url,headers={'User-Agent':'KoopHelder catalog updater'}),timeout=90) as response:
-  data=response.read(limit+1)
- if len(data)>limit:raise ValueError('Feed too large')
- return data
+ def attempt():
+  with build_opener(cb.SafeRedirect()).open(Request(url,headers={'User-Agent':'KoopHelder catalog updater'}),timeout=90) as response:
+   data=response.read(limit+1)
+  if len(data)>limit:raise ValueError('Feed too large')
+  return data
+ return retry_download(attempt, 'Awin')
 
 def mobiel_rows(base):
  cb.check_url(base)
