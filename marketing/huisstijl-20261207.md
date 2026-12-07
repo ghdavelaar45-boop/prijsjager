@@ -1,0 +1,3 @@
+# KoopHelder — huisstijl december 2026
+
+Donkerblauw #132e50, oranje #f5a623, donkeroranje op wit #bc5900. Woordlogo voor desktop en mobiel, KH-monogram voor sociale profielen en favicon. Gebruik originele toegestane winkel- en productbeelden, correcte gegevens, vaste marges en transparante affiliatevermeldingen. Geen gegenereerde productbeelden of verzonnen prijzen, beoordelingen en claims. Bestaande goedgekeurde commerciële Reels blijven ongewijzigd. Nieuwe commerciële formats pas gebruiken na schriftelijke toestemming van de betreffende winkel. De huisstijl is geen goedkeuring van een affiliatepartner.
