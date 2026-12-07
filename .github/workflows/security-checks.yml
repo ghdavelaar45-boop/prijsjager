@@ -39,4 +39,5 @@ jobs:
           node scripts/test-exact-prices.cjs
           node scripts/test-pastcheck.cjs
           node scripts/test-catalog-shops.cjs
+          node scripts/test-kitchen.cjs
 
