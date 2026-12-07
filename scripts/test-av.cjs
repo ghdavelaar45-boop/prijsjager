@@ -35,3 +35,14 @@ assert.equal(filterCtx.subtype({fullFeedSource:'coolblue',avGroup:'Soundbars'}),
 assert.ok(html.includes("loaded.filter(p=>p.avGroup).map"));
 for(const id of ['avDiscovery','kitchenDiscovery']){const section=html.match(new RegExp('<section[^>]*id="'+id+'"[\\s\\S]*?</section>'))[0];assert.ok(section.includes('class="kitchenActions"'));assert.ok(section.includes('class="kitchenAdvice"'));assert.ok(section.includes('class="primary"'));assert.ok(section.includes('class="secondary"'));}
 console.log('AV parity: same action classes, real aggregate product filter and AV guide verified.');
+
+const shopNav=html.match(/<nav class="shopBrowse"[\s\S]*?<\/nav>/)[0];
+assert.equal([...shopNav.matchAll(/<img\b/g)].length,10);
+assert.equal([...shopNav.matchAll(/<a\b/g)].length,10);
+assert.ok(html.indexOf('id="winkeloverzicht"')>html.indexOf('id="sectionOverlay"'));
+assert.ok(html.indexOf('id="winkeloverzicht"')<html.indexOf('id="footer"'));
+assert.ok(html.indexOf('id="grid"')<html.indexOf('id="winkeloverzicht"'));
+assert.ok(html.includes('href="#winkeloverzicht"'));
+assert.ok(html.includes("revealInPanel($('winkeloverzicht'))"));
+assert.ok(html.includes('#winkeloverzicht .shopBrowse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
+console.log('Retailer layout: ten original cards after catalog and before footer, with jump link.');
