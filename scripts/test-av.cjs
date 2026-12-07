@@ -19,3 +19,19 @@ assert.ok(Object.values(counts).filter(v=>v>0).length>=5,'At least five actual c
 for(const t of context.types)if(counts[t])assert.ok(images[t]>0,'Expected at least one merchant image for '+t);
 assert.ok(html.includes('renderKitchenPicks();renderPhotoPicks();'));
 console.log('AV product listings:',JSON.stringify(counts));console.log('AV images:',JSON.stringify(images));console.log('AV shops:',JSON.stringify(shops));
+
+assert.ok(html.includes('id="avGuideStart"'));
+assert.ok(html.includes('value="av"'));
+assert.ok(html.includes('data-elite-category="Beeld &amp; Geluid"'));
+const filterCode=html.match(/function avGroupForProduct\(p\)[\s\S]*?(?=function renderAudioTypes)/)[0];
+const filterCtx={category:'Beeld & Geluid',audioType:'Alle audio',avTypes:context.types};
+vm.runInNewContext(filterCode+'\nthis.matches=categoryMatches;this.subtype=subtypeMatches;',filterCtx);
+for(const type of context.types){const p={fullFeedSource:'coolblue',cat:context.category(type),avGroup:type};assert.ok(filterCtx.matches(p));assert.ok(filterCtx.subtype(p));}
+assert.equal(filterCtx.matches({fullFeedSource:'coolblue',cat:'Keukenapparatuur',avGroup:''}),false);
+assert.equal(filterCtx.matches({fullFeedSource:'coolblue',cat:'Audio',avGroup:''}),false);
+filterCtx.audioType='Soundbars';
+assert.equal(filterCtx.subtype({fullFeedSource:'coolblue',avGroup:'Speakers'}),false);
+assert.equal(filterCtx.subtype({fullFeedSource:'coolblue',avGroup:'Soundbars'}),true);
+assert.ok(html.includes("loaded.filter(p=>p.avGroup).map"));
+for(const id of ['avDiscovery','kitchenDiscovery']){const section=html.match(new RegExp('<section[^>]*id="'+id+'"[\\s\\S]*?</section>'))[0];assert.ok(section.includes('class="kitchenActions"'));assert.ok(section.includes('class="kitchenAdvice"'));assert.ok(section.includes('class="primary"'));assert.ok(section.includes('class="secondary"'));}
+console.log('AV parity: same action classes, real aggregate product filter and AV guide verified.');
