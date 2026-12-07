@@ -40,4 +40,5 @@ jobs:
           node scripts/test-pastcheck.cjs
           node scripts/test-catalog-shops.cjs
           node scripts/test-kitchen.cjs
+          node scripts/test-av.cjs
 
