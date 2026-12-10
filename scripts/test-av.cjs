@@ -35,3 +35,22 @@ assert.equal(filterCtx.subtype({fullFeedSource:'coolblue',avGroup:'Soundbars'}),
 assert.ok(html.includes("loaded.filter(p=>p.avGroup).map"));
 for(const id of ['avDiscovery','kitchenDiscovery']){const section=html.match(new RegExp('<section[^>]*id="'+id+'"[\\s\\S]*?</section>'))[0];assert.ok(section.includes('class="kitchenActions"'));assert.ok(section.includes('class="kitchenAdvice"'));assert.ok(section.includes('class="primary"'));assert.ok(section.includes('class="secondary"'));}
 console.log('AV parity: same action classes, real aggregate product filter and AV guide verified.');
+
+const shopNav=html.match(/<nav class="shopBrowse"[\s\S]*?<\/nav>/)[0];
+assert.equal([...shopNav.matchAll(/<img\b/g)].length,10);
+assert.equal([...shopNav.matchAll(/<a\b/g)].length,10);
+assert.ok(html.indexOf('id="winkeloverzicht"')>html.indexOf('id="sectionOverlay"'));
+assert.ok(html.indexOf('id="winkeloverzicht"')<html.indexOf('id="footer"'));
+assert.ok(html.indexOf('id="grid"')<html.indexOf('id="winkeloverzicht"'));
+assert.ok(html.includes('href="#winkeloverzicht"'));
+assert.ok(html.includes("revealInPanel($('winkeloverzicht'))"));
+assert.ok(html.includes('#winkeloverzicht .shopBrowse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
+console.log('Retailer layout: ten original cards after catalog and before footer, with jump link.');
+
+assert.ok(html.indexOf('id="khOffersTitle"')<html.indexOf('id="eliteDiscover"'));
+assert.ok(html.includes('id="hoofdmenu"><a href="/?pagina=producten">Producten</a>'));
+assert.ok(html.includes("['producten','keuzehulp','pastcheck','accessoires','koopgids','werkwijze','favorieten']"));
+const shopNames=[...shopNav.matchAll(/class="shopBrowseName">([^<]+)/g)].map(m=>m[1]);
+assert.deepEqual(shopNames,shopNames.slice().sort((a,b)=>a.localeCompare(b,'nl')));
+assert.ok(html.includes('@media(min-width:1100px){#homeContent .photoDiscovery .photoPicks{grid-template-columns:repeat(5,minmax(0,1fr))}}'));
+console.log('Responsive layout, alphabetical retailer cards and product-first menu verified.');
