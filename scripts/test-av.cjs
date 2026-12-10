@@ -66,3 +66,17 @@ assert.ok(html.includes('class="hero kh-start"'));
 assert.equal([...html.matchAll(/id="searchForm"/g)].length,1);
 assert.ok(html.includes('#homeContent .kh-start-grid{grid-template-columns:minmax(0,1fr)'));
 console.log('Compact start navigation: eight routes, product categories retained, desktop/mobile layout verified.');
+
+const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
+for(const page of compactPages){
+ const pageHtml=fs.readFileSync(page,'utf8');
+ assert.ok(pageHtml.includes('/assets/kh-compact-pages.css?v=20261210'),page+' compact style missing');
+ assert.ok(pageHtml.includes('class="kh-standalone'),page+' scope missing');
+}
+const compactCss=fs.readFileSync('assets/kh-compact-pages.css','utf8');
+assert.ok(compactCss.includes('--kh-content:1712.5px'));
+assert.ok(compactCss.includes('.kh-offers #actieLijst>.shop:has(.deal)'));
+assert.ok(compactCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
+assert.ok(html.includes('id="kh-compact-internal-dec10"'));
+assert.ok(html.includes('#sectionOverlay .sectionDialog,#detailModal .modalBox{width:100%;max-width:1712.5px}'));
+console.log('Compact width and menu styles are applied across all 15 linked pages.');
