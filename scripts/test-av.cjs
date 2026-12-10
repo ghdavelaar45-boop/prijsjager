@@ -56,7 +56,11 @@ assert.ok(html.includes('@media(min-width:1100px){#homeContent .photoDiscovery .
 console.log('Responsive layout, alphabetical retailer cards and product-first menu verified.');
 
 const startNav=html.match(/<nav class="kh-start-grid"[\s\S]*?<\/nav>/)[0];
-assert.equal([...startNav.matchAll(/class="kh-start-card"/g)].length,8);
+assert.equal([...startNav.matchAll(/class="kh-start-card"/g)].length,9);
+assert.ok(startNav.indexOf('id="shareHome"') > startNav.indexOf('href="#winkeloverzicht"'));
+assert.ok(startNav.includes('<button class="kh-start-card" id="shareHome" type="button" aria-haspopup="dialog"'));
+assert.ok(html.includes("$('shareHome').onclick=()=>khOpenShare('KoopHelder');"));
+assert.ok(html.includes("$('shareSite').onclick=()=>khOpenShare('KoopHelder');"));
 for(const href of ['/?pagina=producten','/black-friday.html','/?pagina=keuzehulp','/?pagina=pastcheck','/?pagina=accessoires','/?pagina=koopgids','#favorieten','#winkeloverzicht'])assert.ok(startNav.includes('href="'+href+'"'));
 assert.ok(html.indexOf('class="kh-start-grid"')<html.indexOf('id="khRouteStorage"'));
 assert.ok(html.includes('id="khRouteStorage" hidden'));
@@ -65,7 +69,7 @@ assert.ok(html.indexOf('id="kitchenDiscovery"')<html.indexOf('id="grid"'));
 assert.ok(html.includes('class="hero kh-start"'));
 assert.equal([...html.matchAll(/id="searchForm"/g)].length,1);
 assert.ok(html.includes('#homeContent .kh-start-grid{grid-template-columns:minmax(0,1fr)'));
-console.log('Compact start navigation: eight routes, product categories retained, desktop/mobile layout verified.');
+console.log('Compact start navigation: eight routes plus sharing, product categories retained, desktop/mobile layout verified.');
 
 const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
 for(const page of compactPages){
