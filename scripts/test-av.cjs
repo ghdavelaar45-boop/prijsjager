@@ -54,3 +54,15 @@ const shopNames=[...shopNav.matchAll(/class="shopBrowseName">([^<]+)/g)].map(m=>
 assert.deepEqual(shopNames,shopNames.slice().sort((a,b)=>a.localeCompare(b,'nl')));
 assert.ok(html.includes('@media(min-width:1100px){#homeContent .photoDiscovery .photoPicks{grid-template-columns:repeat(5,minmax(0,1fr))}}'));
 console.log('Responsive layout, alphabetical retailer cards and product-first menu verified.');
+
+const startNav=html.match(/<nav class="kh-start-grid"[\s\S]*?<\/nav>/)[0];
+assert.equal([...startNav.matchAll(/class="kh-start-card"/g)].length,8);
+for(const href of ['/?pagina=producten','/black-friday.html','/?pagina=keuzehulp','/?pagina=pastcheck','/?pagina=accessoires','/?pagina=koopgids','#favorieten','#winkeloverzicht'])assert.ok(startNav.includes('href="'+href+'"'));
+assert.ok(html.indexOf('class="kh-start-grid"')<html.indexOf('id="khRouteStorage"'));
+assert.ok(html.includes('id="khRouteStorage" hidden'));
+for(const id of ['eliteDiscover','avDiscovery','kitchenDiscovery'])assert.ok(html.indexOf('id="'+id+'"')>html.indexOf('id="producten"'));
+assert.ok(html.indexOf('id="kitchenDiscovery"')<html.indexOf('id="grid"'));
+assert.ok(html.includes('class="hero kh-start"'));
+assert.equal([...html.matchAll(/id="searchForm"/g)].length,1);
+assert.ok(html.includes('#homeContent .kh-start-grid{grid-template-columns:minmax(0,1fr)'));
+console.log('Compact start navigation: eight routes, product categories retained, desktop/mobile layout verified.');
