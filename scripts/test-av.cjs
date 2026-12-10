@@ -80,3 +80,16 @@ assert.ok(compactCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
 assert.ok(html.includes('id="kh-compact-internal-dec10"'));
 assert.ok(html.includes('#sectionOverlay .sectionDialog,#detailModal .modalBox{width:100%;max-width:1712.5px}'));
 console.log('Compact width and menu styles are applied across all 15 linked pages.');
+
+assert.ok(!html.includes('navigator.share'));
+assert.ok(html.includes('id="khShareDialog"'));
+assert.ok(html.includes("const url='https://www.mijnkoophelder.nl/'+(productId===undefined?'':'?product='+encodeURIComponent(productId))"));
+assert.ok(html.includes("copy.onclick=()=>khOpenShare(p.name+' | KoopHelder',p.id)"));
+const shareCode=html.match(/function khShareTargets\(title,url\)\{[\s\S]*?(?=function khOpenShare)/)[0];
+const shareCtx={};vm.runInNewContext(shareCode+'\nthis.targets=khShareTargets;',shareCtx);
+const shareUrl='https://www.mijnkoophelder.nl/?product=123';
+const shareLinks=Object.fromEntries(shareCtx.targets('Test & KoopHelder',shareUrl));
+assert.equal(Object.keys(shareLinks).length,8);
+for(const label of ['WhatsApp','Facebook','Telegram','LinkedIn','X','E-mail','SMS','Reddit'])assert.ok(shareLinks[label].includes(encodeURIComponent(shareUrl)),label);
+assert.ok(html.includes('href="https://www.instagram.com/direct/inbox/"'));
+console.log('Public sharing: canonical URLs, explicit destinations, no personal-device share picker.');
