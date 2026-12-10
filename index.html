@@ -716,8 +716,9 @@ body > .hero.kh-start,body:not(.sectionPageOpen):not(.detailPageOpen) > .hero.kh
   #footer .footerLayout{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 }
 @media(max-width:900px){
-  #footer{padding-top:16px;margin-top:14px}
-  #footer .footerLayout{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  #footer{padding-top:16px;margin-top:0;min-height:calc(100vh - 108px);min-height:calc(100dvh - 108px);display:flex;flex-direction:column;justify-content:flex-end}
+  #footer>.wrap{width:100%;margin-left:auto;margin-right:auto}
+  #footer .footerLayout{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:0;margin-bottom:0}
   #footer .footerIdentity{grid-column:1/-1}
   #footer .footerbrand{display:none}
   #footer .footerColumn h3{font-size:14px;margin:0 0 4px}
