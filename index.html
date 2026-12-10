@@ -660,6 +660,43 @@ body > .hero.kh-start,body:not(.sectionPageOpen):not(.detailPageOpen) > .hero.kh
   body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowse{margin-top:10px}
 }
 </style>
+<style id="kh-compact-internal-dec10">
+/* Only opened subpages: the approved landing page is unchanged. */
+#sectionOverlay .sectionDialog,#detailModal .modalBox{border-radius:5px}
+#sectionOverlay .sectionTop{border-radius:5px 5px 0 0;background:#f7f8fa;gap:12px}
+#sectionOverlay .sectionTopActions{gap:8px}
+#sectionOverlay .sectionMenuBtn,#sectionOverlay .sectionCloseBtn{min-height:44px;border-radius:5px}
+#sectionOverlay .sectionMenuChoice{background:white;border:1px solid var(--kh-line);border-radius:5px;min-height:76px;padding:12px 42px 12px 14px;gap:4px;color:var(--kh-navy)}
+#sectionOverlay .sectionMenuChoice:hover{background:#fafbfc;border-color:#8399b2}
+#sectionOverlay .sectionMenuChoice strong{font-size:17px;line-height:1.35}
+#sectionOverlay .sectionMenuChoice>span:not(.menuChoiceArrow){font-size:13px;line-height:1.45;color:var(--kh-muted)}
+#sectionBody .kh-catalog-discovery{margin:10px 0 14px}
+#sectionBody .editorialSteps{gap:12px;margin:14px 0}
+#sectionBody .editorialSteps article,#sectionBody .helpgrid article{padding:14px;border:1px solid var(--kh-line);border-radius:5px;background:white}
+#sectionBody .editorialSteps h3{margin:7px 0;font-size:17px}
+#sectionBody .guideResults{margin-top:16px;padding-top:14px}
+#sectionBody .fullCatalogFilters{margin:12px 0;gap:12px}
+#sectionBody .fullCatalogFilters+.catalogSearch{margin-top:14px}
+#sectionBody .pastFields,#sectionBody .guideForm{gap:12px}
+#sectionBody #actieLijst[data-product-actions]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sectionBody #actieLijst[data-product-actions]>.upcomingActions,#sectionBody #actieLijst[data-product-actions]>p{grid-column:1/-1}
+#sectionBody #actieLijst[data-product-actions] .deal{min-width:0;margin:0;padding:12px;border-radius:5px}
+#sectionBody #actieLijst[data-product-actions] .deal h3{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+#sectionBody #actieLijst[data-product-actions] .deal p{font-size:13px;line-height:1.45}
+@media(min-width:901px){
+  #sectionOverlay,#detailModal{padding:12px 0 0}
+  #sectionOverlay .sectionDialog,#detailModal .modalBox{width:100%;max-width:1712.5px}
+  #sectionOverlay .sectionTop{padding:11px 20px}
+  #sectionOverlay .sectionTop h1{font-size:clamp(23px,2.1vw,30px);margin:3px 0 0}
+  #sectionOverlay .sectionBody,#detailModal .modalContent{padding:16px 20px;min-height:0}
+  #sectionOverlay .sectionMenuOptions{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #sectionBody>.editorialPage{padding:0!important}
+  #sectionBody .editorialContact{margin:12px 0;padding:14px}
+  #sectionBody #producten .photoDiscovery,#sectionBody #producten .eliteDiscover{padding:14px;margin:12px 0}
+}
+@media(min-width:761px) and (max-width:900px){#sectionBody #actieLijst[data-product-actions]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#sectionOverlay .sectionTop{padding:12px 14px}#sectionOverlay .sectionBody,#detailModal .modalContent{padding:14px}#sectionOverlay .sectionMenuChoice{min-height:76px}#sectionBody #actieLijst[data-product-actions]{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head><body><a class="skipLink" href="#main-content">Ga naar de inhoud</a>
 <header class="top" id="top"><div class="wrap nav"><a aria-label="KoopHelder – terug naar boven" class="brand" href="#top"><img class="fullBrandLogo" src="/assets/koophelder-woordlogo-donker.svg" alt="KoopHelder – Helder vergeleken" width="560" height="138" decoding="async" fetchpriority="high"/></a><button aria-controls="sectionOverlay" aria-expanded="false" aria-label="Menu openen" class="mobileMenuButton" id="menuToggle" type="button">☰  Menu</button><nav aria-label="Hoofdnavigatie" class="navlinks" id="hoofdmenu"><a href="/?pagina=producten">Producten</a><a href="/?pagina=keuzehulp">Keuzehulp</a><a href="/?pagina=pastcheck">PastCheck</a><a href="/?pagina=accessoires">Accessoires</a><a href="/?pagina=koopgids">Koopgids</a><a href="/?pagina=werkwijze">Zo kiezen we</a><a href="#favorieten">Mijn bewaarde producten</a></nav></div></header>
 <section class="hero kh-start"><div class="wrap"><div class="kh-start-head"><h1 tabindex="-1">Wat zoek je?</h1><p>Vergelijk elektronica en keukenapparatuur bij aangesloten winkels.</p><form class="searchbar" id="searchForm" role="search"><input aria-label="Zoek producten" id="zoek" placeholder="Bijvoorbeeld Samsung Galaxy of laptop" type="search"/><button class="primary" type="submit">Zoeken</button></form></div></div></section>
