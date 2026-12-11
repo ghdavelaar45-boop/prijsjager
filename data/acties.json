@@ -134,7 +134,7 @@
       "source": "awin",
       "approved": true,
       "title": "Acer: 5% extra korting",
-      "detail": "Geldige periode volgens de correctiemail van 1 december. Controleer de winkelvoorwaarden.",
+      "detail": "5% extra korting met WEEKEND5 volgens de Acer-affiliatemail. Controleer deelnemende artikelen en de uiteindelijke winkelwagenprijs.",
       "startAt": "2026-12-11T15:00:00+01:00",
       "endAt": "2026-12-15T09:00:00+01:00",
       "code": "WEEKEND5"
@@ -181,6 +181,16 @@
       "startAt": "2026-12-10T00:00:00+01:00",
       "endAt": "2026-12-25T00:00:00+01:00",
       "code": "XMAS15"
+    },
+    {
+      "id": "acer-kerstlevering-dec-2026",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: bestellen voor kerst",
+      "detail": "Acer kondigt levering vóór kerstavond aan bij bestellingen vóór de aangegeven deadline. Controleer de verwachte leverdatum en voorraad bij Acer.",
+      "startAt": "2026-12-01T09:00:00+01:00",
+      "endAt": "2026-12-20T23:59:00+01:00"
     }
   ]
 }
