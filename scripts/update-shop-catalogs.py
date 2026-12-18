@@ -30,6 +30,26 @@ def acer_type(row):
  if re.search(r'\bssd\b|usb-stick',name):return 'Opslag'
  return {'Notebooks':'Laptops','Laptops':'Laptops','Tablets':'Tablets','Projectors':'Projectoren','Peripherals':'Randapparatuur'}.get(category,'Elektronica')
 
+
+def lg_type(row):
+ name=(row.get('product_name') or '').lower()
+ category=((row.get('product_type') or '')+' '+(row.get('merchant_category') or '')).lower()
+ text=name+' '+category
+ if re.search(r'\bmonitor\b|ultragear|ultrafine',text):return 'Monitoren'
+ if re.search(r'\bsoundbar\b|\bspeaker\b|xboom|tone free|earbuds|hoofdtelefoon|koptelefoon',text):return 'Audio'
+ if re.search(r'\b(?:oled|qned|nanocell)\b|\bsmart tv\b|\b(?:4k|8k)\b.*\btv\b|\btelevisie\b',text):return 'Televisies'
+ if re.search(r'was-droogcombinatie|wasdroogcombinatie|\bwasmachine\b|\bwasher\b',text):return 'Wasmachines'
+ if re.search(r'warmtepomp.?droger|\bdroger\b|\bdryer\b',text):return 'Drogers'
+ if re.search(r'\bkoelkast\b|koel-vries|refrigerator|instaview',text):return 'Koelkasten'
+ if re.search(r'\bvaatwasser\b|dishwasher',text):return 'Vaatwassers'
+ if re.search(r'\bmagnetron\b|microwave',text):return 'Magnetrons'
+ if re.search(r'\bstofzuiger\b|cordzero|vacuum',text):return 'Stofzuigers'
+ if re.search(r'\bairco\b|air conditioner|warmtepomp',text):return 'Klimaatbeheersing'
+ if re.search(r'\bstyler\b|stoomkast',text):return 'Kledingverzorging'
+ if re.search(r'\blaptop\b|gram pro|gram book',text):return 'Laptops'
+ if re.search(r'\bprojector\b|\bbeamer\b|cinebeam',text):return 'Projectoren'
+ return (row.get('product_type') or row.get('merchant_category') or '').strip() or 'Overige LG-producten'
+
 def dutch_plaza_type(row):
  category=(row.get('merchant_category') or '').split(' > ',1)[0].strip()
  name=row['product_name']
@@ -167,7 +187,7 @@ def build(raw,shop,stamp=None):
   price=cb.money(r.get('search_price'));delivery=cb.money(r.get('delivery_cost'))
   if r.get('currency')!='EUR' or price is None or price<=0:price=None
   stock=r.get('in_stock')=='1'
-  category='Smartphones' if shop=='mobielnl' else dutch_plaza_type(r) if shop=='dutchplaza' else acer_type(r) if shop=='acer' else ((r.get('product_type') or r.get('merchant_category')) if shop=='coolblue' else r.get('merchant_category') or '').strip() or 'Overige producten'
+  category='Smartphones' if shop=='mobielnl' else dutch_plaza_type(r) if shop=='dutchplaza' else acer_type(r) if shop=='acer' else lg_type(r) if shop=='lg' else ((r.get('product_type') or r.get('merchant_category')) if shop=='coolblue' else r.get('merchant_category') or '').strip() or 'Overige producten'
   items.append([r['product_name'].strip(),(r.get('brand_name') or '').strip() or ('Acer' if shop=='acer' else 'Overige merken'),category,image,pid,price,delivery,stock])
  if len(items)<(1 if cfg.get('optional') else 100):raise ValueError('Incomplete feed')
  items.sort(key=lambda p:p[0].casefold());out={};parts=[]
