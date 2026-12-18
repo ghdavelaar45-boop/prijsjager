@@ -11,6 +11,7 @@ spec=importlib.util.spec_from_file_location('coolblue_prices',ROOT/'scripts/upda
 SHOPS={'smartphonehoesjes':{'mid':'8261','fid':'20671','hosts':{'www.smartphonehoesjes.nl'}},'coolblue':{'mid':'85161','fid':'96636','hosts':{'image.coolblue.nl','coolblue.bynder.com'}},'acer':{'mid':'17133','fid':'36289','hosts':{'static2-ecemea.acer.com'}}}
 SHOPS['dutchplaza']={'mid':'127667','fid':'116143','hosts':{'cdn.webshopapp.com'},'optional':True}
 SHOPS['mobielnl']={'mid':'8373','hosts':{'www.mobiel.nl','mobiel-product.imgix.net','product.mobiel.nl'},'optional':True}
+SHOPS['lg']={'mid':'104943','hosts':{'www.lg.com'},'optional':True}
 COLUMNS=['aw_deep_link','product_name','aw_product_id','merchant_product_id','merchant_image_url','merchant_category','search_price','currency','delivery_cost','merchant_deep_link','merchant_id','brand_name','in_stock','condition','stock_status','product_type','large_image','alternate_image','merchant_thumb_url','ean','product_GTIN','upc','mpn']
 MAX_BYTES=160_000_000
 MOBIEL_COLUMNS=['merchant_id','merchant_deep_link','aw_deep_link','product_name','brand_name',
@@ -64,6 +65,34 @@ def mobiel_feed_ids(raw):
   if re.fullmatch(r'[0-9]+',fid) and fid not in ids:ids.append(fid)
  if not ids:raise ValueError('No active Mobiel.nl Awin feed found')
  return ids
+
+def active_feed_ids(raw,merchant):
+ data=raw.decode('utf-8-sig')
+ try: dialect=csv.Sniffer().sniff(data.splitlines()[0],delimiters=',;\t')
+ except (csv.Error,IndexError):raise ValueError('Unrecognized Awin feed list')
+ listing=csv.DictReader(io.StringIO(data),dialect=dialect);ids=[]
+ for entry in listing:
+  row={re.sub(r'[^a-z0-9]','',key.lower()):str(value or '').strip() for key,value in entry.items() if key is not None}
+  if (row.get('advertiserid') or row.get('merchantid'))!=merchant:continue
+  if row.get('membershipstatus','').lower() not in {'active','joined'}:continue
+  fmt=(row.get('datafeedformat') or '').lower()
+  if fmt and fmt not in {'awin','legacy'}:continue
+  fid=row.get('feedid') or row.get('datafeedid') or ''
+  if re.fullmatch(r'[0-9]+',fid) and fid not in ids:ids.append(fid)
+ if not ids:raise ValueError('No active Awin feed found')
+ return ids
+
+def awin_feed_listing(base):
+ cb.check_url(base);parts=urlsplit(base).path.split('/')
+ if 'apikey' not in parts or parts.index('apikey')+1>=len(parts):raise ValueError('Unsupported configured feed format')
+ key=quote(unquote(parts[parts.index('apikey')+1]),safe='')
+ return download('https://ui.awin.com/productdata-darwin-download/publisher/3124230/'+key+'/1/feedList',20_000_000)
+
+def dynamic_rows(base,shop):
+ rows=[]
+ for fid in active_feed_ids(awin_feed_listing(base),SHOPS[shop]['mid']):
+  rows.extend(read_rows(download(feed_url(base,shop,fid),60_000_000)))
+ return rows
 
 def mobiel_phone(row):
  destination=row.get('merchant_deep_link') or ''
@@ -167,13 +196,13 @@ def main():
     else:
      base=(os.environ.get('AWIN_FEED_URL') or os.environ.get('AWIN_COOLBLUE_FEED_URL') or '').strip()
      if not base:raise ValueError('Feed secret is not configured')
-     raw=mobiel_rows(base) if shop=='mobielnl' else download(feed_url(base,shop),60_000_000)
+     raw=mobiel_rows(base) if shop=='mobielnl' else dynamic_rows(base,shop) if shop=='lg' else download(feed_url(base,shop),60_000_000)
     pending[shop]=build(raw,shop,stamp)
     raws[shop]=raw
    except Exception as exc:
     safe_reasons={'Unsupported configured feed format','Feed too large','Missing feed columns',
                   'Too many products','Unexpected merchant','Unexpected affiliate link','Incomplete feed',
-                  'Feed secret is not configured','Unrecognized Awin feed list','No active Mobiel.nl Awin feed found'}
+                  'Feed secret is not configured','Unrecognized Awin feed list','No active Mobiel.nl Awin feed found','No active Awin feed found'}
     if isinstance(exc,HTTPError):
      print('Awin feed download failed for '+shop+': HTTP '+str(exc.code)+'. No private URL or token logged.',file=sys.stderr)
     else:

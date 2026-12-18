@@ -4,6 +4,7 @@ const P=require('../assets/catalog-shops.js');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 let count=0;
 for(const shop of Object.values(P.shops)){
+ if(shop.optional&&!fs.existsSync('data/'+shop.dir+'/manifest.json'))continue;
  const m=JSON.parse(fs.readFileSync('data/'+shop.dir+'/manifest.json'));assert(P.validManifest(m,shop),shop.dir);
  assert(!P.validManifest({...m,publisherId:'1'},shop));assert(!P.validManifest({...m,merchantId:'1'},shop));
  for(const part of m.files){

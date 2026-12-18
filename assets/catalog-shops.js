@@ -5,6 +5,7 @@ const shops={
  smartphonehoesjes:{dir:'smartphonehoesjes',name:'Smartphonehoesjes.nl',merchant:'8261',publisher:'3124230',network:'awin',prefix:'sh',images:['www.smartphonehoesjes.nl']},
  coolblue:{dir:'coolblue',name:'Coolblue',merchant:'85161',publisher:'3124230',network:'awin',prefix:'cb',images:['image.coolblue.nl','coolblue.bynder.com']},
  acer:{dir:'acer',name:'Acer',merchant:'17133',publisher:'3124230',network:'awin',prefix:'ac',images:['static2-ecemea.acer.com']},
+ lg:{dir:'lg',name:'LG',merchant:'104943',publisher:'3124230',network:'awin',prefix:'lg',images:['www.lg.com'],optional:true},
  hobo:{dir:'hobo',name:'Hobo.nl',merchant:'37535',publisher:'518245',network:'tradetracker',host:'www.hobo.nl',path:'/tradetracker-redirect/',feed:'2232033',images:['www.hobo.nl']},
  ep:{"dir":"ep","name":"EP.nl","merchant":"16964","publisher":"518245","network":"tradetracker","host":"www.ep.nl","path":"/trade/","feed":"1944992","images":["cdn.electronicpartner.io"],"targets":["www.ep.nl","ep.nl"]},
  expert:{"dir":"expert","name":"Expert.nl","merchant":"5515","publisher":"518245","network":"tradetracker","host":"www.expert.nl","path":"/tt/","feed":"254727","images":["www.expert.nl"],"targets":["www.expert.nl","www.expert.nl"]},

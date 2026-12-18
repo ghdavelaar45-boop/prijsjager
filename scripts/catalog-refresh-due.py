@@ -5,7 +5,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-REQUIRED_SHOPS = ('acer', 'coolblue', 'smartphonehoesjes')
+REQUIRED_SHOPS = ('acer', 'coolblue', 'lg', 'smartphonehoesjes')
 
 
 def refresh_due(root, event, now):

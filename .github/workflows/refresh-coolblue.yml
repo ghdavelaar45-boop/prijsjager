@@ -16,6 +16,7 @@ on:
       - data/acties.json
       - scripts/test-acties.cjs
       - scripts/update-shop-catalogs.py
+      - lg.html
       - scripts/match-shop-products.py
       - scripts/publish-shop-catalogs.py
       - scripts/catalog-refresh-due.py

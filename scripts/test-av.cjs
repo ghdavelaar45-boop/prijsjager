@@ -37,15 +37,15 @@ for(const id of ['avDiscovery','kitchenDiscovery']){const section=html.match(new
 console.log('AV parity: same action classes, real aggregate product filter and AV guide verified.');
 
 const shopNav=html.match(/<nav class="shopBrowse"[\s\S]*?<\/nav>/)[0];
-assert.equal([...shopNav.matchAll(/<img\b/g)].length,10);
-assert.equal([...shopNav.matchAll(/<a\b/g)].length,10);
+assert.equal([...shopNav.matchAll(/<img\b/g)].length,11);
+assert.equal([...shopNav.matchAll(/<a\b/g)].length,11);
 assert.ok(html.indexOf('id="winkeloverzicht"')>html.indexOf('id="sectionOverlay"'));
 assert.ok(html.indexOf('id="winkeloverzicht"')<html.indexOf('id="footer"'));
 assert.ok(html.indexOf('id="grid"')<html.indexOf('id="winkeloverzicht"'));
 assert.ok(html.includes('href="#winkeloverzicht"'));
 assert.ok(html.includes("revealInPanel($('winkeloverzicht'))"));
 assert.ok(html.includes('#winkeloverzicht .shopBrowse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
-console.log('Retailer layout: ten original cards after catalog and before footer, with jump link.');
+console.log('Retailer layout: eleven cards after catalog and before footer, with jump link.');
 
 assert.ok(html.indexOf('id="khOffersTitle"')<html.indexOf('id="eliteDiscover"'));
 assert.ok(html.includes('id="hoofdmenu"><a href="/?pagina=producten">Producten</a>'));
@@ -71,7 +71,7 @@ assert.equal([...html.matchAll(/id="searchForm"/g)].length,1);
 assert.ok(html.includes('#homeContent .kh-start-grid{grid-template-columns:minmax(0,1fr)'));
 console.log('Compact start navigation: eight routes plus sharing, product categories retained, desktop/mobile layout verified.');
 
-const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
+const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','lg.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
 for(const page of compactPages){
  const pageHtml=fs.readFileSync(page,'utf8');
  assert.ok(pageHtml.includes('/assets/kh-compact-pages.css?v=20261210'),page+' compact style missing');
@@ -83,7 +83,7 @@ assert.ok(compactCss.includes('.kh-offers #actieLijst>.shop:has(.deal)'));
 assert.ok(compactCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
 assert.ok(html.includes('id="kh-compact-internal-dec10"'));
 assert.ok(html.includes('#sectionOverlay .sectionDialog,#detailModal .modalBox{width:100%;max-width:1712.5px}'));
-console.log('Compact width and menu styles are applied across all 15 linked pages.');
+console.log('Compact width and menu styles are applied across all linked pages.');
 
 assert.ok(!html.includes('navigator.share'));
 assert.ok(html.includes('id="khShareDialog"'));

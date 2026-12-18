@@ -41,6 +41,14 @@ class AcerCatalogTests(unittest.TestCase):
   self.assertEqual(shops.acer_type({'product_name':'Acer Aspire 14 Laptop','merchant_category':'10% OFF PROMO'}),'Laptops')
   self.assertEqual(shops.acer_type({'product_name':'4 jaar garantie Laptop','merchant_category':'Accessories'}),'Accessoires')
   self.assertEqual(shops.acer_type({'product_name':'Acer Home Entertainment H5386BDi','merchant_category':'Peripherals'}),'Projectoren')
+class LGCatalogTests(unittest.TestCase):
+ def test_active_lg_feed_and_tracking(self):
+  listing=b'Advertiser ID,Membership Status,Datafeed Format,Feed ID\n104943,active,Awin,54321\n104943,inactive,Awin,99999\n'
+  self.assertEqual(shops.active_feed_ids(listing,'104943'),['54321'])
+  row={**ROW,'merchant_id':'104943','brand_name':'LG','merchant_image_url':'https://www.lg.com/content/dam/example.jpg','merchant_category':'TV','aw_deep_link':'https://www.awin1.com/pclick.php?p=123&a=3124230&m=104943'}
+  result=shops.build(feed(row),'lg');product=rows(result)[0]
+  self.assertEqual(product[1],'LG');self.assertEqual(product[3],row['merchant_image_url'])
+  self.assertEqual(json.loads(result['manifest.json'])['merchantId'],'104943')
 class MobielCatalogTests(unittest.TestCase):
  def test_only_active_awin_feeds_for_mobiel(self):
   listing=b'Advertiser ID,Membership Status,Datafeed Format,Feed ID\n8373,active,Awin,12345\n8373,active,Google,23456\n8373,inactive,Awin,34567\n79532,active,Awin,45678\n'
