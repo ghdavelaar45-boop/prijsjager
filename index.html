@@ -787,6 +787,36 @@ body > .hero.kh-start,body:not(.sectionPageOpen):not(.detailPageOpen) > .hero.kh
 #eliteDiscover .eliteCategoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#eliteDiscover .eliteCategory.kh-photo-category{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;min-height:0;gap:0;align-content:start;padding:0;overflow:hidden;border-radius:5px;box-shadow:none;background:#fff}#eliteDiscover .kh-photo-category .kh-category-photo{grid-column:1/-1}#eliteDiscover .kh-photo-category .eliteCopy{padding:9px 10px;min-width:0}#eliteDiscover .kh-photo-category .eliteArrow{padding-right:10px;align-self:center}#eliteDiscover .eliteLaptopCard{justify-content:flex-start;border-radius:5px;overflow:hidden}#eliteDiscover .eliteLaptopCard .eliteCategory{flex:0 0 auto}#eliteDiscover .eliteLaptopAdvice{padding:6px 10px;font-size:12px}#eliteDiscover .eliteCategory[data-elite-category="Alles"]{grid-column:1/-1;min-height:48px}
 @media(max-width:700px){#homeContent .kh-start-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#homeContent .kh-start-card{min-height:49px;padding:8px 9px}#homeContent #shareHome{grid-column:1/-1}.kh-photo-grid,#eliteDiscover .eliteCategoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kh-category-photo{aspect-ratio:2/1}.kh-photo-label{min-height:38px;padding:6px 8px;font-size:13px}.kh-photo-home h2{font-size:18px}#eliteDiscover .kh-photo-category .eliteCopy{padding:8px}#eliteDiscover .kh-photo-category .eliteCopy strong{font-size:13px}}
 </style>
+<style id="kh-shop-brand-colors">
+/* Elke winkelknop gebruikt de herkenbare kleur uit het winkellogo. Donkere kleuren zijn iets opgelicht voor leesbaarheid. */
+.shopBtn[data-shop]{background:var(--shop-color,#143b82)!important;color:var(--shop-text,#fff)!important;border:1px solid var(--shop-border,var(--shop-color,#143b82))!important}
+.shopBtn[data-shop]:visited{color:var(--shop-text,#fff)!important}
+.shopBtn[data-shop]:hover,.shopBtn[data-shop]:focus-visible{background:var(--shop-hover,var(--shop-color,#315b94))!important;color:var(--shop-text,#fff)!important;filter:none}
+.shopBtn[data-shop="Acer"]{--shop-color:#76a900;--shop-hover:#8abd19;--shop-text:#10233e}
+.shopBtn[data-shop="Bax Music"]{--shop-color:#f28c18;--shop-hover:#f6a342;--shop-text:#10233e}
+.shopBtn[data-shop="Coolblue"]{--shop-color:#0072c6;--shop-hover:#2388d1}
+.shopBtn[data-shop="Dutch Plaza"]{--shop-color:#315f9e;--shop-hover:#4d76ad}
+.shopBtn[data-shop="EP.nl"]{--shop-color:#d8272f;--shop-hover:#e44a50}
+.shopBtn[data-shop="Expert.nl"]{--shop-color:#ed7d00;--shop-hover:#f29832;--shop-text:#10233e}
+.shopBtn[data-shop="Hobo.nl"]{--shop-color:#008f57;--shop-hover:#22a46f}
+.shopBtn[data-shop="LG"]{--shop-color:#a50034;--shop-hover:#bf2855}
+.shopBtn[data-shop="Mobiel.nl"]{--shop-color:#244299;--shop-hover:#405ba9}
+.shopBtn[data-shop="Smartphonehoesjes.nl"]{--shop-color:#e66722;--shop-hover:#ef8248}
+.shopBtn[data-shop="Yorcom.nl"]{--shop-color:#245a9a;--shop-hover:#4273aa}
+#winkeloverzicht .shopBrowseCard .shopBrowseAction{background:var(--shop-color,#143b82);color:var(--shop-text,#fff)}
+#winkeloverzicht .shopBrowseCard:hover .shopBrowseAction,#winkeloverzicht .shopBrowseCard:focus-visible .shopBrowseAction{background:var(--shop-hover,var(--shop-color,#315b94))}
+#winkeloverzicht .shopBrowseCard[href="/acer.html"]{--shop-color:#76a900;--shop-hover:#8abd19;--shop-text:#10233e}
+#winkeloverzicht .shopBrowseCard[href="/bax.html"]{--shop-color:#f28c18;--shop-hover:#f6a342;--shop-text:#10233e}
+#winkeloverzicht .shopBrowseCard[href="/coolblue.html"]{--shop-color:#0072c6;--shop-hover:#2388d1}
+#winkeloverzicht .shopBrowseCard[href*="winkel=dutchplaza"]{--shop-color:#315f9e;--shop-hover:#4d76ad}
+#winkeloverzicht .shopBrowseCard[href="/ep.html"]{--shop-color:#d8272f;--shop-hover:#e44a50}
+#winkeloverzicht .shopBrowseCard[href="/expert.html"]{--shop-color:#ed7d00;--shop-hover:#f29832;--shop-text:#10233e}
+#winkeloverzicht .shopBrowseCard[href="/hobo.html"]{--shop-color:#008f57;--shop-hover:#22a46f}
+#winkeloverzicht .shopBrowseCard[href="/lg.html"]{--shop-color:#a50034;--shop-hover:#bf2855}
+#winkeloverzicht .shopBrowseCard[href*="winkel=mobielnl"]{--shop-color:#244299;--shop-hover:#405ba9}
+#winkeloverzicht .shopBrowseCard[href="/accessoires.html"]{--shop-color:#e66722;--shop-hover:#ef8248}
+#winkeloverzicht .shopBrowseCard[href="/yorcom.html"]{--shop-color:#245a9a;--shop-hover:#4273aa}
+</style>
 </head><body><a class="skipLink" href="#main-content">Ga naar de inhoud</a>
 <header class="top" id="top"><div class="wrap nav"><a aria-label="KoopHelder – terug naar boven" class="brand" href="#top"><img class="fullBrandLogo" src="/assets/koophelder-woordlogo-donker.svg" alt="KoopHelder – Helder vergeleken" width="560" height="138" decoding="async" fetchpriority="high"/></a><button aria-controls="sectionOverlay" aria-expanded="false" aria-label="Menu openen" class="mobileMenuButton" id="menuToggle" type="button">☰  Menu</button><nav aria-label="Hoofdnavigatie" class="navlinks" id="hoofdmenu"><a href="/?pagina=producten">Producten</a><a href="/?pagina=keuzehulp">Keuzehulp</a><a href="/?pagina=pastcheck">PastCheck</a><a href="/?pagina=accessoires">Accessoires</a><a href="/?pagina=koopgids">Koopgids</a><a href="/?pagina=werkwijze">Zo kiezen we</a><a href="#favorieten">Mijn bewaarde producten</a></nav></div></header>
 <section class="hero kh-start"><div class="wrap"><div class="kh-start-head"><h1 tabindex="-1">Wat zoek je?</h1><p>Vergelijk producten, prijzen en winkels.</p><form class="searchbar" id="searchForm" role="search"><input aria-label="Zoek producten" id="zoek" placeholder="Bijvoorbeeld Samsung Galaxy of laptop" type="search"/><button class="primary" type="submit">Zoeken</button></form></div></div></section>
