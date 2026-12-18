@@ -7,6 +7,7 @@ from urllib.parse import urlsplit,parse_qs
 from urllib.request import urlopen
 from feed_retry import retry_download
 ROOT=Path(__file__).resolve().parents[1]
+MAX_FEED_BYTES=250_000_000
 SHOPS={'hobo':('37535','2232033','www.hobo.nl','/tradetracker-redirect/'),'yorcom':('4837','253916','www.yorcom.nl','/shopping/'),'ep':('16964', '1944992', 'www.ep.nl', '/trade/'),'expert':('5515', '254727', 'www.expert.nl', '/tt/'),'bax':('1687', '2090520', 'www.bax-shop.nl', '/tradetracker/')}
 IMAGE_HOSTS={'ep': 'cdn.electronicpartner.io', 'expert': 'www.expert.nl', 'bax': 'static.bax-shop.nl'}
 TARGET_HOSTS={'ep':{'www.ep.nl','ep.nl'}}
@@ -77,7 +78,7 @@ def build(data,shop,stamp=None):
 def download_feed(fid):
  def attempt():
   with urlopen('https://pf.tradetracker.net/?aid=518245&encoding=utf-8&type=json&fid='+fid+'&categoryType=2&additionalType=2',timeout=90) as r:
-   return r.read(100000001)
+   return r.read(MAX_FEED_BYTES+1)
  return retry_download(attempt, 'TradeTracker')
 
 def main():
@@ -89,7 +90,7 @@ def main():
   try:
    if local:raw=Path(local).read_bytes()
    else:raw=download_feed(fid)
-   if len(raw)>100000000:raise ValueError('Feed too large')
+   if len(raw)>MAX_FEED_BYTES:raise ValueError('Feed too large')
    data=json.loads(raw);pending[shop]=build(data,shop,stamp)
    if a.match_file:matches[shop]=list(match_rows(data,shop))
   except (TimeoutError,socket.timeout,URLError,HTTPError) as exc:
