@@ -1615,6 +1615,8 @@ async function start(){
  }
  const over=document.querySelector('#over p');if(over)over.textContent='KoopHelder toont het beschikbare Nederlandse affiliate-assortiment van de aangesloten winkels: '+products.length.toLocaleString('nl-NL')+' artikelen. Zoek op model of merk, filter op winkel en productsoort, bewaar favorieten en vergelijk maximaal drie producten. De cataloguskeuzehulp doorzoekt standaard alle aangesloten winkels en toont eerst maximaal drie overeenkomende opties, met maximaal twee extra op verzoek. Productfoto’s, prijzen en voorraad komen uit de officiële productfeeds; vernieuwing staat elke zes uur gepland.';
  $('grid').classList.remove('hidden');renderCats();render();renderWatchlist();renderKitchenPicks();renderPhotoPicks();
+ const linkedProductId=Number(new URL(location.href).searchParams.get('product'));
+ if(linkedProductId&&$('detailModal').classList.contains('hidden')&&products.some(p=>p.id===linkedProductId))restorePageFromAddress();
  if(requestedShop&&sectionCurrent==='producten'&&shopFilter.value===requestedShop)revealInPanel(shopFilter);
  }catch(e){$('grid').classList.remove('hidden');$('coolbluePriceStatus').textContent='Het volledige assortiment kon niet worden geladen. '+e.message+' Vernieuw de pagina om opnieuw te proberen.';$('count').textContent='Volledig assortiment tijdelijk niet bereikbaar';$('kitchenStatus').textContent='Het keukenassortiment is tijdelijk niet bereikbaar. Vernieuw de pagina.';$('avStatus').textContent='Het volledige beeld- en geluidassortiment is tijdelijk niet bereikbaar.';}
 }
