@@ -831,7 +831,81 @@ html.kh-product-entry body>.hero,html.kh-product-entry #homeContent,html.kh-prod
 @media(max-width:600px){#khProductEntryStatus{margin:15px auto 20px;padding:0 12px}#khProductEntryStatus .khProductEntryCard{padding:22px}}
 </style><script>
 if(new URLSearchParams(location.search).has('product'))document.documentElement.classList.add('kh-product-entry');
-</script></head><body><a class="skipLink" href="#homeContent">Ga naar de inhoud</a>
+</script><style id="kh-visual-refinement-dec27">
+/* One consistent frame; approved content, images, retailer colours and links remain unchanged. */
+:root{--kh-navy:#132e50;--kh-bg:#f3f6f9;--kh-line:#d8e1eb;--kh-shell:1320px}
+.wrap,.footer .wrap,.hero.kh-start>.wrap{max-width:var(--kh-shell);padding-inline:24px}
+body>.top,body:not(.sectionPageOpen):not(.detailPageOpen)>.top{padding:0;border-bottom:3px solid var(--kh-orange)}
+.top .nav{width:100%;max-width:var(--kh-shell);min-height:84px;padding:12px 24px;gap:14px 24px}
+.top .brand{margin:0;min-width:0}
+.top .fullBrandLogo{width:clamp(195px,20vw,265px);max-width:100%;height:auto}
+@media(min-width:901px){
+  .top .nav{display:flex;flex-wrap:nowrap;align-items:center}
+  .top .navlinks{flex:1 1 0;min-width:0;width:auto;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;overflow:visible}
+  .top .navlinks a{padding:8px 0;font-size:13px;font-weight:700;line-height:1.4}
+}
+body:not(.sectionPageOpen):not(.detailPageOpen)>.hero.kh-start{padding:25px 0 15px!important;background:var(--kh-bg)}
+.hero.kh-start h1{font-size:clamp(29px,3vw,38px)!important;letter-spacing:-.7px;margin:0 0 5px}
+.hero.kh-start p{font-size:15px;margin:0 0 12px}
+.hero.kh-start .searchbar{max-width:100%;border:1px solid #aebccd;border-radius:12px;padding:5px;gap:5px}
+.hero.kh-start .searchbar input{min-width:0;padding:13px 15px}
+.hero.kh-start .searchbar button{background:var(--kh-orange);color:var(--kh-navy);border-radius:8px;font-weight:700}
+.hero.kh-start .searchbar button:hover{background:#ffbb55;color:var(--kh-navy)}
+#homeContent .kh-start-grid{gap:10px;margin-bottom:24px}
+#homeContent .kh-start-card{min-height:59px;border-radius:10px;padding:11px 15px}
+#homeContent .kh-start-card:hover{background:#edf3fa;border-color:#7892ae}
+#homeContent .kh-start-card[href="/?pagina=producten"]{background:var(--kh-navy);color:#fff;border-color:var(--kh-navy)}
+#homeContent .kh-start-card[href="/?pagina=producten"] .kh-start-arrow{color:#fff}
+#homeContent .kh-start-card[href="/?pagina=producten"]:hover{background:#24486f}
+#homeContent .kh-start-card[href="/black-friday.html"]{background:#fff5e3;border-color:#e8c486}
+#homeContent #shareHome.kh-start-card{background:#fff;color:var(--kh-navy);border-color:var(--kh-line)}
+#homeContent #shareHome.kh-start-card:hover{background:#edf3fa;border-color:#7892ae}
+#homeContent #shareHome .kh-start-copy strong,#homeContent #shareHome .kh-start-arrow{color:var(--kh-navy)}
+.kh-photo-home h2{font-size:clamp(20px,2vw,25px);margin-bottom:13px;letter-spacing:-.3px}
+.kh-photo-grid{gap:13px}
+.kh-photo-tile,#eliteDiscover .eliteCategory.kh-photo-category,#eliteDiscover .eliteLaptopCard{border-radius:11px}
+.kh-category-photo{aspect-ratio:2.25/1}
+.kh-photo-label{font-size:16px;min-height:46px;padding:10px 14px}
+.kh-photo-tile:hover{border-color:#7892ae;background:#f7faff}
+#winkeloverzicht .shopBrowseCard,#sectionOverlay .sectionDialog,#detailModal .modalBox,.product,.compareCard,.guideCard{border-radius:11px}
+#winkeloverzicht .shopBrowseCard{padding:15px;gap:6px}
+#winkeloverzicht .shopBrowseAction,.detailBtn,.shopBtn,.primary,.secondary{border-radius:8px}
+#sectionOverlay .sectionTop{border-radius:11px 11px 0 0}
+#sectionOverlay .sectionDialog{max-width:var(--kh-shell)}
+#detailModal .modalBox{max-width:1120px}
+#sectionBody #producten .productActions{border-radius:11px;border-top:3px solid var(--kh-orange);background:#fff;padding:16px}
+#sectionBody #actieLijst[data-product-actions]{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#sectionBody #actieLijst[data-product-actions] .deal{border-radius:9px;padding:13px;display:flex;flex-direction:column;align-items:flex-start}
+#sectionBody #actieLijst[data-product-actions] .deal .button{margin-top:auto}
+#sectionBody .fullCatalogFilters{gap:10px}
+#sectionBody .catalogSearch{border-radius:9px}
+.product{padding:14px;gap:10px}
+.product .price{font-size:clamp(20px,2vw,25px);font-variant-numeric:tabular-nums}
+.product .productVisual{border-radius:8px}
+.product .actions{margin-top:auto}
+.compareCard dd{font-variant-numeric:tabular-nums}
+.chip{border-radius:8px}
+.chip.active{color:#fff;background:var(--kh-navy);border-color:var(--kh-navy)}
+@media(max-width:900px){
+  .top .nav{padding:10px 16px;min-height:0;gap:10px}
+  .top .fullBrandLogo{width:min(235px,calc(100vw - 130px))}
+  .wrap,.footer .wrap,.hero.kh-start>.wrap{padding-inline:16px}
+}
+@media(max-width:700px){
+  body:not(.sectionPageOpen):not(.detailPageOpen)>.hero.kh-start{padding:18px 0 12px!important}
+  #homeContent .kh-start-grid{gap:8px;margin-bottom:19px}
+  #homeContent .kh-start-card{min-height:51px;padding:8px 10px}
+  #homeContent .kh-start-copy strong{font-size:15px}
+  .kh-photo-grid{gap:9px}
+  .kh-category-photo{aspect-ratio:2/1}
+  .kh-photo-label{font-size:13px;min-height:42px;padding:8px 9px}
+  .hero.kh-start .searchbar input{padding:10px 8px}
+  .hero.kh-start .searchbar button{padding-inline:12px}
+  .product{padding:10px}
+  #sectionBody #producten .productActions{padding:12px}
+}
+</style>
+</head><body><a class="skipLink" href="#homeContent">Ga naar de inhoud</a>
 <header class="top" id="top"><div class="wrap nav"><a aria-label="KoopHelder – terug naar boven" class="brand" href="#top"><img class="fullBrandLogo" src="/assets/koophelder-woordlogo-donker.svg" alt="KoopHelder – Helder vergeleken" width="560" height="138" decoding="async" fetchpriority="high"/></a><button aria-controls="sectionOverlay" aria-expanded="false" aria-label="Menu openen" class="mobileMenuButton" id="menuToggle" type="button">☰  Menu</button><nav aria-label="Hoofdnavigatie" class="navlinks" id="hoofdmenu"><a href="/?pagina=producten">Producten</a><a href="/?pagina=keuzehulp">Keuzehulp</a><a href="/?pagina=pastcheck">PastCheck</a><a href="/?pagina=accessoires">Accessoires</a><a href="/?pagina=koopgids">Koopgids</a><a href="/?pagina=werkwijze">Zo kiezen we</a><a href="#favorieten">Mijn bewaarde producten</a></nav></div></header>
 <section class="hero kh-start"><div class="wrap"><div class="kh-start-head"><h1 tabindex="-1">Wat zoek je?</h1><p>Vergelijk producten, prijzen en winkels.</p><form class="searchbar" id="searchForm" role="search"><input aria-label="Zoek producten" id="zoek" placeholder="Bijvoorbeeld Samsung Galaxy of laptop" type="search"/><button class="primary" type="submit">Zoeken</button></form></div></div></section>
 <main id="khProductEntryStatus" aria-labelledby="khProductEntryTitle"><section class="khProductEntryCard"><div role="status" aria-live="polite"><h1 id="khProductEntryTitle">Product laden…</h1><p id="khProductEntryMessage">We halen de productinformatie en winkelgegevens voor je op.</p></div><a href="/">Naar de startpagina</a></section></main>
