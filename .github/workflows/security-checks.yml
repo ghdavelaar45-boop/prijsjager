@@ -6,6 +6,7 @@ on:
     paths:
       - '**.html'
       - 'scripts/**'
+      - 'workers/**'
       - 'assets/**/*.js'
       - 'data/acties.json'
       - '.github/workflows/**'
@@ -13,6 +14,7 @@ on:
     paths:
       - '**.html'
       - 'scripts/**'
+      - 'workers/**'
       - 'assets/**/*.js'
       - 'data/acties.json'
       - '.github/workflows/**'
@@ -42,4 +44,5 @@ jobs:
           node scripts/test-kitchen.cjs
           node scripts/test-av.cjs
           node scripts/test-accessory-context.cjs
+          node scripts/test-zoekmeting.mjs
 

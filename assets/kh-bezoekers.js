@@ -21,6 +21,24 @@
     script.setAttribute('data-cf-beacon',JSON.stringify({token:'a68784352ffc4a6c88bf4e51f4404e21',spa:true}));
     document.body.appendChild(script);
   }
+  // The endpoint is optional: never send search data until the exact service handshake succeeds.
+  const groups=new Set(['Smartphones','Laptops','Monitoren','Tablets','Smartwatches','Drones','Camera’s','Beeld & Geluid','Televisies','Audio','Keukenapparatuur','Elektronica','Accessoires','Huishouden','Alles']);
+  let service, pending, lastTime=0;
+  async function measure(bron,categorie,resultaat){
+    if(eigenBezoek()||!['gevonden','geen-resultaat'].includes(resultaat))return;
+    if(Date.now()-lastTime<1500)return;lastTime=Date.now();
+    categorie=groups.has(categorie)?categorie:'Alles';
+    try{
+      service??=fetch('/api/zoekmeting',{cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.status===204&&r.headers.get('X-KoopHelder-Zoekmeting')==='1').catch(()=>false);
+      if(!await service||eigenBezoek())return;
+      await fetch('/api/zoekmeting',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bron,categorie,resultaat}),keepalive:true,referrerPolicy:'no-referrer'});
+    }catch{}
+  }
+  document.addEventListener('koophelder:main-zoek',e=>measure('producten',e.detail?.categorie,e.detail?.resultaat));
+  document.addEventListener('koophelder:catalog-zoek',e=>{
+    clearTimeout(pending);const resultaat=e.detail?.resultaat;
+    pending=setTimeout(()=>measure('winkelcatalogus',location.pathname==='/accessoires.html'?'Accessoires':'Alles',resultaat),1500);
+  });
   // Eigen testklikken blijven in Awin herkenbaar, maar kunnen daar niet uit de totale klikken worden verwijderd.
   document.addEventListener('click',event=>{
     if(!eigenBezoek())return;
