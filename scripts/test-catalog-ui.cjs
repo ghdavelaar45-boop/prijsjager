@@ -42,6 +42,21 @@ async function main(){
   assert(!els.accessoryQuery.disabled,shop.dir);
   assert(els.accessoryType.options.length>1,shop.dir+' filter options');
   const first=els.accessoryCatalog.children[0];assert(first.children.find(c=>c.tagName==='a').href.startsWith('https://'),shop.dir);
+  if(shop.dir==='coolblue'){
+   // Check the actual feed if this specific model is still offered.
+   const manifest=JSON.parse(fs.readFileSync(path.join(root,'data/coolblue/manifest.json')));
+   const rows=manifest.files.flatMap(f=>JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'data/coolblue',f.file)))));
+   const tab=rows.find(r=>r[4]==='42335849100');
+   if(tab){
+    els.accessoryQuery.value=tab[0];els.accessoryQuery.handlers.input();await new Promise(r=>setTimeout(r,400));
+    const card=els.accessoryCatalog.children.find(c=>c.children.some(x=>x.tagName==='h2'&&x.textContent===tab[0]));
+    assert(card,'Galaxy Tab bundle exists in shop catalog');
+    assert(card.children.some(x=>x.tagName==='span'&&x.textContent.startsWith('Tablets · ')),'Galaxy Tab classified as Tablets on shop page');
+    const url=new URL(card.children.find(x=>x.tagName==='a').href);
+    assert.equal(url.searchParams.get('a'),'3124230');assert.equal(url.searchParams.get('m'),'85161');
+    els.clearAccessoryFilters.onclick();
+   }
+  }
   els.accessorySort.value='price-asc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
   let prices=priceTexts(els);assert(prices.length>0,shop.dir+' prices');assert(prices.every((v,i)=>!i||prices[i-1]<=v),shop.dir+' ascending');
   els.accessorySort.value='price-desc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
