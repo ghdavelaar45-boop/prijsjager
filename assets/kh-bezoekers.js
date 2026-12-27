@@ -22,6 +22,7 @@
     document.body.appendChild(script);
   }
   // The endpoint is optional: never send search data until the exact service handshake succeeds.
+  const endpoint='https://koophelder-zoekmeting.ghdavelaar45.workers.dev/api/zoekmeting';
   const groups=new Set(['Smartphones','Laptops','Monitoren','Tablets','Smartwatches','Drones','Camera’s','Beeld & Geluid','Televisies','Audio','Keukenapparatuur','Elektronica','Accessoires','Huishouden','Alles']);
   let service, pending, lastTime=0;
   async function measure(bron,categorie,resultaat){
@@ -29,9 +30,9 @@
     if(Date.now()-lastTime<1500)return;lastTime=Date.now();
     categorie=groups.has(categorie)?categorie:'Alles';
     try{
-      service??=fetch('/api/zoekmeting',{cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.status===204&&r.headers.get('X-KoopHelder-Zoekmeting')==='1').catch(()=>false);
+      service??=fetch(endpoint,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.status===204&&r.headers.get('X-KoopHelder-Zoekmeting')==='1').catch(()=>false);
       if(!await service||eigenBezoek())return;
-      await fetch('/api/zoekmeting',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bron,categorie,resultaat}),keepalive:true,referrerPolicy:'no-referrer'});
+      await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bron,categorie,resultaat}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'});
     }catch{}
   }
   document.addEventListener('koophelder:main-zoek',e=>measure('producten',e.detail?.categorie,e.detail?.resultaat));

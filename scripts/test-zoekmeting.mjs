@@ -21,6 +21,15 @@ assert.equal((await worker.fetch(req({...good,extra:'x'.repeat(300)}),env)).stat
 assert.equal((await worker.fetch(new Request(root+'?query=tekst'),env)).status,404);
 assert.equal(writes.length,1);
 const js=fs.readFileSync('assets/kh-bezoekers.js','utf8');
+assert.ok(js.includes(`const endpoint='${root}';`));
+assert.equal((js.match(/fetch\(endpoint,/g)||[]).length,2);
+assert.equal((js.match(/credentials:'omit'/g)||[]).length,2);
+for(const name of fs.readdirSync('.').filter(n=>n.endsWith('.html'))){
+ const html=fs.readFileSync(name,'utf8');
+ const needsMeasurement=name==='index.html'||(html.includes('accessoires-catalog.js')&&html.includes('/assets/kh-bezoekers.js'));
+ const csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)/)?.[1]||'';
+ assert.equal(csp.includes(root),needsMeasurement,`${name}: only measured pages allow the exact endpoint`);
+}
 assert.ok(js.includes("JSON.stringify({bron,categorie,resultaat})"));
 assert.ok(js.includes("r.headers.get('X-KoopHelder-Zoekmeting')==='1'"));
 assert.ok(js.includes('if(!await service||eigenBezoek())return'));
