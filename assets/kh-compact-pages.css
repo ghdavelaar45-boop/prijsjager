@@ -78,3 +78,44 @@
   .kh-guide .grid,.kh-guide .tips{gap:10px}
   .kh-guide .card,.kh-guide .tips article{padding:13px}
 }
+
+/* KoopHelder winkelcatalogi: compact filterpaneel, zichtbare laadstatus en keuzehulp. */
+.kh-standalone[data-shop] #catalog .filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;padding:12px}
+.kh-standalone[data-shop] #catalog .filters .search{grid-column:1/-1}
+.kh-standalone[data-shop] #catalog .filters input,.kh-standalone[data-shop] #catalog .filters select{min-width:0;max-width:100%;font-size:15px;padding:10px}
+.kh-standalone[data-shop] #catalog .filters select{overflow:hidden;text-overflow:ellipsis}
+.kh-standalone[data-shop] #catalog .kh-more-filters{grid-column:1/-1;min-width:0;border-top:1px solid var(--kh-line);padding:4px 0 0}
+.kh-standalone[data-shop] #catalog .kh-more-filters summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:var(--kh-navy);font-weight:700;font-size:15px}
+.kh-standalone[data-shop] #catalog .kh-more-filters summary:focus-visible{outline:3px solid var(--kh-orange);outline-offset:3px}
+.kh-standalone[data-shop] #catalog .kh-extra-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 0 8px}
+.kh-standalone[data-shop] #catalog .kh-extra-filters>*{min-width:0}
+.kh-standalone[data-shop] #catalog .kh-extra-filters>div:last-child{grid-column:1/-1}
+.kh-standalone[data-shop] #catalog .kh-clear-filters{grid-column:1/-1;justify-self:end;min-height:44px;padding:8px 14px;font-size:14px}
+.kh-standalone[data-shop] #catalog .kh-catalog-links{display:flex;flex-wrap:wrap;gap:8px}
+.kh-standalone[data-shop] #catalog .kh-catalog-links a,.kh-standalone[data-shop] #catalog .kh-follow-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--kh-line);border-radius:5px;color:var(--kh-navy);background:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.kh-standalone[data-shop] #catalog .kh-catalog-links a:hover,.kh-standalone[data-shop] #catalog .kh-follow-links a:hover{border-color:var(--kh-orange);text-decoration:underline}
+.kh-standalone[data-shop] #catalog #catalogRetry{display:inline-block;margin-left:6px;color:var(--kh-navy);font-weight:700;white-space:nowrap}
+.kh-standalone[data-shop] #catalog #catalogRetry[hidden]{display:none}
+.kh-standalone[data-shop] #catalog .kh-catalog-follow{background:#fff;border:1px solid var(--kh-line);border-radius:6px;padding:16px;margin:18px 0}
+.kh-standalone[data-shop] #catalog .kh-catalog-follow h2{margin:0 0 4px;font-size:20px;line-height:1.3}
+.kh-standalone[data-shop] #catalog .kh-catalog-follow p{font-size:14px;margin:0 0 12px;color:var(--kh-muted)}
+.kh-standalone[data-shop] #catalog .kh-follow-links{display:flex;flex-wrap:wrap;gap:8px}
+.kh-standalone[data-shop] #catalog .kh-follow-links a:first-child{background:var(--kh-navy);color:#fff;border-color:var(--kh-navy)}
+.kh-standalone[data-shop] #catalog .khDeals{margin:12px 0;padding:12px;border-radius:6px;box-shadow:none}
+.kh-standalone[data-shop] #catalog .khDealGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.kh-standalone[data-shop] #catalog .khDeal{padding:10px;border-radius:5px;gap:5px}
+@media(min-width:850px){
+ .kh-standalone[data-shop] #catalog .filters{grid-template-columns:minmax(220px,2fr) minmax(145px,1fr) minmax(145px,1fr) minmax(100px,.6fr)}
+ .kh-standalone[data-shop] #catalog .filters .search{grid-column:1}
+ .kh-standalone[data-shop] #catalog .kh-clear-filters{grid-column:4;grid-row:1;justify-self:stretch}
+ .kh-standalone[data-shop] #catalog .kh-extra-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kh-standalone[data-shop] #catalog .kh-extra-filters>div:last-child{grid-column:auto}
+}
+@media(max-width:849px){
+ .kh-standalone[data-shop] #catalog .kh-more-filters:not([open]){grid-column:1;border:0;padding:0}
+ .kh-standalone[data-shop] #catalog .kh-more-filters:not([open])+.kh-clear-filters{grid-column:2}
+}
+@media(max-width:359px){
+ .kh-standalone[data-shop] #catalog .filters,.kh-standalone[data-shop] #catalog .kh-extra-filters{grid-template-columns:minmax(0,1fr)}
+ .kh-standalone[data-shop] #catalog .kh-more-filters:not([open])+.kh-clear-filters{grid-column:1}
+}

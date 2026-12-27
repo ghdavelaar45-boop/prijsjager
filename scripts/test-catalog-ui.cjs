@@ -1,0 +1,61 @@
+'use strict';
+// Runtime smoke test with real catalog files and a small DOM stand-in.
+// No affiliate navigation or external network requests are performed.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {webcrypto}=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+const policySource=fs.readFileSync(path.join(root,'assets/catalog-shops.js'),'utf8');
+const catalogSource=fs.readFileSync(path.join(root,'assets/accessoires-catalog.js'),'utf8');
+const policy=require('../assets/catalog-shops.js');
+class Element{
+ constructor(tag='div',text='',value=''){this.tagName=tag;this.textContent=text;this.children=[];this.value=value;this.disabled=false;this.hidden=false;this.attrs={};this.handlers={};this.className=''}
+ get options(){return this.children}
+ append(...nodes){for(const node of nodes)this.children.push(node)}
+ replaceChildren(...nodes){this.children=[];for(const node of nodes){if(node.tagName==='fragment')this.children.push(...node.children);else this.children.push(node)}}
+ setAttribute(k,v){this.attrs[k]=String(v)}
+ addEventListener(event,fn){this.handlers[event]=fn}
+ scrollIntoView(){}
+}
+class Option extends Element{constructor(text,value){super('option',text,value)}}
+async function waitFor(fn,timeout=10000){const t=Date.now();while(!fn()){if(Date.now()-t>timeout)throw Error('catalog runtime timeout');await new Promise(r=>setTimeout(r,10));}}
+async function makeCatalog(shop,fail=false,stale=false){
+ const ids=['catalogStatusMessage','catalogRetry','accessoryCatalog','accessoryQuery','accessoryType','accessoryBrand','deviceBrand','deviceModel','deviceModels','accessorySort','filterSummary','clearAccessoryFilters','accessoryResults','accessoryPage','accessoryPrev','accessoryNext','accessorySource'];
+ const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
+ Object.assign(els.accessorySort,{value:'name',children:['name','brand','price-asc','price-desc'].map(v=>new Option(v,v))});
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'data',shop.dir,'manifest.json')));
+ class Clock extends Date{static now(){return Date.parse(manifest.fetchedAt)+(stale?49:1)*3600000}}
+ const events=[];
+ const ctx=vm.createContext({console,Date:Clock,Intl,URL,URLSearchParams,Option,Response,Blob,DecompressionStream,AbortController,Uint8Array,crypto:webcrypto,setTimeout,clearTimeout,localStorage:{getItem:()=>null},CustomEvent:class{constructor(type,opts){this.type=type;this.detail=opts.detail}},location:{search:'',pathname:'/catalog-test'},document:{
+  body:{dataset:{shop:shop.dir}},getElementById:id=>els[id],createElement:tag=>new Element(tag),createDocumentFragment:()=>new Element('fragment'),dispatchEvent:event=>events.push(event)
+ },fetch:async(url)=>{if(fail)throw Error('simulated unavailable feed');const file=path.join(root,url.split('?')[0]);return new Response(fs.readFileSync(file),{status:200})}});
+ vm.runInContext(policySource,ctx);vm.runInContext(catalogSource,ctx);
+ await waitFor(()=>els.accessoryCatalog.children.length>0||els.catalogStatusMessage.textContent.includes('niet gelukt'));
+ return {els,events};
+}
+function priceTexts(els){return els.accessoryCatalog.children.map(card=>card.children.find(c=>c.tagName==='p')?.textContent||'').map(s=>Number(s.match(/€\s*([\d.,]+)/)?.[1]?.replaceAll('.','').replace(',','.'))).filter(Number.isFinite)}
+async function main(){
+ for(const shop of Object.values(policy.shops)){
+  if(shop.optional&&!fs.existsSync(path.join(root,'data',shop.dir,'manifest.json')))continue;
+  const {els,events}=await makeCatalog(shop);
+  assert(!els.catalogStatusMessage.textContent.includes('niet gelukt'),shop.dir+': '+els.catalogStatusMessage.textContent);
+  assert(els.accessoryCatalog.children.length>0&&els.accessoryCatalog.children.length<=24,shop.dir);
+  assert(!els.accessoryQuery.disabled,shop.dir);
+  assert(els.accessoryType.options.length>1,shop.dir+' filter options');
+  const first=els.accessoryCatalog.children[0];assert(first.children.find(c=>c.tagName==='a').href.startsWith('https://'),shop.dir);
+  els.accessorySort.value='price-asc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
+  let prices=priceTexts(els);assert(prices.length>0,shop.dir+' prices');assert(prices.every((v,i)=>!i||prices[i-1]<=v),shop.dir+' ascending');
+  els.accessorySort.value='price-desc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
+  prices=priceTexts(els);assert(prices.every((v,i)=>!i||prices[i-1]>=v),shop.dir+' descending');
+  els.accessoryQuery.value='zzzzz-unlikely-catalog-test';els.accessoryQuery.handlers.input();await new Promise(r=>setTimeout(r,400));
+  assert(els.accessoryResults.textContent.startsWith('0 van'),shop.dir+' no results');assert(events.some(e=>e.type==='koophelder:catalog-zoek'&&e.detail.resultaat==='geen-resultaat'),shop.dir);
+  assert(!JSON.stringify(events).includes('zzzzz-unlikely'),shop.dir+' raw query must not reach hook');
+  els.clearAccessoryFilters.onclick();assert(els.accessoryCatalog.children.length>0);
+  console.log('Catalog runtime: '+shop.dir+' loaded, filtered, sorted and reset.');
+ }
+ const shop=policy.shops.acer;
+ const {els:stale}=await makeCatalog(shop,false,true);
+ assert(stale.accessorySort.options.filter(o=>o.value.startsWith('price-')).every(o=>o.disabled));assert(stale.accessoryCatalog.children.every(c=>c.children.some(p=>String(p.textContent).includes('Actuele prijs: zie winkel'))));
+ const {els:failed}=await makeCatalog(shop,true);assert(failed.catalogStatusMessage.textContent.includes('niet gelukt'));assert(!failed.catalogRetry.hidden);assert(failed.accessoryQuery.disabled);assert.equal(failed.accessoryCatalog.children.length,0);
+ console.log('Catalog runtime: stale price suppression, retry, failure and privacy-safe event hooks verified.');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

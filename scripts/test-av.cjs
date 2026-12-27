@@ -74,7 +74,7 @@ console.log('Compact start navigation: eight routes plus sharing, product catego
 const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','lg.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
 for(const page of compactPages){
  const pageHtml=fs.readFileSync(page,'utf8');
- assert.ok(pageHtml.includes('/assets/kh-compact-pages.css?v=20261210'),page+' compact style missing');
+ assert.ok(/\/assets\/kh-compact-pages\.css\?v=\d+/.test(pageHtml),page+' compact style missing');
  assert.ok(pageHtml.includes('class="kh-standalone'),page+' scope missing');
 }
 const compactCss=fs.readFileSync('assets/kh-compact-pages.css','utf8');
