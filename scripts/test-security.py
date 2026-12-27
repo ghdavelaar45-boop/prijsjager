@@ -1,5 +1,11 @@
 """Offline security regressions: never fetch feeds or follow affiliate links."""
 import csv
+import base64
+import hashlib
+from collections import Counter
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit, unquote
+import xml.etree.ElementTree as ET
 import gzip
 import importlib.util
 import io
@@ -27,6 +33,20 @@ def csv_bytes(row):
     writer.writeheader()
     writer.writerows([row] * 100)
     return out.getvalue().encode()
+
+class SiteHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+        self.ids = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if 'id' in attrs:
+            self.ids.append(attrs['id'])
+    def meta(self, name):
+        return next((a.get('content', '') for t, a in self.tags
+                     if t == 'meta' and a.get('name') == name), '')
 
 class SecurityTests(unittest.TestCase):
     def test_expected_price_and_official_image(self):
@@ -83,6 +103,53 @@ class SecurityTests(unittest.TestCase):
         duplicate=source.replace('</head>', '<script src="'+src+'" integrity="'+digest+'"></script></head>', 1)
         with self.assertRaises(ValueError):
             security.policy(duplicate)
+    def test_public_page_links_metadata_and_sitemap(self):
+        site = ROOT.parent
+        base = 'https://www.mijnkoophelder.nl/'
+        host = urlsplit(base).hostname
+        urls = [e.text for e in ET.parse(site / 'sitemap.xml').iter(
+            '{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+        self.assertEqual(len(urls), len(set(urls)), 'duplicate sitemap URL')
+        self.assertIn('Sitemap: ' + base + 'sitemap.xml', (site / 'robots.txt').read_text())
+        self.assertIn(base, urls)
+        pages = {}
+        for path in sorted(site.glob('*.html')):
+            page = SiteHTML()
+            page.feed(path.read_text(encoding='utf-8'))
+            pages[path.name] = page
+        # Query-based sections of the homepage set their canonical in JavaScript.
+        for url in urls:
+            u = urlsplit(url)
+            self.assertEqual((u.scheme, u.hostname, u.fragment), ('https', host, ''))
+            target = unquote(u.path.lstrip('/')) or 'index.html'
+            self.assertIn(target, pages, url)
+            self.assertNotIn('noindex', pages[target].meta('robots').lower(), url)
+        for name, page in pages.items():
+            with self.subTest(page=name):
+                self.assertFalse([i for i, n in Counter(page.ids).items() if n > 1], 'duplicate IDs')
+                if 'noindex' not in page.meta('robots').lower():
+                    self.assertTrue(page.meta('description').strip(), 'missing description')
+                    canonical = [a.get('href') for t, a in page.tags
+                                 if t == 'link' and a.get('rel') == 'canonical']
+                    if name != 'index.html':
+                        self.assertEqual(canonical, [base + name], 'wrong/missing canonical')
+                        self.assertIn(canonical[0], urls, 'public canonical missing from sitemap')
+                for tag, attrs in page.tags:
+                    for key in ('href', 'src'):
+                        value = attrs.get(key)
+                        if not value:
+                            continue
+                        u = urlsplit(urljoin(base + name, value))
+                        if u.hostname != host:
+                            continue
+                        target = unquote(u.path.lstrip('/')) or 'index.html'
+                        self.assertTrue((site / target).is_file(), f'broken local reference: {value}')
+                        if tag == 'a' and u.fragment and target in pages:
+                            self.assertIn(unquote(u.fragment), pages[target].ids, f'broken anchor: {value}')
+                        if tag == 'script' and key == 'src' and attrs.get('integrity'):
+                            digest = 'sha256-' + base64.b64encode(hashlib.sha256((site / target).read_bytes()).digest()).decode()
+                            self.assertIn(digest, attrs['integrity'].split(), f'wrong integrity: {target}')
+
     def test_local_script_integrity_is_required(self):
         source=(ROOT.parent/'index.html').read_text()
         for changed in [source.replace('integrity="sha256-', 'integrity="sha256-invalid', 1),
