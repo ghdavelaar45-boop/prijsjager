@@ -19,6 +19,7 @@ on:
       - lg.html
       - scripts/match-shop-products.py
       - scripts/publish-shop-catalogs.py
+      - scripts/audit-catalog-quality.py
       - scripts/catalog-refresh-due.py
       - scripts/test-catalog-refresh-due.py
       - .github/workflows/refresh-coolblue.yml
@@ -67,6 +68,9 @@ jobs:
           export KOOPHELDER_CATALOG_STAMP="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
           python3 scripts/update-tradetracker-catalogs.py --match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
           python3 scripts/update-shop-catalogs.py --tradetracker-match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
+      - name: Audit every actual catalog row before publication
+        if: steps.freshness.outputs.due == 'true'
+        run: python3 scripts/audit-catalog-quality.py
       - name: Publish validated catalogs atomically
         if: steps.freshness.outputs.due == 'true'
         env:

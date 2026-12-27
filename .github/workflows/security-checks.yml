@@ -36,6 +36,7 @@ jobs:
           python3 scripts/test-catalog-refresh-due.py
           python3 scripts/test-tradetracker-catalogs.py
           python3 scripts/test-shop-catalogs.py
+          python3 scripts/audit-catalog-quality.py
           node scripts/test-acties.cjs
           python3 scripts/test-product-matches.py
           node scripts/test-exact-prices.cjs
