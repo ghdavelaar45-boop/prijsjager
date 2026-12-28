@@ -49,7 +49,7 @@ def main():
     for path in ROOT.glob('*.html'):
         source = path.read_text()
         body = re.sub(r'<footer\b.*?</footer>', '', source, flags=re.S | re.I)
-        assert not re.search(r'commissie', body, re.I), f'{path.name}: commission outside footer'
+        assert not re.search(r'commissie|vergoeding (?:van de winkel )?ontvangen|advertentielinks:', body, re.I), f'{path.name}: commission outside footer'
     for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html', 'koptelefoon-kiezen.html',
                  'accessoires.html', 'acer.html', 'bax.html', 'coolblue.html', 'ep.html',
                  'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):

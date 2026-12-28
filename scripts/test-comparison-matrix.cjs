@@ -22,7 +22,7 @@ assert.equal(row('Productprijs').children[3].textContent,'Zie winkel');assert.eq
 assert.match(text(row('Andere winkels')),/Expert.nl.*95,00.*onbekend/);
 const links=flat(nodes.compareTable).filter(e=>e.className==='shopBtn');assert(links.some(x=>x.href===awin&&x.rel.includes('sponsored')));assert(links.some(x=>x.href===tt&&x.rel.includes('sponsored')));
 const photos=flat(nodes.compareTable).filter(e=>e.className==='kh-compare-photo');photos[0].onclick();assert.equal(opened,123);
-assert.match(text(nodes.compareTable),/Advertentielinks/);assert.equal(flat(nodes.compareTable).filter(x=>x.textContent.startsWith('Advertentielinks:')).length,1);
+assert.doesNotMatch(text(nodes.compareTable),/Advertentielinks|commissie|vergoeding ontvangen/i);
 const remove=flat(nodes.compareTable).find(x=>x.className==='kh-compare-remove');remove.onclick();assert.equal(context.compare.length,2);assert.equal(row('Product').children.length,3);
 context.compare=[456];context.renderComparison();assert.match(text(nodes.compareTable),/Voeg een tweede product toe/);context.compare=[];context.renderComparison();assert.match(text(nodes.compareTable),/0 van 3 producten geselecteerd/);assert(!row('Product'));
 assert.match(html,/kh-compare-scroll\{[^}]*overflow-x:auto/);assert.match(html,/kh-compare-matrix tr>:first-child\{[^}]*position:sticky/);
