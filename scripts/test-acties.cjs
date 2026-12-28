@@ -30,3 +30,24 @@ assert(!blackFridayPage.includes("fetch('/data/black-friday-acties.json'"),'Lega
 for(const shop of ['dutchplaza','mobielnl'])assert(blackFridayPage.includes(shop+':{name:'),'Black Friday page must list '+shop);
 for(const code of ['BF3','SAVE10','GPU10'])assert(data.promotions.some(p=>p.code===code),'Expected already-announced Acer promotion '+code);
 console.log('Black Friday tests passed: all five shops, source checks, exact start and expiry, safe fallback.');
+
+const renderer=require('../assets/black-friday-acties.js');
+assert.equal(Object.keys(renderer.shops).length,11);
+const now=Date.parse('2026-12-28T12:00:00+01:00');
+assert.equal(data.publicOffers.length,7);
+for(const offer of data.publicOffers){
+ assert(renderer.validPublic(offer),offer.id);
+ assert(renderer.selectOffers(data,now).active.some(x=>x.id===offer.id));
+ assert(!renderer.selectOffers(data,Date.parse(offer.endAt)).active.some(x=>x.id===offer.id));
+ assert(!renderer.validPublic({...offer,code:'WRONG'}));
+ assert(!renderer.validPublic({...offer,sourceUrl:'https://fake.example/'}));
+ assert(!renderer.validPublic({...offer,shop:'expert'}));
+ assert(renderer.shops[offer.shop].href.startsWith('/'));
+}
+assert.equal(renderer.selectOffers(data,now).active.length,9);
+assert.equal(renderer.selectOffers(data,now).upcoming.length,0);
+const page=fs.readFileSync('black-friday.html','utf8');
+assert.equal((page.match(/commissie/g)||[]).length,1);
+assert(page.indexOf('commissie')>page.indexOf('<footer>'));
+assert(page.includes('href="#advertentielinks"'));
+console.log('Public retailer campaigns: validated official domains, no voucher code, exact expiry, Expert restrictions, internal shop links and footer disclosure.');
