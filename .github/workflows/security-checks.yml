@@ -49,6 +49,7 @@ jobs:
           node scripts/test-detail-layout.cjs
           node scripts/test-catalog-search-layout.cjs
           node scripts/test-comparison-matrix.cjs
+          node scripts/test-watchlist.cjs
           node scripts/test-kitchen.cjs
           node scripts/test-av.cjs
           node scripts/test-accessory-context.cjs

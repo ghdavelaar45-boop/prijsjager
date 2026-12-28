@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+function node(tag){return {tag,children:[],dataset:{},attrs:{},textContent:'',append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},setAttribute(k,v){this.attrs[k]=v}}}
+const document={createElement:node},nodes={watchList:node('div'),watchCount:node('span')},stamp=new Date().toISOString();
+const offer={shop:'Expert.nl',rawFeedPrice:24.95,deliveryCost:4.95,priceFetchedAt:stamp,inStock:true};
+const products=[{id:1,name:'Exact model',image:'/actual.jpg',imageIsFeed:true,offers:[offer]},{id:2,name:'Other model',offers:[{...offer,priceFetchedAt:'2020-01-01'}]}];
+let saved,opened;
+const ctx=vm.createContext({document,window:{},products,fav:[1,2,123],Date,Map,Set,$:id=>nodes[id],offersOf:p=>p.offers,euro:n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n),save(){saved=[...ctx.fav]},render(){},showDetails(p){opened=p.id}});
+vm.runInContext(html.match(/<script id="exactShopPrices">([\s\S]*?)<\/script>/)[1],ctx);
+vm.runInContext(html.slice(html.indexOf('function comparisonModelOffers('),html.indexOf('function comparisonShopLink(')),ctx);
+vm.runInContext(html.slice(html.indexOf('function renderWatchlist(){'),html.indexOf('\ntry{const observer=')),ctx);
+const flat=e=>[e,...(e.children||[]).flatMap(x=>typeof x==='object'?flat(x):[])],text=e=>flat(e).map(x=>x.textContent).join(' ');
+ctx.renderWatchlist();
+assert.equal(nodes.watchCount.textContent,'3');assert.match(text(nodes.watchList),/1 bewaard product.*selectie blijft bewaard/);
+assert.match(text(nodes.watchList),/Exact model.*24,95.*Expert.nl.*29,90/);
+assert.match(text(nodes.watchList),/Other model.*Bekijk winkelprijs.*Bezorgkosten onbekend/);
+const img=flat(nodes.watchList).find(e=>e.tag==='img');assert.equal(img.src,'/actual.jpg');img.onerror();assert.equal(img.src,'/assets/productfoto-ontbreekt.svg');
+flat(nodes.watchList).find(e=>e.textContent==='Bekijk product').onclick();assert.equal(opened,1);
+flat(nodes.watchList).find(e=>e.attrs['aria-label']==='Verwijder Exact model uit bewaarde producten').onclick();assert.deepEqual(saved,[2,123]);assert.equal(nodes.watchCount.textContent,'2');
+ctx.fav=[];ctx.renderWatchlist();assert.match(text(nodes.watchList),/nog geen producten/);
+assert.match(html,/#sectionBody #favoritePanel>h3\{display:none\}/);
+assert.equal((html.match(/stored.filter\(id=>Number.isSafeInteger\(id\)&&id>0\)/g)||[]).length,2);
+assert(!html.includes('stored.filter(id=>Number.isInteger(id)&&products.some'));
+console.log('Saved products: known and stale prices, exact photo fallback, count, unavailable selection preserved, details and remove actions verified.');
+assert.match(html,/kh-watch-cards\[data-multiple="true"\]\{[^}]*grid-auto-flow:column[^}]*overflow-x:auto[^}]*scroll-snap-type:x/);
+assert.match(html,/Veeg naar links of rechts/);
