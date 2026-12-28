@@ -19,6 +19,7 @@ context.renderComparison();
 assert.equal(row('Product').children.length,4);assert.deepEqual(row('Winkel').children.slice(1).map(x=>x.textContent),['Coolblue','Expert.nl','Coolblue']);
 assert.match(row('Productprijs').children[1].textContent,/99,00/);assert.match(row('Totaalprijs').children[1].textContent,/103,95/);assert.match(row('Totaalprijs').children[2].textContent,/91,95/);
 assert.equal(row('Productprijs').children[3].textContent,'Zie winkel');assert.equal(row('Totaalprijs').children[3].textContent,'Onbekend');
+assert.deepEqual(row('Voorraad').children.slice(1).map(x=>x.textContent),['Volgens feed op voorraad','Voorraad niet bevestigd','Geen actuele voorraadgegevens']);
 assert.match(text(row('Andere winkels')),/Expert.nl.*95,00.*onbekend/);
 const links=flat(nodes.compareTable).filter(e=>e.className==='shopBtn');assert(links.some(x=>x.href===awin&&x.rel.includes('sponsored')));assert(links.some(x=>x.href===tt&&x.rel.includes('sponsored')));
 const photos=flat(nodes.compareTable).filter(e=>e.className==='kh-compare-photo');photos[0].onclick();assert.equal(opened,123);

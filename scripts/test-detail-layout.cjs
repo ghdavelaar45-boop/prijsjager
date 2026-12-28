@@ -19,8 +19,8 @@ function links(e){return flatten(e).filter(x=>x.className==='shopBtn')}
 let panel=context.detailOfferPanel(product);
 assert.match(texts(panel),/99,00/);assert.match(texts(panel),/103,95/);assert.match(texts(panel),/4,95/);assert.match(texts(panel),/Volgens feed op voorraad/);assert.equal(links(panel)[0].href,awin);assert.match(links(panel)[0].rel,/sponsored/);
 panel=context.detailOfferPanel({...product,offers:[b],fullFeedSource:'expert'});
-assert.match(texts(panel),/95,00/);assert.match(texts(panel),/Onbekend/);assert.equal(links(panel)[0].href,tt);assert.match(links(panel)[0].rel,/sponsored/);
-panel=context.detailOfferPanel({...product,offers:[{...a,priceFetchedAt:'2020-01-01'}]});assert.match(texts(panel),/Zie winkel/);assert(!texts(panel).includes('99,00'));assert(!texts(panel).includes('103,95'));
+assert.match(texts(panel),/95,00/);assert.match(texts(panel),/Onbekend/);assert.match(texts(panel),/Voorraad niet bevestigd/);assert.equal(links(panel)[0].href,tt);assert.match(links(panel)[0].rel,/sponsored/);
+panel=context.detailOfferPanel({...product,offers:[{...a,priceFetchedAt:'2020-01-01'}]});assert.match(texts(panel),/Zie winkel/);assert.match(texts(panel),/Geen actuele voorraadgegevens/);assert(!texts(panel).includes('99,00'));assert(!texts(panel).includes('103,95'));
 panel=context.detailOfferPanel({...product,offers:[b,a],exactMatch:{gtin:'04006381333931'}});assert.deepEqual(links(panel).map(x=>x.href),[awin,tt]);assert.match(texts(panel),/04006381333931/);
 context.showDetails(product);
 const content=nodes.modalContent;assert.equal(content.children[0].className,'kh-detail-header');assert.equal(content.children[0].children[1].id,'modalTitle');assert.equal(content.children[1].className,'kh-detail-main');assert(find(content,'kh-detail-offers'));assert(find(content,'detailActions'));assert(find(content,'specTable'));assert.equal(find(content,'modalPhoto').src,'/assets/productfoto-ontbreekt.svg');find(content,'modalPhoto').onerror();assert.match(find(content,'noteSmall').textContent,/geen productfoto/);
