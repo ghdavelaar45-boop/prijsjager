@@ -1,0 +1,219 @@
+'use strict';
+// Real-browser regression test for the public UI. Uses the Chrome already
+// installed on a GitHub-hosted runner; no additional packages or paid tools.
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const root = path.resolve(__dirname, '..');
+const live = process.argv.includes('--live');
+const liveOrigin = 'https://www.mijnkoophelder.nl';
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
+  '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+
+async function until(fn, description, ms = 90000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const result = await fn();
+    if (result) return result;
+    await delay(200);
+  }
+  throw new Error('Timed out: ' + description);
+}
+
+function serve() {
+  return http.createServer(async (req, res) => {
+    try {
+      const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      const relative = name === '/' ? '/index.html' : name;
+      // Expose only the static website, never repository configuration or credentials.
+      if (!/^\/(?:index\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+          || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
+        res.writeHead(404).end(); return;
+      }
+      const file = path.resolve(root, '.' + relative);
+      if (!file.startsWith(root + path.sep)) { res.writeHead(404).end(); return; }
+      const data = await fs.readFile(file);
+      res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
+        'Cache-Control': 'no-store' }).end(data);
+    } catch { res.writeHead(404).end(); }
+  });
+}
+
+async function connect(url) {
+  const socket = new WebSocket(url);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+  let serial = 0;
+  const pending = new Map();
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (!pending.has(message.id)) return;
+    const { resolve, reject, timer } = pending.get(message.id);
+    pending.delete(message.id); clearTimeout(timer);
+    if (message.error) reject(new Error(message.error.message));
+    else resolve(message.result);
+  });
+  socket.addEventListener('close', () => {
+    for (const { reject, timer } of pending.values()) {
+      clearTimeout(timer); reject(new Error('Chrome connection closed'));
+    }
+    pending.clear();
+  });
+  return {
+    send(method, params = {}) {
+      const id = ++serial;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id); reject(new Error('Chrome command timeout: ' + method));
+        }, 30000);
+        pending.set(id, { resolve, reject, timer });
+        socket.send(JSON.stringify({ id, method, params }));
+      });
+    },
+    close() { socket.close(); }
+  };
+}
+
+async function evaluate(cdp, fn, ...args) {
+  const result = await cdp.send('Runtime.evaluate', {
+    expression: '(' + fn.toString() + ')(...' + JSON.stringify(args) + ')',
+    returnByValue: true, awaitPromise: true
+  });
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+  return result.result.value;
+}
+
+function layout(selectors) {
+  const viewport = document.documentElement.clientWidth;
+  const elements = selectors.map(selector => {
+    const el = document.querySelector(selector);
+    if (!el) return { selector, missing: true };
+    const box = el.getBoundingClientRect();
+    return { selector, left: box.left, right: box.right, height: box.height,
+      width: box.width, font: Number.parseFloat(getComputedStyle(el).fontSize) };
+  });
+  return { viewport, innerWidth, scrollWidth: document.documentElement.scrollWidth, elements };
+}
+
+function fits(result, width, label) {
+  assert(result.viewport >= width - (width < 700 ? 1 : 20) && result.viewport <= width,
+    label + ': real CSS viewport ' + result.viewport);
+  assert(result.innerWidth <= width + 1 && result.scrollWidth <= result.viewport + 1,
+    label + ': horizontal page overflow ' + JSON.stringify(result));
+  for (const box of result.elements) {
+    assert(!box.missing && box.width > 0 && box.height > 0 && box.left >= -1
+      && box.right <= width + 1 && box.font >= 12, label + ': unusable element ' + JSON.stringify(box));
+  }
+}
+
+async function check(cdp, origin, width, height) {
+  const mobile = width < 700;
+  await cdp.send('Page.navigate', { url: 'about:blank' });
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile, screenWidth: width, screenHeight: height
+  });
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+  await cdp.send('Page.navigate', { url: origin + '/?pagina=producten&categorie=Keukenapparatuur' });
+  await until(() => evaluate(cdp, () => window.koopHelderSearchReady === true &&
+    [...(document.querySelector('#mainCatalogType')?.options || [])].some(o => o.value === 'Vaatwassers')),
+    'kitchen catalogue at ' + width);
+  fits(await evaluate(cdp, layout, ['#sectionTitle', '#sectionMenu', '#catalogSearch',
+    '#mainCatalogShop', '#mainCatalogType', '#resetFilters', '#grid .product h3']), width, 'catalogue');
+  const filtered = await evaluate(cdp, () => {
+    const pick = (id, value) => {
+      const el = document.getElementById(id);
+      el.value = value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    pick('mainCatalogType', 'Vaatwassers');
+    pick('mainCatalogShop', 'ep');
+    return { type: document.getElementById('mainCatalogType').value,
+      shop: document.getElementById('mainCatalogShop').value,
+      count: document.getElementById('count').innerText,
+      cards: document.querySelectorAll('#grid .product').length };
+  });
+  assert.equal(filtered.type, 'Vaatwassers', 'available subtype must remain after shop change');
+  assert.equal(filtered.shop, 'ep');
+  assert(filtered.cards > 0 && /^[1-9]/.test(filtered.count), 'EP dishwasher offers must be visible');
+  fits(await evaluate(cdp, layout, ['#mainCatalogShop', '#mainCatalogType',
+    '#grid .product .detailBtn']), width, 'filtered catalogue');
+  await evaluate(cdp, () => document.querySelector('#grid .product .detailBtn').click());
+  await until(() => evaluate(cdp, () => Boolean(document.querySelector('#modalTitle')?.innerText)
+    && !document.getElementById('detailModal').classList.contains('hidden')), 'product details');
+  fits(await evaluate(cdp, layout, ['#modalTitle', '#closeModal', '#detailModal .modalPhoto',
+    '#detailModal .kh-detail-offers', '#detailModal .kh-detail-offers .shopBtn']), width, 'product details');
+  const details = await evaluate(cdp, () => {
+    const photo = document.querySelector('#detailModal .modalPhoto');
+    return { name: document.querySelector('#modalTitle').innerText,
+      imageLoaded: photo.complete && photo.naturalWidth > 0,
+      placeholder: photo.getAttribute('src')?.includes('productfoto-ontbreekt'),
+      links: [...document.querySelectorAll('#detailModal .kh-detail-offers .shopBtn')]
+        .some(link => link.href.includes('16964_') && link.href.includes('_518245_')) };
+  });
+  assert(details.name && details.links, 'detail must show product identity and official TradeTracker site ID');
+  await evaluate(cdp, () => document.getElementById('closeModal').click());
+  await until(() => evaluate(cdp, () => !document.getElementById('sectionOverlay').classList.contains('hidden')
+    && document.getElementById('detailModal').classList.contains('hidden')), 'return to filtered catalogue');
+  const returned = await evaluate(cdp, () => ({
+    shop: document.getElementById('mainCatalogShop').value,
+    type: document.getElementById('mainCatalogType').value
+  }));
+  assert.deepEqual(returned, { shop: 'ep', type: 'Vaatwassers' }, 'back must retain the filters');
+  await evaluate(cdp, () => document.getElementById('resetFilters').click());
+  const reset = await evaluate(cdp, () => [document.getElementById('mainCatalogShop').value,
+    document.getElementById('mainCatalogType').value]);
+  assert.deepEqual(reset, ['', ''], 'reset filters');
+  console.log(JSON.stringify({ mode: live ? 'live' : 'local', width, height, filtered, details,
+    back: 'ok', reset: 'ok', overflow: false }));
+}
+
+async function main() {
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kh-chrome-'));
+  let server, chrome, cdp;
+  try {
+    let origin = liveOrigin;
+    if (!live) {
+      server = serve();
+      await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+      origin = 'http://127.0.0.1:' + server.address().port;
+    }
+    chrome = spawn(process.env.KH_CHROME || 'google-chrome', ['--headless=new',
+      '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+      '--no-first-run', '--disable-background-networking', '--disable-dev-shm-usage',
+      '--user-data-dir=' + profile, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let launchError, stderr = '';
+    chrome.on('error', error => { launchError = error; });
+    chrome.stderr.on('data', data => { stderr = (stderr + data.toString()).slice(-4000); });
+    const port = await until(async () => {
+      if (launchError || chrome.exitCode !== null) throw new Error('Chrome failed to launch: ' + (launchError || stderr));
+      try { return (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; }
+      catch { return null; }
+    }, 'Chrome start', 20000);
+    const target = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
+    cdp = await connect(target.webSocketDebuggerUrl);
+    await cdp.send('Page.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setBlockedURLs', { urls: live
+      ? ['*cloudflareinsights.com*', '*koophelder-zoekmeting*'] : ['https://*'] });
+    for (const [width, height] of [[390, 844], [1366, 900]]) await check(cdp, origin, width, height);
+    console.log('Real Chrome viewport checks passed (simulated smartphone and desktop).');
+  } finally {
+    cdp?.close();
+    if (chrome && chrome.exitCode === null) {
+      chrome.kill();
+      await Promise.race([new Promise(resolve => chrome.once('exit', resolve)), delay(3000)]);
+    }
+    server?.close();
+    await fs.rm(profile, { recursive: true, force: true });
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

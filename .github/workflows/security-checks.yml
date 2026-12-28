@@ -1,6 +1,11 @@
 name: Security checks
 on:
   workflow_dispatch:
+    inputs:
+      verify_live:
+        description: Check the published KoopHelder UI as well as the checked-out source
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -55,4 +60,19 @@ jobs:
           node scripts/test-av.cjs
           node scripts/test-accessory-context.cjs
           node scripts/test-zoekmeting.mjs
+  responsive-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check real smartphone-sized and desktop Chrome viewports
+        run: |
+          node --version
+          google-chrome --version
+          node scripts/test-responsive-browser.cjs
+      - name: Check published KoopHelder viewports
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_live
+        run: node scripts/test-responsive-browser.cjs --live
 
