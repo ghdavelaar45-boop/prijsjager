@@ -8,6 +8,13 @@ for(const [type,name,expected] of examples)assert.equal(context.classify(type,na
 // Real merchant feed regression cases: an appliance attachment must not
 // appear as the complete appliance, and explicit ovens are not microwaves.
 for(const [type,name,expected] of [
+ ['Vaatwasmachines','AEG FFB64627ZW 6000 SatelliteClean Vaatwasser','Vaatwassers'],
+ ['Vaatwasmachines','Miele G 7380 SCVi FF','Vaatwassers'],
+ ['afvoerslangen voor vaatwasmachines','Afvoerslang voor de vaatwasmachine',''],
+ ['Vaatwasmachines','Vaatwasmachine onderdelen',''],
+ ['Inductie inbouwkookplaten','AEG HGB64400SB Inductie kookplaat Zwart','Kookplaten'],
+ ['Keramische inbouwkookplaten','Keramische kookplaat','Kookplaten'],
+ ['Minikoelkasten','Exquisit KB05-V-040EW Mini-koelkast Wit','Koelkasten'],
  ['foodprocessors voor keukenmixers','Kenwood Multimolen AT320',''],
  ['ijsbereiders voor keukenmixers','Bosch MUZ5EB2 IJsbereider',''],
  ['juicers voor keukenmixers','KitchenAid 5KSM1JA Slowjuicer',''],
@@ -31,7 +38,7 @@ for(const shop of ['coolblue','ep','expert','yorcom','dutchplaza']){
  shops[shop]=0;
  for(const part of m.files){
   const rows=JSON.parse(zlib.gunzipSync(fs.readFileSync(dir+'/'+part.file)));
-  for(const row of rows){const type=context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;}}
+  for(const row of rows){const type=context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;}if(shop==='ep'&&row[2]==='Vaatwasmachines'&&!/onderdelen|accessoires|afvoerslangen|filters/i.test(row[0]))assert.equal(type,'Vaatwassers',row[0]);}
  }
 }
 assert.ok(Object.values(counts).reduce((a,b)=>a+b,0)>0,'At least one real kitchen product is expected');

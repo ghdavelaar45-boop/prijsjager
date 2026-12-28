@@ -41,6 +41,12 @@ refine.updateTypes();
 assert.deepEqual(typeFilter.options.map(o=>o.textContent),['Alle productsoorten','Magnetrons (1)','Ovens (1)']);
 typeFilter.value='Ovens';assert(refine.window.koopHelderFullFilter(oven));assert(!refine.window.koopHelderFullFilter(microwave));
 refine.shopFilter.value='ep';refine.updateTypes();assert.equal(typeFilter.value,'Ovens');
+// Changing shops must retain a still-available refinement; updateTypes removes it only if unavailable.
+refine.render=refine.updateTypes;refine.selectedBrand='AEG';refine.visibleLimit=96;
+vm.runInNewContext(html.match(/shopFilter\.onchange=\(\)=>\{[^\n]+?\};/)[0],refine);
+refine.shopFilter.onchange();assert.equal(typeFilter.value,'Ovens');assert.equal(refine.visibleLimit,48);
+refine.shopFilter.value='bax';refine.shopFilter.onchange();assert.equal(typeFilter.value,'');
+refine.shopFilter.value='ep';typeFilter.value='Ovens';
 refine.multiple=true;refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.textContent),['Alle productsoorten','Ovens (1)']);
 refine.multiple=false;refine.shopFilter.value='';refine.category='Alles';refine.updateTypes();
 assert.deepEqual(typeFilter.options.map(o=>o.value),['','Accessoires','Keukenapparatuur','Televisies']);assert.equal(typeFilter.value,'');
