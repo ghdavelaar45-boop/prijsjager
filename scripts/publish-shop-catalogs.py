@@ -12,7 +12,7 @@ def main():
   with urlopen(req,timeout=60) as r:return json.load(r)
  data=ROOT/'data'
  manifests=sorted(data.glob('*/manifest.json'))
- files=[ROOT/'coolblue-prices.json',data/'product-matches.json']
+ files=[ROOT/'coolblue-prices.json',data/'product-matches.json',data/'prijsdalingen.json']
  for manifest in manifests:
   files.append(manifest)
   files.extend(sorted(manifest.parent.glob('catalog-*.json.gz')))
