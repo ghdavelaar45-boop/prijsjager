@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const html=fs.readFileSync('index.html','utf8');
 const ctx=vm.createContext({});
 vm.runInContext(html.slice(html.indexOf('function titleSpecRows('),html.indexOf('function comparisonOfferRows(')),ctx);
-const from=(name,cat)=>Object.fromEntries(ctx.titleSpecRows({name,cat,feedDescription:true}));
+const from=(name,cat,subcat)=>Object.fromEntries(ctx.titleSpecRows({name,cat,subcat,feedDescription:true}));
 assert.deepEqual(from('Samsung Galaxy A17 128GB Blauw 5G','Smartphones'),{'Capaciteit vermeld':'128 GB','Mobiel netwerk':'5G','Kleur vermeld':'Blauw'});
 assert.deepEqual(from('Accezz Edge Backcover met MagSafe voor de Samsung Galaxy S25 FE - Zwart','Accessoires'),{'Geschikt volgens titel':'Samsung Galaxy S25 FE','MagSafe':'Vermeld','Kleur vermeld':'Zwart'});
 assert.deepEqual(from('Accezz Backcover voor de Samsung Galaxy S25 - Groen','Accessoires'),{'Geschikt volgens titel':'Samsung Galaxy S25','Kleur vermeld':'Groen'});
@@ -13,7 +13,18 @@ assert.deepEqual(from('Laptop 16GB RAM 512 GB SSD 14 inch OLED 120 Hz','Laptops'
 assert.deepEqual(from('Monitor 27 inch 2560 x 1440 165Hz IPS','Monitoren'),{'Schermformaat':'27 inch','Schermtechniek':'IPS','Resolutie vermeld':'2560 X 1440','Verversingssnelheid':'165 Hz'});
 assert.deepEqual(from('Draadloze telefoon 5 GHz','Smartphones'),{});
 assert.deepEqual(from('Hoesje zonder MagSafe voor de Samsung S25','Accessoires'),{'Geschikt volgens titel':'Samsung S25'});
+assert.deepEqual(from('Anker 322 MagGo Power Bank 5000mAh 7.5W with holder Powerbank Zwart','Elektronica','Powerbanks'),{'Accucapaciteit vermeld':'5000 mAh','Vermogen vermeld':'7,5 W'});
+assert.deepEqual(from('Anker Nano Power Bank (5.000 mAh MagGo Slim) Powerbank Oranje','Elektronica','Powerbanks'),{'Accucapaciteit vermeld':'5000 mAh'});
+assert.deepEqual(from('Anker Power Bank 10 000mAh 22.5W Powerbank Zwart','Elektronica','Powerbanks'),{'Accucapaciteit vermeld':'10000 mAh','Vermogen vermeld':'22,5 W'});
+assert.deepEqual(from('Acer 67W PD Charger, USB Port: 2C+1A, EU Plug, 100W USB-C Cable Oplader Zwart','Elektronica','Opladers'),{});
+assert.deepEqual(from('Anker 323 Charger (33W) Oplader Wit','Elektronica','Opladers'),{'Vermogen vermeld':'33 W'});
+assert.deepEqual(from('USB-C kabel 100W','Accessoires','Kabels'),{});
+assert.deepEqual(from('Russell Hobbs Satisfry Air Fryer 4.3L Airfryer Zwart','Keukenapparatuur','Airfryers'),{'Inhoud vermeld':'4,3 liter'});
+assert.deepEqual(from('Reserveonderdeel voor Airfryer 4.3L','Accessoires','Airfryers'),{'Geschikt volgens titel':'Airfryer 4.3L'});
+assert.deepEqual(from('HP EliteDesk 8 Mini G1i - E89XTET - Ultra 7 265T - 16GB - 512GB SSD Qwerty','Elektronica','desktops'),{'Capaciteit vermeld':'16 GB / 512 GB','SSD':'512 GB'});
+assert.deepEqual(from('Hoesje voor telefoon met 5000mAh','Accessoires','Hoesjes'),{'Geschikt volgens titel':'telefoon met 5000mAh'});
 assert.deepEqual(Object.fromEntries(ctx.specRows({feedDescription:false,spec:'8 GB RAM'})),{'Specificaties':'8 GB RAM'});
 assert.match(html,/row\('Bron specificaties'/);
+assert.match(html,/image\.onerror=\(\)=>\{image\.onerror=null;image\.src='\/assets\/productfoto-ontbreekt\.svg';image\.alt='Geen productfoto beschikbaar'\}/);
 assert.match(html,/classList\.remove\('hidden'\)/);
-console.log('Title facts: explicit capacity, device, MagSafe, colors, display size/technology/refresh rate; no model-based guesses or accessory/device conflation.');
+console.log('Title facts: explicit capacity, device, MagSafe, colors, display facts, battery/wattage, airfryer volume and desktop SSD; no model-based guesses or accessory/device conflation.');
