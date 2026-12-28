@@ -15,7 +15,8 @@ assert.equal(schema['@graph'][1]['@type'],'WebSite');
 assert.equal(schema['@graph'][0].name,'KoopHelder');
 assert.equal([...html.matchAll(/<link rel="canonical"/g)].length,0);
 assert.ok(html.includes("link.rel='canonical'"));
-assert.ok(html.includes("canonical=base+'/?product='+encodeURIComponent(pid)"));
+assert.ok(html.includes("canonical=base+'/?product='+encodeURIComponent(id)"));
+assert.ok(html.includes('const id=requestedProductId(u)'));
 // Category assignments use exactly classified hardware, not model mentions in unrelated accessories.
 vm.runInNewContext(html.match(/function categoryFor\(p\)\{[^\n]*\}/)[0]+';this.categoryFor=categoryFor;',ctx);
 // categoryFor is evaluated against the same feed-type classifier.

@@ -43,4 +43,30 @@ for(const m of html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*data-elite-category="(
  assert.equal(url.searchParams.get('categorie'),category==='Alles'?null:category);
 }
 assert.match(html.split('function renderCats()')[1].split('function ')[0],/writePageAddress\('producten'\)/);
+// Test the real metadata function before, during and after product catalog loading.
+const meta={},canonical={href:''},heading={textContent:'Testproduct'};
+let modalHidden=true;
+const seoDocument={title:'',getElementById(id){return id==='modalTitle'?heading:id==='detailModal'?{classList:{contains:()=>modalHidden}}:null;},
+ querySelector(selector){return selector==='link[rel="canonical"]'?canonical:(meta[selector]??={content:''});}};
+const seo=vm.createContext({URL,location:new URL('https://www.mijnkoophelder.nl/'),document:seoDocument,detailProductId:null,productCatalogState:'loading'});
+vm.runInContext(source('function requestedProductId(','function writePageAddress(')+source('function syncSearchMetadata(){',"document.addEventListener('DOMContentLoaded',syncSearchMetadata)"),seo);
+function metadata(path,state,detailId,hidden,expectedCanonical,expectedIndex){
+ seo.location=new URL(path,'https://www.mijnkoophelder.nl/');seo.productCatalogState=state;seo.detailProductId=detailId;modalHidden=hidden;
+ vm.runInContext('syncSearchMetadata()',seo);
+ assert.equal(canonical.href,'https://www.mijnkoophelder.nl/'+expectedCanonical);
+ assert.equal(meta['meta[name="robots"]'].content,(expectedIndex?'index,follow':'noindex,follow')+',max-image-preview:large');
+ assert.equal(meta['meta[property="og:url"]'].content,canonical.href);
+}
+metadata('?product=123&v=legacy','loading',null,true,'?product=123',true);
+assert.equal(seoDocument.title,'Productgegevens laden | KoopHelder');
+metadata('?product=123&v=legacy','ready',123,false,'?product=123',true);
+assert.equal(seoDocument.title,'Testproduct | KoopHelder');
+metadata('?product=123','ready',null,true,'',false);
+metadata('?product=123','failed',null,true,'',false);
+metadata('?product=123','ready',456,false,'',false);
+metadata('?product=00123','loading',null,true,'?product=123',true);
+for(const id of ['','not-a-number','0','-1','9007199254740992'])metadata('?product='+id,'loading',null,true,'',false);
+metadata('?pagina=producten&categorie=Drones','ready',null,true,'?pagina=producten',true);
+metadata('?pagina=favorieten','ready',null,true,'',false);
+metadata('','ready',null,true,'',true);
 console.log('Category routes: selection, direct links, product URL, back/forward and reset verified.');
