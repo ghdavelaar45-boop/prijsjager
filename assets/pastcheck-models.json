@@ -184,6 +184,36 @@
       }
     },
     {
+      "name": "Brother DCP-L8630CDW",
+      "family": "Brother TN-625 / TN-625XL · vier toners",
+      "source": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=7",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-625 Toner Combo Pack",
+        "Brother TN-625 XL Toner Combo Pack",
+        "Brother TN-625 XL toner cyaan",
+        "Brother TN-625 XL toner geel",
+        "Brother TN-625 XL toner magenta",
+        "Brother TN-625 XL toner zwart",
+        "Brother TN-625 toner cyaan",
+        "Brother TN-625 toner geel",
+        "Brother TN-625 toner magenta",
+        "Brother TN-625 toner zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Brother TN-625 toner zwart",
+      "blackYield": 3000,
+      "colorYield": 1800,
+      "colorInks": [
+        "Brother TN-625 toner cyaan",
+        "Brother TN-625 toner magenta",
+        "Brother TN-625 toner geel"
+      ],
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=7"
+    },
+    {
       "name": "Brother DCP-T580DW",
       "family": "Brother BT-D180 · inktflessen",
       "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf",
@@ -374,6 +404,82 @@
       "shopTitles": {
         "yorcom": [
           "Brother HL-L8240CDW kleurenlaserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-J4550DW",
+      "family": "Brother LC-527 / LC-527XL · vier cartridges",
+      "source": "https://www.brother.nl/toebehoren/mfcj4550dw",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother LC-527 Cartridge Combo Pack",
+        "Brother LC-527 Cartridge Zwart",
+        "Brother LC-527XL Cartridge Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "LC-527 en LC-527XL volgens Brother. Voor een kleurenschatting vul je de complete kleurset en de bijbehorende capaciteit zelf in.",
+      "black": "Brother LC-527 Cartridge Zwart",
+      "blackYield": 1300,
+      "yieldSource": "https://www.brother.nl/toebehoren/mfcj4550dw",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-J4550DW printer"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-J6960DW",
+      "family": "Brother LC-527 / LC-527XL · vier cartridges",
+      "source": "https://www.brother.nl/toebehoren/mfcj6960dw",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother LC-527 Cartridge Combo Pack",
+        "Brother LC-527 Cartridge Zwart",
+        "Brother LC-527XL Cartridge Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "LC-527 en LC-527XL volgens Brother. Voor een kleurenschatting vul je de complete kleurset en de bijbehorende capaciteit zelf in.",
+      "black": "Brother LC-527 Cartridge Zwart",
+      "blackYield": 1300,
+      "yieldSource": "https://www.brother.nl/toebehoren/mfcj6960dw",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-J6960DW printer"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-J6975DW",
+      "family": "Brother LC-528 / LC-528XL · vier cartridges",
+      "source": "https://www.brother.nl/toebehoren/mfcj6975dw",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother LC-528 Cartridge Combo Pack",
+        "Brother LC-528 Cartridge XL Combo Pack",
+        "Brother LC-528 XL cartridge cyaan",
+        "Brother LC-528 XL cartridge geel",
+        "Brother LC-528 XL cartridge magenta",
+        "Brother LC-528 XL cartridge zwart",
+        "Brother LC-528 cartridge cyaan",
+        "Brother LC-528 cartridge geel",
+        "Brother LC-528 cartridge magenta",
+        "Brother LC-528 cartridge zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "LC-528 en LC-528XL zijn door Brother vermeld. De capaciteit hangt af van de uitvoering; vul die zelf in.",
+      "black": "Brother LC-528 cartridge zwart",
+      "colorInks": [
+        "Brother LC-528 cartridge cyaan",
+        "Brother LC-528 cartridge magenta",
+        "Brother LC-528 cartridge geel"
+      ],
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-J6975DW printer"
         ]
       }
     },
@@ -577,6 +683,36 @@
       }
     },
     {
+      "name": "Brother MFC-L8730CDW",
+      "family": "Brother TN-625 / TN-625XL · vier toners",
+      "source": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=7",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-625 Toner Combo Pack",
+        "Brother TN-625 XL Toner Combo Pack",
+        "Brother TN-625 XL toner cyaan",
+        "Brother TN-625 XL toner geel",
+        "Brother TN-625 XL toner magenta",
+        "Brother TN-625 XL toner zwart",
+        "Brother TN-625 toner cyaan",
+        "Brother TN-625 toner geel",
+        "Brother TN-625 toner magenta",
+        "Brother TN-625 toner zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Brother TN-625 toner zwart",
+      "blackYield": 3000,
+      "colorYield": 1800,
+      "colorInks": [
+        "Brother TN-625 toner cyaan",
+        "Brother TN-625 toner magenta",
+        "Brother TN-625 toner geel"
+      ],
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=7"
+    },
+    {
       "name": "Canon MAXIFY GX2051",
       "family": "Canon GI-55 · vier inktflessen",
       "source": "https://www.canon.nl/store/maxify-gx-2051-cartridges/",
@@ -638,6 +774,86 @@
       "blackYield": 6000,
       "colorYield": 14000,
       "yieldSource": "https://www.canon.nl/store/canon-maxify-gx7150-wireless-navulbare-all-in-one-megatank-inkjetprinter/6880C006/"
+    },
+    {
+      "name": "Canon PIXMA G3570",
+      "family": "Canon GI-51 · vier inktflessen",
+      "source": "https://www.canon.nl/store/pixma-g-3570-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon GI-51 Inktflesje Cyaan",
+        "Canon GI-51 Inktflesje Geel",
+        "Canon GI-51 Inktflesje Magenta",
+        "Canon GI-51 Inktflesje Zwart",
+        "Canon GI-51 Inktflesjes Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Canon GI-51 Inktflesje Zwart",
+      "colorInks": [
+        "Canon GI-51 Inktflesje Cyaan",
+        "Canon GI-51 Inktflesje Magenta",
+        "Canon GI-51 Inktflesje Geel"
+      ]
+    },
+    {
+      "name": "Canon PIXMA G650 MegaTank Photo",
+      "family": "Canon GI-53 · zes fotokleuren",
+      "source": "https://www.canon.nl/store/pixma-g-650-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon GI-53 Inktflesje Geel",
+        "Canon GI-53 Inktflesje Grijs"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Deze fotoprinter heeft zes inktkleuren (GI-53). De lijst toont uitsluitend de gevonden flessen; de gebruikskostenschatting vereist handmatige invoer en is niet geschikt voor exacte fotokosten."
+    },
+    {
+      "name": "Canon PIXMA TR4755i",
+      "family": "Canon PG-575 / PG-575XL + CL-576 / CL-576XL",
+      "source": "https://www.canon.nl/store/pixma-tr-4755i-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon CL-576XL Cartridge Kleur",
+        "Canon PG-575/CL-576 Cartridge + Fotopapier",
+        "Canon PG-575XL Cartridge Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Canon PG-575XL Cartridge Zwart",
+      "colorInk": "Canon CL-576XL Cartridge Kleur",
+      "shopTitles": {
+        "expert": [
+          "Canon PIXMA TR4755i All-in-one inkjet printer Zwart"
+        ],
+        "yorcom": [
+          "Canon Pixma TR4755i printer"
+        ]
+      }
+    },
+    {
+      "name": "Canon PIXMA TR4756i",
+      "family": "Canon PG-575 / PG-575XL + CL-576 / CL-576XL",
+      "source": "https://www.canon.nl/store/pixma-tr-4756i-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon CL-576XL Cartridge Kleur",
+        "Canon PG-575/CL-576 Cartridge + Fotopapier",
+        "Canon PG-575XL Cartridge Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Canon PG-575XL Cartridge Zwart",
+      "colorInk": "Canon CL-576XL Cartridge Kleur",
+      "shopTitles": {
+        "expert": [
+          "Canon PIXMA TR4756i All-in-one inkjet printer"
+        ]
+      }
     },
     {
       "name": "Canon PIXMA TS3750i",
@@ -709,6 +925,44 @@
           "Canon Pixma TS4150i printer"
         ]
       }
+    },
+    {
+      "name": "Canon PIXMA TS7550i",
+      "family": "Canon PG-595 / PG-595XL + CL-586 / CL-586XL",
+      "source": "https://www.canon.nl/store/pixma-ts-7550i-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon PG-595 Cartridge Zwart",
+        "Canon PG-595XL Cartridge Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Canon vermeldt PG-595(XL) zwart en CL-586(XL) kleur. Kies geen PG-585. De ontbrekende kleurprijs en capaciteit vul je zelf in.",
+      "black": "Canon PG-595XL Cartridge Zwart",
+      "shopTitles": {
+        "expert": [
+          "Canon PIXMA TS7550i All-in-one inkjet printer Wit"
+        ]
+      }
+    },
+    {
+      "name": "Canon PIXMA TS9550a",
+      "family": "Canon PGI-580 + CLI-581 · vijf inktkleuren",
+      "source": "https://www.canon.nl/store/pixma-ts-9550a-cartridges/",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Canon CLI-581 Cartridges Combo Pack",
+        "Canon CLI-581XL Cartridge Cyaan",
+        "Canon CLI-581XL Cartridge Geel",
+        "Canon CLI-581XL Cartridge Magenta",
+        "Canon CLI-581XL Cartridge Zwart",
+        "Canon CLI-581XL Cartridges Combo Pack",
+        "Canon CLI-581XL Cartridges Zwart Duo Pack",
+        "Canon PGI-580/CLI-581 Cartridges Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Vijf inkten inclusief pigmentzwart en fotozwart. Fotoblauw is niet voor dit model bevestigd. Voor een kostenschatting vul je de volledige benodigde set handmatig in."
     },
     {
       "name": "Epson EcoTank ET-1910",
@@ -1027,6 +1281,65 @@
       }
     },
     {
+      "name": "Epson EcoTank ET-5805",
+      "family": "Epson 113 · vier inktflessen",
+      "source": "https://www.epson.nl/nl_NL/producten/printers/inkjet/consumenten/ecotank-et-5805-multifunctionele-a4-wi-fi-inkttankprinter-met-fax/p/46095",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 113 Inktflesje Cyaan",
+        "Epson 113 Inktflesje Geel",
+        "Epson 113 Inktflesje Magenta",
+        "Epson 113 Inktflesje Zwart",
+        "Epson 113 Inktflesjes Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Epson 113 Inktflesje Zwart",
+      "colorInks": [
+        "Epson 113 Inktflesje Cyaan",
+        "Epson 113 Inktflesje Magenta",
+        "Epson 113 Inktflesje Geel"
+      ],
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-5805 All-in-one inkjet printer Zwart"
+        ]
+      }
+    },
+    {
+      "name": "Epson Expression Home XP-2200",
+      "family": "Epson 604 · vier cartridges",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/604-ananas-multipack-vierkleureninkt/p/35511",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 604 Cartridge Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "De fabrikant bevestigt het 604-multipack. Alleen de bevestigde verpakking uit de winkelgegevens wordt getoond. Vul losse prijzen en opbrengsten zelf in.",
+      "shopTitles": {
+        "yorcom": [
+          "Epson Expression Home XP-2200 printer"
+        ]
+      }
+    },
+    {
+      "name": "Epson Expression Home XP-4200",
+      "family": "Epson 604 / 604XL · vier cartridges",
+      "source": "https://www.epson.nl/nl_NL/producten/printers/inkjet/consumenten/expression-xp-4200-a4-multifunctionele-draadloze-inkjetprinter-met-readyprint-flex-abonnement%2C-zes-maanden-gratis-inkt-/p/34113",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 604 Cartridge Combo Pack",
+        "Epson 604XL Cartridge Combo Pack",
+        "Epson 604XL Cartridge Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "Epson 604XL Cartridge Zwart"
+    },
+    {
       "name": "HP Color Laser MFP 178nw",
       "family": "HP 117A · vier toners",
       "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-color-laser-mfp-178nw-4zb96a-b19",
@@ -1226,6 +1539,100 @@
       }
     },
     {
+      "name": "HP DeskJet 2920 All-in-One",
+      "family": "HP 308 · zwart en driekleurencartridge",
+      "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-deskjet-2920-all-in-one-printer-89f97b-629",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 308 Cartridge Zwart",
+        "HP 308 Cartridges 3 Kleuren Pack",
+        "HP 308 Cartridges Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "HP 308 standaardcapaciteit: zwart circa 160 pagina’s. De winkel kan multipacks aanbieden; vul kleurprijs en opbrengst voor de gekozen verpakking zelf in.",
+      "black": "HP 308 Cartridge Zwart",
+      "blackYield": 160,
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-deskjet-2920-all-in-one-printer-89f97b-629",
+      "shopTitles": {
+        "expert": [
+          "HP DeskJet 2920 All-in-one inkjet printer"
+        ],
+        "ep": [
+          "HP DeskJet 2920 All-in-One Printer"
+        ]
+      }
+    },
+    {
+      "name": "HP ENVY 6520e",
+      "family": "HP 308 · zwart en driekleurencartridge",
+      "source": "https://h20195.www2.hp.com/v2/getpdf.aspx/c09044525.pdf#page=2",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 308 Cartridge Zwart",
+        "HP 308 Cartridges 3 Kleuren Pack",
+        "HP 308 Cartridges Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "HP 308 standaardcapaciteit: zwart circa 160 pagina’s. De winkel kan multipacks aanbieden; vul kleurprijs en opbrengst voor de gekozen verpakking zelf in.",
+      "black": "HP 308 Cartridge Zwart",
+      "blackYield": 160,
+      "yieldSource": "https://h20195.www2.hp.com/v2/getpdf.aspx/c09044525.pdf#page=2"
+    },
+    {
+      "name": "HP Envy 6530e",
+      "family": "HP 308 · zwart en driekleurencartridge",
+      "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-envy-6530e-all-in-one-printer-714p1b-629",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 308 Cartridge Zwart",
+        "HP 308 Cartridges 3 Kleuren Pack",
+        "HP 308 Cartridges Combo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "HP 308 standaardcapaciteit: zwart circa 160 pagina’s. De winkel kan multipacks aanbieden; vul kleurprijs en opbrengst voor de gekozen verpakking zelf in.",
+      "black": "HP 308 Cartridge Zwart",
+      "blackYield": 160,
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-envy-6530e-all-in-one-printer-714p1b-629"
+    },
+    {
+      "name": "HP Envy Photo 7930 All-in-One",
+      "family": "HP 303 / 303XL · zwart en driekleurencartridge",
+      "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-envy-photo-7930-all-in-one-printer-b63k5b-629",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 303 4-Kleuren Pack (2 stuks)",
+        "HP 303 4-Kleuren Pack (3 stuks)",
+        "HP 303 4-Kleuren Pack (3YM92AE)",
+        "HP 303 Cartridge Kleur",
+        "HP 303 Cartridge Kleur (2 stuks)",
+        "HP 303 Cartridge Kleur (3 stuks)",
+        "HP 303 Cartridge Zwart",
+        "HP 303XL Cartridge Combo Pack",
+        "HP 303XL Cartridge Combo Pack (2 stuks)",
+        "HP 303XL Cartridge Combo Pack (3 stuks)",
+        "HP 303XL Cartridge Kleur",
+        "HP 303XL Cartridge Kleur (2 stuks)",
+        "HP 303XL Cartridge Kleur (3 stuks)",
+        "HP 303XL Cartridge Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en volledige inktcode op de verpakking. Alleen de aangetroffen originele winkelartikelen staan hieronder; ontbreken betekent niet dat het artikel niet bestaat.",
+      "black": "HP 303 Cartridge Zwart",
+      "blackYield": 200,
+      "colorInk": "HP 303 Cartridge Kleur",
+      "colorYield": 165,
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-envy-photo-7930-all-in-one-printer-b63k5b-629",
+      "shopTitles": {
+        "expert": [
+          "HP Envy Photo 7930 All-in-one inkjet printer"
+        ]
+      }
+    },
+    {
       "name": "HP LaserJet M110w",
       "family": "HP 142A · zwarte toner",
       "source": "https://www.hp.com/nl-nl/shop/products/supplies/hp-142a-originele-zwarte-laserjet-tonercartridge-w1420a",
@@ -1297,6 +1704,61 @@
           "HP LaserJet Pro 3002dw printer"
         ]
       }
+    },
+    {
+      "name": "HP OfficeJet Pro 8122e",
+      "family": "HP 924 / 924e · vier cartridges (Europese uitvoering)",
+      "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-officejet-pro-8122e-all-in-one-printer-met-6-maanden-instant-ink-via-hp-405u3b-629",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 924 Cartridge Combo Pack",
+        "HP 924 Cartridge Cyaan",
+        "HP 924 Cartridge Duo Pack",
+        "HP 924 Cartridge Geel",
+        "HP 924 Cartridge Magenta",
+        "HP 924 Cartridge Zwart",
+        "HP 924 Cartridge Zwart Duo Pack",
+        "HP 924 Cartridge Zwart Triple Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "HP Nederland noemt 924 voor deze uitvoering. Controleer het land van aankoop en de cartridgecode; regionale varianten kunnen een andere serie gebruiken.",
+      "black": "HP 924 Cartridge Zwart",
+      "colorInks": [
+        "HP 924 Cartridge Cyaan",
+        "HP 924 Cartridge Magenta",
+        "HP 924 Cartridge Geel"
+      ]
+    },
+    {
+      "name": "HP OfficeJet Pro 9132e",
+      "family": "HP 937 / 937e · vier cartridges",
+      "source": "https://www.hp.com/nl-nl/shop/products/printers/hp-officejet-pro-9132e-all-in-one-printer-met-6-maanden-instant-ink-via-hp-404m5b-629",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "HP 937 Cartridge Combo Pack",
+        "HP 937 Cartridge Combo Pack (3 stuks)",
+        "HP 937 Cartridge Cyaan",
+        "HP 937 Cartridge Cyaan (2 stuks)",
+        "HP 937 Cartridge Cyaan (3 stuks)",
+        "HP 937 Cartridge Duo Pack",
+        "HP 937 Cartridge Geel",
+        "HP 937 Cartridge Geel (2 stuks)",
+        "HP 937 Cartridge Geel (3 stuks)",
+        "HP 937 Cartridge Magenta",
+        "HP 937 Cartridge Magenta (2 stuks)",
+        "HP 937 Cartridge Magenta (3 stuks)"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "HP 937 en 937e voor de Nederlandse uitvoering. Losse zwarte inkt ontbreekt mogelijk in de winkelgegevens; vul de zwarte inktprijs en de capaciteit zelf in.",
+      "colorInks": [
+        "HP 937 Cartridge Cyaan",
+        "HP 937 Cartridge Magenta",
+        "HP 937 Cartridge Geel"
+      ],
+      "colorYield": 800,
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-officejet-pro-9132e-all-in-one-printer-met-6-maanden-instant-ink-via-hp-404m5b-629"
     },
     {
       "name": "HP Smart Tank 5105 All-in-One",

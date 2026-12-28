@@ -106,7 +106,18 @@ for(const p of data.printers){
  if(p.blackYield)assert(Number.isInteger(p.blackYield)&&p.blackYield>0);
 }
 assert.equal(new Set(data.printers.map(p=>p.name)).size,data.printers.length);
-assert(data.printers.length>=55);
+assert(data.printers.length>=75);
+const byName = name => data.printers.find(p=>p.name===name);
+assert(byName('Brother DCP-L8630CDW').inks.every(t=>/^Brother TN-625(?: |$)/i.test(t)));
+assert(byName('Brother MFC-J6975DW').inks.every(t=>/^Brother LC-528(?: |$)/i.test(t)));
+assert(byName('Canon PIXMA TR4755i').inks.every(t=>/^Canon (PG-575|CL-576)/.test(t)));
+assert(byName('Canon PIXMA TS7550i').inks.every(t=>/^Canon (PG-595|CL-586)/.test(t)));
+assert(!byName('Canon PIXMA TS9550a').inks.some(t=>/fotoblauw/i.test(t)));
+assert(byName('HP OfficeJet Pro 8122e').inks.every(t=>/^HP 924 /.test(t)));
+assert(byName('HP OfficeJet Pro 9132e').inks.every(t=>/^HP 937 /.test(t)));
+assert(byName('HP Envy Photo 7930 All-in-One').inks.every(t=>/^HP 303(?:XL)? /.test(t)));
+assert(byName('Epson Expression Home XP-2200').inks.every(t=>/^Epson 604 /.test(t)));
+assert(byName('Epson EcoTank ET-5805').inks.every(t=>/^Epson 113 /.test(t)));
 assert(aliasCount>0,'Expected verified non-Coolblue printer offers');
 assert(availablePrinters>0,'No configured PastCheck printers available in catalog');
 assert(verifiedInks>0,'No configured PastCheck ink or toner available in catalog');
