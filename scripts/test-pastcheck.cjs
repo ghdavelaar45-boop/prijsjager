@@ -73,12 +73,24 @@ const data=JSON.parse(fs.readFileSync('assets/pastcheck-models.json'));
 const rows=fs.readdirSync('data/coolblue').filter(f=>f.endsWith('.gz')).flatMap(f=>JSON.parse(zlib.gunzipSync(fs.readFileSync('data/coolblue/'+f))));
 // Catalog availability changes between feed refreshes. Missing products are reported,
  // never fabricated or treated as a matching product.
+const S=require('../assets/catalog-shops.js');
+const printerCats={expert:['Printers','All-in-one printers','Laser printers','Inkjet printers'],yorcom:['Printers'],ep:['printers']};
+const shops=Object.fromEntries(Object.keys(printerCats).map(shop=>[shop,fs.readdirSync('data/'+shop).filter(f=>f.endsWith('.gz')).flatMap(f=>JSON.parse(zlib.gunzipSync(fs.readFileSync('data/'+shop+'/'+f))))]));
+const aliases=new Set();let aliasCount=0;
 let availablePrinters=0, verifiedInks=0;
 for(const p of data.printers){
  const printerMatches=rows.filter(r=>r[0]===p.name&&r[2]==='printers');
  assert(printerMatches.length<=1,'Duplicate printer: '+p.name);
- if(printerMatches.length===0){console.warn('PastCheck unavailable printer: '+p.name);continue;}
- availablePrinters++;
+ let available=printerMatches.length>0;
+ for(const [shop,titles] of Object.entries(p.shopTitles||{})){
+  assert(printerCats[shop],shop);
+  for(const title of titles){
+   const key=shop+':'+title;assert(!aliases.has(key),'Printer alias assigned to multiple models: '+key);aliases.add(key);
+   const ms=shops[shop].filter(r=>r[0]===title&&printerCats[shop].includes(r[2]));
+   for(const r of ms){assert(S.validRow(r,S.shops[shop]),key);assert(S.productLink({url:r[8],id:r[4],type:r[2]},S.shops[shop],C.norm),key);aliasCount++;available=true;}
+  }
+ }
+ if(available)availablePrinters++;else console.warn('PastCheck unavailable printer: '+p.name);
  for(const title of p.inks){
   const matches=rows.filter(r=>r[0]===title);
   assert(matches.length<=1,'Duplicate ink: '+title);
@@ -94,8 +106,9 @@ for(const p of data.printers){
  if(p.blackYield)assert(Number.isInteger(p.blackYield)&&p.blackYield>0);
 }
 assert.equal(new Set(data.printers.map(p=>p.name)).size,data.printers.length);
-assert(data.printers.length>=30);
+assert(data.printers.length>=55);
+assert(aliasCount>0,'Expected verified non-Coolblue printer offers');
 assert(availablePrinters>0,'No configured PastCheck printers available in catalog');
 assert(verifiedInks>0,'No configured PastCheck ink or toner available in catalog');
-console.log('PastCheck catalog availability: '+availablePrinters+' printers and '+verifiedInks+' ink/toner items verified.');
+console.log('PastCheck catalog availability: '+availablePrinters+' distinct verified models; '+aliasCount+' confirmed offers at other shops; '+verifiedInks+' ink/toner matches.');
 console.log('PastCheck: variant isolation, incomplete names, stale prices, unsafe images, whole-pack costs and real catalog mappings passed.');

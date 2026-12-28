@@ -24,7 +24,15 @@
         "Brother LC-521 Cartridge Magenta",
         "Brother LC-521 Cartridge Geel"
       ],
-      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf"
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf",
+      "shopTitles": {
+        "expert": [
+          "Brother DCP-J1310DW All-in-one inkjet printer Zwart"
+        ],
+        "yorcom": [
+          "Brother DCP-J1310DW printer"
+        ]
+      }
     },
     {
       "name": "Brother DCP-J1360DW",
@@ -49,7 +57,12 @@
         "Brother LC-521 Cartridge Magenta",
         "Brother LC-521 Cartridge Geel"
       ],
-      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf"
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf",
+      "shopTitles": {
+        "yorcom": [
+          "Brother DCP-J1360DW printer"
+        ]
+      }
     },
     {
       "name": "Brother DCP-L2627DWE",
@@ -65,7 +78,15 @@
       "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
       "black": "Brother TN-2510 Toner Zwart",
       "blackYield": 1200,
-      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510"
+      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510",
+      "shopTitles": {
+        "expert": [
+          "Brother DCP-L2627DWE All-in-one laser printer Zwart"
+        ],
+        "yorcom": [
+          "Brother DCP-L2627DWE laserprinter"
+        ]
+      }
     },
     {
       "name": "Brother DCP-L2660DW",
@@ -81,7 +102,52 @@
       "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
       "black": "Brother TN-2510 Toner Zwart",
       "blackYield": 1200,
-      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510"
+      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510",
+      "shopTitles": {
+        "expert": [
+          "Brother DCP-L2660DW All-in-one laser printer Zwart"
+        ],
+        "yorcom": [
+          "Brother DCP-L2660DW laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother DCP-L3520CDWE",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "expert": [
+          "Brother DCP-L3520CDWE All-in-one laser printer Wit"
+        ],
+        "yorcom": [
+          "Brother DCP-L3520CDWE ledprinter"
+        ]
+      }
     },
     {
       "name": "Brother DCP-L3560CDW",
@@ -110,7 +176,12 @@
       ],
       "blackYield": 1000,
       "colorYield": 1000,
-      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6"
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "yorcom": [
+          "Brother DCP-L3560CDW ledprinter"
+        ]
+      }
     },
     {
       "name": "Brother DCP-T580DW",
@@ -128,7 +199,12 @@
       "blackYield": 7500,
       "colorYield": 5000,
       "colorInk": "Brother BT-D180 Inktfles Combo Pack Kleur",
-      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf"
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf",
+      "shopTitles": {
+        "yorcom": [
+          "Brother DCP-T580DW printer"
+        ]
+      }
     },
     {
       "name": "Brother HL-L2400DWE",
@@ -144,7 +220,15 @@
         "Brother TN-2510XL Toner Zwart (Hoge Capaciteit)"
       ],
       "note": "Deze printer print uitsluitend zwart-wit. De losse DR-2510-drum is een ander onderdeel; drumkosten zijn niet meegenomen. De standaard TN-2510 heeft een opgegeven opbrengst van 1.200 pagina’s; de XL-opbrengst is anders.",
-      "checkedAt": "2026-10-30"
+      "checkedAt": "2026-10-30",
+      "shopTitles": {
+        "expert": [
+          "Brother HL-L2400DWE Laser printer Zwart"
+        ],
+        "yorcom": [
+          "Brother HL-L2400DWE laserprinter"
+        ]
+      }
     },
     {
       "name": "Brother HL-L2445DW",
@@ -160,7 +244,138 @@
       "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
       "black": "Brother TN-2510 Toner Zwart",
       "blackYield": 1200,
-      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510"
+      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510",
+      "shopTitles": {
+        "expert": [
+          "Brother HL-L2445DW Laser printer Zwart"
+        ],
+        "yorcom": [
+          "Brother HL-L2445DW laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother HL-L2865DW",
+      "family": "Brother TN-2510 / TN-2510XL · zwarte toner",
+      "source": "https://store.brother.nl/apparaten/laser/hl/hll2865dw",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": false,
+      "inks": [
+        "Brother TN-2510 Toner Zwart",
+        "Brother TN-2510XL Toner Zwart (Hoge Capaciteit)"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
+      "black": "Brother TN-2510 Toner Zwart",
+      "blackYield": 1200,
+      "yieldSource": "https://store.brother.nl/apparaten/laser/hl/hll2865dw",
+      "shopTitles": {
+        "yorcom": [
+          "Brother HL-L2865DW laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother HL-L3220CWE",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "shopTitles": {
+        "yorcom": [
+          "Brother HL-L3220CWE kleurenledprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother HL-L8230CDW",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "shopTitles": {
+        "yorcom": [
+          "Brother HL-L8230CDW kleurenlaserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother HL-L8240CDW",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_printers.pdf#page=3",
+      "shopTitles": {
+        "yorcom": [
+          "Brother HL-L8240CDW kleurenlaserprinter"
+        ]
+      }
     },
     {
       "name": "Brother MFC-L2800DW",
@@ -176,7 +391,190 @@
       "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
       "black": "Brother TN-2510 Toner Zwart",
       "blackYield": 1200,
-      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510"
+      "yieldSource": "https://store.brother.nl/verbruiksartikelen/laser/toner/tn/tn2510",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L2800DW laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L2860DWE",
+      "family": "Brother TN-2510 / TN-2510XL · zwarte toner",
+      "source": "https://store.brother.nl/apparaten/laser/mfc/mfcl2860dwe",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": false,
+      "inks": [
+        "Brother TN-2510 Toner Zwart",
+        "Brother TN-2510XL Toner Zwart (Hoge Capaciteit)"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
+      "black": "Brother TN-2510 Toner Zwart",
+      "blackYield": 1200,
+      "yieldSource": "https://store.brother.nl/apparaten/laser/mfc/mfcl2860dwe",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L2860DWE laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L2980DW",
+      "family": "Brother TN-2510 / TN-2510XL · zwarte toner",
+      "source": "https://store.brother.nl/apparaten/laser/mfc/mfcl2980dw",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": false,
+      "inks": [
+        "Brother TN-2510 Toner Zwart",
+        "Brother TN-2510XL Toner Zwart (Hoge Capaciteit)"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Zwart-witprinter. Standaard TN-2510: 1.200 pagina’s; voor de XL geldt een andere opbrengst. Drum en andere onderhoudsdelen zijn niet inbegrepen.",
+      "black": "Brother TN-2510 Toner Zwart",
+      "blackYield": 1200,
+      "yieldSource": "https://store.brother.nl/apparaten/laser/mfc/mfcl2980dw",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L2980DW laserprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L3740CDWE",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L3740CDWE kleurenledprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L3760CDW",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L3760CDW ledprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L8340CDW",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L8340CDW kleurenledprinter"
+        ]
+      }
+    },
+    {
+      "name": "Brother MFC-L8390CDW",
+      "family": "Brother TN-248 / TN-248XL · zwart, cyaan, magenta en geel",
+      "source": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Geel",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Toner Combo Pack",
+        "Brother TN-248 Zwart",
+        "Brother TN-248XL Cyaan",
+        "Brother TN-248XL Geel",
+        "Brother TN-248XL Magenta",
+        "Brother TN-248XL Zwart"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
+      "black": "Brother TN-248 Zwart",
+      "colorInks": [
+        "Brother TN-248 Cyaan",
+        "Brother TN-248 Magenta",
+        "Brother TN-248 Geel"
+      ],
+      "blackYield": 1000,
+      "colorYield": 1000,
+      "yieldSource": "https://www.brother.nl/-/-/media/product-downloads/devices/nl/vergelijkingstabellen/brother_vergelijkingstabel_allinones.pdf#page=6",
+      "shopTitles": {
+        "yorcom": [
+          "Brother MFC-L8390CDW kleurenledprinter"
+        ]
+      }
     },
     {
       "name": "Canon MAXIFY GX2051",
@@ -198,7 +596,12 @@
         "Canon GI-55 Inktflesje Cyaan",
         "Canon GI-55 Inktflesje Magenta",
         "Canon GI-55 Inktflesje Geel"
-      ]
+      ],
+      "shopTitles": {
+        "expert": [
+          "Canon MAXIFY GX2051 All-in-one inkjet printer Zwart"
+        ]
+      }
     },
     {
       "name": "Canon MAXIFY GX6150",
@@ -250,7 +653,15 @@
       "checkedAt": "2026-12-28",
       "note": "Zwart PG-575(XL) en drie kleuren CL-576(XL). De prijsvelden gebruiken XL indien gevonden; vul de bijbehorende XL-opbrengst in.",
       "black": "Canon PG-575XL Cartridge Zwart",
-      "colorInk": "Canon CL-576XL Cartridge Kleur"
+      "colorInk": "Canon CL-576XL Cartridge Kleur",
+      "shopTitles": {
+        "expert": [
+          "Canon PIXMA TS3750i All-in-one inkjet printer Zwart"
+        ],
+        "yorcom": [
+          "Canon Pixma TS3750i printer"
+        ]
+      }
     },
     {
       "name": "Canon PIXMA TS3751i",
@@ -266,7 +677,12 @@
       "checkedAt": "2026-12-28",
       "note": "Zwart PG-575(XL) en drie kleuren CL-576(XL). De prijsvelden gebruiken XL indien gevonden; vul de bijbehorende XL-opbrengst in.",
       "black": "Canon PG-575XL Cartridge Zwart",
-      "colorInk": "Canon CL-576XL Cartridge Kleur"
+      "colorInk": "Canon CL-576XL Cartridge Kleur",
+      "shopTitles": {
+        "yorcom": [
+          "Canon Pixma TS3751i printer"
+        ]
+      }
     },
     {
       "name": "Canon PIXMA TS4150i",
@@ -284,7 +700,99 @@
         "Canon CL-586 Cartridge Kleur"
       ],
       "note": "CL-586 komt ook voor in andere combinaties. Een pakket met PG-585 is voor deze printer niet de juiste keuze.",
-      "checkedAt": "2026-10-30"
+      "checkedAt": "2026-10-30",
+      "shopTitles": {
+        "expert": [
+          "Canon PIXMA TS4150i All-in-one inkjet printer Wit"
+        ],
+        "yorcom": [
+          "Canon Pixma TS4150i printer"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-1910",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-1910 Inkjet printer Zwart"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2861",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "yorcom": [
+          "Epson EcoTank ET-2861 printer"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2870",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "ep": [
+          "Epson EcoTank ET-2870 Printer"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2871",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "yorcom": [
+          "Epson EcoTank ET-2871 printer"
+        ]
+      }
     },
     {
       "name": "Epson EcoTank ET-2910",
@@ -303,6 +811,48 @@
       "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur"
     },
     {
+      "name": "Epson EcoTank ET-2912",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "ep": [
+          "Epson EcoTank ET-2912"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2915",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-2915 Inkjet printer Zwart"
+        ]
+      }
+    },
+    {
       "name": "Epson EcoTank ET-2920",
       "family": "Epson 104 · zwart, cyaan, magenta en geel",
       "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
@@ -319,6 +869,48 @@
       "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur"
     },
     {
+      "name": "Epson EcoTank ET-2922",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "ep": [
+          "Epson EcoTank ET-2922"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2925",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-2925 All-in-one inkjet printer Zwart"
+        ]
+      }
+    },
+    {
       "name": "Epson EcoTank ET-2950",
       "family": "Epson 102 · zwart, cyaan, magenta en geel",
       "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/102-ecotank-inktserie/p/22050",
@@ -331,7 +923,32 @@
       "checkedAt": "2026-12-28",
       "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
       "black": "Epson 102 Inktflesje Pigmentzwart",
-      "colorInk": "Epson 102 Inktflesjes Combo Pack Kleur"
+      "colorInk": "Epson 102 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "ep": [
+          "Epson EcoTank ET-2950"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-2951",
+      "family": "Epson 102 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/102-ecotank-inktserie/p/22050",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 102 Inktflesje Pigmentzwart",
+        "Epson 102 Inktflesjes Combo Pack Kleur"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 102 Inktflesje Pigmentzwart",
+      "colorInk": "Epson 102 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-2951 All-in-one inkjet printer Zwart"
+        ]
+      }
     },
     {
       "name": "Epson EcoTank ET-3950",
@@ -346,7 +963,33 @@
         "Epson 102 Inktflesjes Combo Pack Kleur"
       ],
       "note": "Inktcode 102 geldt voor de Europese uitvoering. Vul de opbrengst van jouw gekozen flessen in; de eerste installatie verbruikt ook inkt.",
-      "checkedAt": "2026-10-30"
+      "checkedAt": "2026-10-30",
+      "shopTitles": {
+        "yorcom": [
+          "Epson EcoTank ET-3950 printer"
+        ]
+      }
+    },
+    {
+      "name": "Epson EcoTank ET-4905",
+      "family": "Epson 104 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/104-ecotank-inktserie/p/22809",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 104 Inktflesje Zwart",
+        "Epson 104 Inktflesjes Combo Pack Kleur",
+        "Epson 104 Inktflesjes Zwart Duo Pack"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 104 Inktflesje Zwart",
+      "colorInk": "Epson 104 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-4905 Inkjet printer Zwart"
+        ]
+      }
     },
     {
       "name": "Epson EcoTank ET-4950",
@@ -362,6 +1005,26 @@
       "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
       "black": "Epson 102 Inktflesje Pigmentzwart",
       "colorInk": "Epson 102 Inktflesjes Combo Pack Kleur"
+    },
+    {
+      "name": "Epson EcoTank ET-4951",
+      "family": "Epson 102 · zwart, cyaan, magenta en geel",
+      "source": "https://www.epson.nl/nl_NL/producten/ink-and-paper/inkten/102-ecotank-inktserie/p/22050",
+      "sourceLabel": "Fabrikant: compatibele verbruiksartikelen",
+      "color": true,
+      "inks": [
+        "Epson 102 Inktflesje Pigmentzwart",
+        "Epson 102 Inktflesjes Combo Pack Kleur"
+      ],
+      "checkedAt": "2026-12-28",
+      "note": "Europese inktcode volgens Epson. Vul de opbrengst van de gekozen flessen zelf in. Eerste installatie verbruikt ook inkt.",
+      "black": "Epson 102 Inktflesje Pigmentzwart",
+      "colorInk": "Epson 102 Inktflesjes Combo Pack Kleur",
+      "shopTitles": {
+        "expert": [
+          "Epson EcoTank ET-4951 All-in-one inkjet printer Zwart"
+        ]
+      }
     },
     {
       "name": "HP Color Laser MFP 178nw",
@@ -475,7 +1138,12 @@
         "HP 219A Toner Magenta",
         "HP 219A Toner Geel"
       ],
-      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-color-laserjet-pro-mfp-3302fdw-499q8f-b19/"
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-color-laserjet-pro-mfp-3302fdw-499q8f-b19/",
+      "shopTitles": {
+        "yorcom": [
+          "HP Color Laserjet Pro 3302fdw printer"
+        ]
+      }
     },
     {
       "name": "HP Color LaserJet 3302sdw",
@@ -507,7 +1175,15 @@
         "HP 219A Toner Magenta",
         "HP 219A Toner Geel"
       ],
-      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-color-laserjet-pro-mfp-3302sdw-499q6f-b19"
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-color-laserjet-pro-mfp-3302sdw-499q6f-b19",
+      "shopTitles": {
+        "expert": [
+          "HP Color LaserJet Pro MFP 3302sdw All-in-one laser printer Blauw"
+        ],
+        "yorcom": [
+          "HP Color Laserjet Pro 3302sdw printer"
+        ]
+      }
     },
     {
       "name": "HP Color LaserJet Pro MFP 4302fdw",
@@ -542,7 +1218,12 @@
         "HP 220X Toner Zwart XL"
       ],
       "checkedAt": "2026-12-28",
-      "note": "Standaard 220A en hoge capaciteit 220X. Geen automatisch voorgeselecteerde kostencalculatie: kies zelf de bijbehorende zwarte toner, complete kleurset en opbrengsten."
+      "note": "Standaard 220A en hoge capaciteit 220X. Geen automatisch voorgeselecteerde kostencalculatie: kies zelf de bijbehorende zwarte toner, complete kleurset en opbrengsten.",
+      "shopTitles": {
+        "yorcom": [
+          "HP Color Laserjet Pro 4302fdw"
+        ]
+      }
     },
     {
       "name": "HP LaserJet M110w",
@@ -559,7 +1240,12 @@
       "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
       "black": "HP 142A Toner Zwart",
       "blackYield": 950,
-      "yieldSource": "https://www.hp.com/nl-nl/shop/products/supplies/hp-142a-originele-zwarte-laserjet-tonercartridge-w1420a"
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/supplies/hp-142a-originele-zwarte-laserjet-tonercartridge-w1420a",
+      "shopTitles": {
+        "expert": [
+          "HP LaserJet M110w Laser printer Wit"
+        ]
+      }
     },
     {
       "name": "HP LaserJet M140w MFP",
@@ -576,7 +1262,15 @@
       "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
       "black": "HP 142A Toner Zwart",
       "blackYield": 950,
-      "yieldSource": "https://www.hp.com/nl-nl/shop/products/supplies/hp-142a-originele-zwarte-laserjet-tonercartridge-w1420a"
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/supplies/hp-142a-originele-zwarte-laserjet-tonercartridge-w1420a",
+      "shopTitles": {
+        "expert": [
+          "HP LaserJet MFP M140w All-in-one laser printer Wit"
+        ],
+        "yorcom": [
+          "HP Laserjet M140w printer"
+        ]
+      }
     },
     {
       "name": "HP LaserJet Pro 3002dw",
@@ -594,7 +1288,15 @@
       "note": "Controleer de Europese uitvoering en de volledige code op de verpakking. Standaard- en XL-uitvoeringen hebben verschillende opbrengsten; combinaties kunnen meerdere verpakkingen bevatten.",
       "black": "HP 139A Toner Zwart",
       "blackYield": 1500,
-      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-laserjet-pro-3002dw-3g652f-b19"
+      "yieldSource": "https://www.hp.com/nl-nl/shop/products/printers/hp-laserjet-pro-3002dw-3g652f-b19",
+      "shopTitles": {
+        "expert": [
+          "HP LaserJet Pro 3002dw Laser printer"
+        ],
+        "yorcom": [
+          "HP LaserJet Pro 3002dw printer"
+        ]
+      }
     },
     {
       "name": "HP Smart Tank 5105 All-in-One",
@@ -616,7 +1318,15 @@
         "HP 31 Inktflesje Cyaan",
         "HP 31 Inktflesje Magenta",
         "HP 31 Inktflesje Geel"
-      ]
+      ],
+      "shopTitles": {
+        "expert": [
+          "HP Smart Tank 5105 All-in-one inkjet printer Zilver"
+        ],
+        "yorcom": [
+          "HP Smart Tank 5105 printer"
+        ]
+      }
     },
     {
       "name": "HP Smart Tank 5107 printer",
@@ -655,7 +1365,15 @@
         "HP 32XL + HP31 Inktflesjes Combo Pack"
       ],
       "note": "Controleer de meegeleverde flessen voordat je bijbestelt. Vul voor kleur de prijs en opbrengst van een complete set cyaan, magenta en geel in; een losse kleurfles is geen complete set.",
-      "checkedAt": "2026-10-30"
+      "checkedAt": "2026-10-30",
+      "shopTitles": {
+        "expert": [
+          "HP Smart Tank 7005 All-In-One All-in-one inkjet printer Wit"
+        ],
+        "ep": [
+          "HP Smart Tank 7005 All-in-One inkttankprinter"
+        ]
+      }
     },
     {
       "name": "HP Smart Tank 7305 All-in-One",
@@ -677,7 +1395,15 @@
         "HP 31 Inktflesje Cyaan",
         "HP 31 Inktflesje Magenta",
         "HP 31 Inktflesje Geel"
-      ]
+      ],
+      "shopTitles": {
+        "expert": [
+          "HP Smart Tank 7305 All-in-one inkjet printer Wit"
+        ],
+        "ep": [
+          "HP Smart Tank 7305 All-in-One inkttankprinter"
+        ]
+      }
     }
   ]
 }
