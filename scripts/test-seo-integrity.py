@@ -1,0 +1,83 @@
+"""Offline regression checks for public sitemap, metadata and local page links."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit, parse_qs, unquote
+import xml.etree.ElementTree as ET
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = 'https://www.mijnkoophelder.nl'
+PREVIEW = BASE + '/assets/koophelder-social-preview.png'
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.meta = {}
+        self.canonicals = []
+        self.hrefs = []
+        self.title = ''
+        self.in_title = False
+        self.feed(path.read_text())
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'title':
+            self.in_title = True
+        if tag == 'link' and a.get('rel') == 'canonical':
+            self.canonicals.append(a.get('href'))
+        if tag == 'meta':
+            key = a.get('name') or a.get('property')
+            if key:
+                if key in ('description','robots','twitter:card') or key.startswith('og:'):
+                    assert key not in self.meta, f'Duplicate meta: {key}'
+                self.meta[key] = a.get('content', '')
+        if tag == 'a' and a.get('href'):
+            self.hrefs.append(a['href'])
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self.in_title = False
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+def main():
+    urls = [e.text for e in ET.parse(ROOT/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    assert urls and len(urls) == len(set(urls))
+    assert f'Sitemap: {BASE}/sitemap.xml' in (ROOT/'robots.txt').read_text()
+    assert (ROOT/'assets/koophelder-social-preview.png').is_file()
+    pages = {p.name: Page(p) for p in ROOT.glob('*.html')}
+    titles = set()
+    routes=0
+    count=0
+    index_html=(ROOT/'index.html').read_text()
+    for url in urls:
+        u=urlsplit(url)
+        assert u.scheme=='https' and u.netloc=='www.mijnkoophelder.nl' and not u.fragment
+        path=u.path.lstrip('/') or 'index.html'
+        assert path in pages, 'Missing sitemap page: '+path
+        page=pages[path]
+        assert page.title.strip() and page.meta.get('description'), path+' lacks title or description'
+        assert 'noindex' not in page.meta.get('robots','').lower(), path+' sitemap noindex'
+        if u.query:
+            # This single-page app sets title/canonical after the specific route opens.
+            params=parse_qs(u.query)
+            assert path=='index.html' and set(params)=={'pagina'} and len(params['pagina'])==1
+            route=params['pagina'][0]
+            assert re.search(r'"'+re.escape(route)+r'"\s*:\s*\[',index_html), 'No SEO route metadata: '+route
+            routes+=1
+            continue
+        if path!='index.html':
+            assert page.canonicals==[url], path+' wrong canonical'
+            assert page.meta.get('og:url')==url, path+' wrong share URL'
+        assert page.meta.get('og:title') and page.meta.get('og:description'), path+' missing share text'
+        assert page.meta.get('og:image')==PREVIEW, path+' wrong preview asset'
+        assert page.meta.get('twitter:card') in ('summary','summary_large_image'), path+' wrong card'
+        assert page.title not in titles, 'Duplicate title: '+page.title
+        titles.add(page.title);count+=1
+    for name,page in pages.items():
+        for href in page.hrefs:
+            u=urlsplit(urljoin(BASE+'/'+name,href))
+            if u.scheme in ('http','https') and u.netloc=='www.mijnkoophelder.nl' and u.path.endswith('.html'):
+                assert unquote(u.path.lstrip('/')) in pages, f'{name}: missing local page {u.path}'
+    print(f'SEO integrity: {count} canonical HTML pages, {routes} app routes, title, robots, verified brand preview and local HTML links passed')
+
+if __name__=='__main__': main()
