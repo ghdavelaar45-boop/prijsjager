@@ -45,6 +45,21 @@ def main():
     assert f'Sitemap: {BASE}/sitemap.xml' in (ROOT/'robots.txt').read_text()
     assert (ROOT/'assets/koophelder-social-preview.png').is_file()
     pages = {p.name: Page(p) for p in ROOT.glob('*.html')}
+    # Commission disclosures must be in footers only, never on product cards or in the body.
+    for path in ROOT.glob('*.html'):
+        source = path.read_text()
+        body = re.sub(r'<footer\b.*?</footer>', '', source, flags=re.S | re.I)
+        assert not re.search(r'commissie', body, re.I), f'{path.name}: commission outside footer'
+    for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html', 'koptelefoon-kiezen.html',
+                 'accessoires.html', 'acer.html', 'bax.html', 'coolblue.html', 'ep.html',
+                 'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):
+        source = (ROOT/name).read_text()
+        footer = re.search(r'<footer\b.*?</footer>', source, re.S | re.I)
+        assert footer and 'commissie' in footer.group().lower(), f'{name}: missing disclosure in footer'
+    for path in ROOT.glob('*-vergelijken.html'):
+        assert re.search(r'<footer\b.*?commissie.*?</footer>', path.read_text(), re.S | re.I), path
+    for name in ('acties.js', 'pastcheck-exact.js'):
+        assert not re.search(r'commissie', (ROOT/'assets'/name).read_text(), re.I), name
     titles = set()
     routes=0
     count=0

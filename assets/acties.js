@@ -40,7 +40,7 @@ function render(){
  if(p.code){const code=document.createElement('p');code.textContent='Kortingscode: '+p.code;card.append(code);}
  const date=document.createElement('p');date.className='khDealDate';date.textContent='Geldig tot '+new Date(p.endAt).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});card.append(date);
  const link=document.createElement('a');link.href=shops[p.shop].path;link.textContent='Bekijk '+shops[p.shop].name+'-producten →';card.append(link);grid.append(card);}
- const note=document.createElement('p');note.className='khDealFine';note.textContent='Acties gelden alleen voor deelnemende artikelen en volgens winkelvoorwaarden. Kortingen, prijzen en voorraad kunnen veranderen. Controleer de aanbieding en definitieve prijs altijd bij de winkel. KoopHelder kan commissie ontvangen via winkellinks; je betaalt niets extra.';section.append(note);
+ const note=document.createElement('p');note.className='khDealFine';note.textContent='Acties gelden alleen voor deelnemende artikelen en volgens winkelvoorwaarden. Kortingen, prijzen en voorraad kunnen veranderen. Controleer de aanbieding en definitieve prijs altijd bij de winkel.';section.append(note);
 }
 fetch('/data/acties.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Actiedata niet beschikbaar');return r.json();}).then(data=>{if(data&&data.schema===1&&Array.isArray(data.promotions)&&data.promotions.length<=100){offers=data.promotions.filter(valid);render();setInterval(render,60*1000);document.addEventListener('visibilitychange',render);}}).catch(()=>{const section=document.getElementById('kh-acties');if(section)section.remove();});
 })(globalThis);
