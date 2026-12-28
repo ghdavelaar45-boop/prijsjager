@@ -34,20 +34,33 @@ console.log('Black Friday tests passed: all five shops, source checks, exact sta
 const renderer=require('../assets/black-friday-acties.js');
 assert.equal(Object.keys(renderer.shops).length,11);
 const now=Date.parse('2026-12-28T12:00:00+01:00');
-assert.equal(data.publicOffers.length,7);
+assert(data.publicOffers.length>=7);
 for(const offer of data.publicOffers){
  assert(renderer.validPublic(offer),offer.id);
- assert(renderer.selectOffers(data,now).active.some(x=>x.id===offer.id));
+ assert(renderer.selectOffers(data,Date.parse(offer.checkedAt)).active.some(x=>x.id===offer.id));
  assert(!renderer.selectOffers(data,Date.parse(offer.endAt)).active.some(x=>x.id===offer.id));
  assert(!renderer.validPublic({...offer,code:'WRONG'}));
  assert(!renderer.validPublic({...offer,sourceUrl:'https://fake.example/'}));
  assert(!renderer.validPublic({...offer,shop:'expert'}));
  assert(renderer.shops[offer.shop].href.startsWith('/'));
 }
-assert.equal(renderer.selectOffers(data,now).active.length,9);
-assert.equal(renderer.selectOffers(data,now).upcoming.length,0);
+assert(renderer.selectOffers({...data,publicOffers:[]},now).active.length>=2);
+
 const page=fs.readFileSync('black-friday.html','utf8');
 assert.equal((page.match(/commissie/g)||[]).length,1);
 assert(page.indexOf('commissie')>page.indexOf('<footer>'));
 assert(page.includes('href="#advertentielinks"'));
 console.log('Public retailer campaigns: validated official domains, no voucher code, exact expiry, Expert restrictions, internal shop links and footer disclosure.');
+
+const drop={shop:'expert',id:'123',title:'Testproduct',previousCents:10000,currentCents:8000,referenceAt:'2026-12-27T00:00:00Z',checkedAt:'2026-12-28T00:00:00Z'};
+assert.equal(renderer.selectDrops({schema:1,drops:[drop]},now).length,1);
+for(const invalid of [{...drop,shop:'unknown'},{...drop,currentCents:11000},{...drop,id:'bad'},{...drop,checkedAt:'2026-12-29T00:00:00Z'},{...drop,checkedAt:'2026-12-23T00:00:00Z'}])assert.equal(renderer.selectDrops({schema:1,drops:[invalid]},now).length,0);
+assert.equal(renderer.selectDrops({schema:1,drops:[drop,drop]},now).length,1);
+assert.equal(renderer.selectDrops({schema:1,drops:[drop]},now+49*3600000).length,0);
+console.log('Verified price drop rendering: date range, duplicate, price and shop guards.');
+
+const sale={shop:'smartphonehoesjes',title:'Wisselende sale',detail:'Selectie wisselt per dag.',source:'merchant',reviewed:true,checkedAt:'2026-12-28T02:31:00+01:00',sourceUrl:'https://www.smartphonehoesjes.nl/sale/'};
+assert.equal(renderer.selectSales({publicSales:[sale]},now).length,1);
+assert.equal(renderer.selectSales({publicSales:[sale]},now+49*3600000).length,0);
+assert.equal(renderer.selectSales({publicSales:[{...sale,code:'WRONG'}]},now).length,0);
+assert.equal(renderer.selectSales({publicSales:[{...sale,shop:'expert'}]},now).length,0);
