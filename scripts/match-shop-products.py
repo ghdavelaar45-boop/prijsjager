@@ -21,6 +21,22 @@ def package_size(name):
  if re.search(r'\bper set\b',name,re.I):return 'set'
  return None
 
+# Merchant titles can contradict an otherwise valid EAN (for example one
+# shop labels an iPhone green and another blue). Only explicit terminal colour
+# words are used as a veto, never as proof of product identity.
+COLOR_ALIASES={
+ 'zwart':'black','black':'black','wit':'white','white':'white',
+ 'blauw':'blue','blue':'blue','groen':'green','green':'green',
+ 'rood':'red','red':'red','roze':'pink','pink':'pink',
+ 'zilver':'silver','silver':'silver','geel':'yellow','yellow':'yellow',
+ 'paars':'purple','purple':'purple','grijs':'gray','grey':'gray','gray':'gray',
+ 'beige':'beige','oranje':'orange','orange':'orange',
+ 'bruin':'brown','brown':'brown','goud':'gold','gold':'gold'}
+COLOR_SUFFIX=re.compile(r'\b('+'|'.join(COLOR_ALIASES)+r')(?:\s+(?:4g|5g|lte|wifi|wi-fi))?\s*\)?\s*$',re.I)
+def title_color(name):
+ match=COLOR_SUFFIX.search(str(name or ''))
+ return COLOR_ALIASES[match.group(1).lower()] if match else None
+
 def build(feeds,configs,stamp,trade_link=None):
  groups=defaultdict(dict)
  for source,rows in feeds.items():
@@ -46,7 +62,7 @@ def build(feeds,configs,stamp,trade_link=None):
     if not trade_link or not trade_link(row.get('url',''),source):continue
     pid=row.get('catalog_id','')
    if not pid.isdigit():continue
-   key=(next(iter(values)),maker);groups[key][(source,pid)]={'source':source,'id':pid,'mpn':str(row.get('mpn') or '').strip().upper(),'package_size':package_size(name)}
+   key=(next(iter(values)),maker);groups[key][(source,pid)]={'source':source,'id':pid,'mpn':str(row.get('mpn') or '').strip().upper(),'package_size':package_size(name),'color':title_color(name)}
  out=[]
  for (code,maker),members in sorted(groups.items()):
   items=list(members.values());sources={x['source'] for x in items}
@@ -56,5 +72,7 @@ def build(feeds,configs,stamp,trade_link=None):
   if len(mpns)>1:continue
   # A shop may reuse a single item's barcode when selling a pair or set.
   if len({x['package_size'] for x in items})>1 or items[0]['package_size']=='set':continue
+  # A conflicting explicit colour makes the entire group ambiguous.
+  if len({x['color'] for x in items if x['color']})>1:continue
   out.append({'gtin':code,'brand':maker,'condition':'new','members':[[x['source'],x['id']] for x in sorted(items,key=lambda x:x['source'])]})
  return {'schema':1,'publisherId':'3124230','fetchedAt':stamp,'method':'validated-gtin-brand-new','groups':out}

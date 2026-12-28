@@ -8,6 +8,22 @@ let items=[item('coolblue',1,99,4.95),item('acer',2,109,null)];assert.equal(api.
 assert.equal(api.values(items[0].offers[0]).total,103.95);assert.equal(api.values(items[0].offers[1]).total,null);assert.equal(api.values(items[0].offers[1],Date.now()+49*3600000).price,null);const rendered=JSON.stringify(api.table(items[0]));assert.ok(rendered.includes('Onbekend'));assert.ok(rendered.includes('103,95'));assert.ok(rendered.includes('3124230'));assert.ok(rendered.includes('04006381333931'));
 items=[item('coolblue',1,99),item('acer',2,89),item('smartphonehoesjes',3,95)];assert.equal(api.attach(items,data([['coolblue','1'],['acer','2'],['smartphonehoesjes','3']])),1);assert.equal(api.ordered(items[0])[0].price,89);
 items=[item('coolblue',1,99),{...item('acer',2,89),brand:'HP'}];assert.equal(api.attach(items,data()),0);
+// Same EAN is not enough when merchant titles explicitly disagree on colour.
+for(const [a,b,expected] of [
+ ['Apple iPhone 16 128GB Groen','Apple iPhone 16 128GB Smartphone Blauw',0],
+ ['Google Pixel 10a 128GB Zwart 5G','Google Pixel 10a 128GB White 5G',0],
+ ['Neomounts Vloerstandaard voor Sonos ERA 300 Wit','Neomounts Speaker stand for Sonos Era 300 - 85 cm height Audio vloerstandaard Zwart',0],
+ ['Laptop Grijs','Laptop (Grey)',1],
+ ['Laptop Zwart 5G','Laptop Black 5G',1],
+ ['Laptop Zwart','Laptop',1],
+ ['Blue brand name Laptop','Laptop Zwart',1]
+]){
+ items=[{...item('coolblue',1,99),name:a},{...item('acer',2,89),name:b}];
+ assert.equal(api.attach(items,data()),expected,a+' / '+b);
+ if(!expected)assert(items.every(p=>!p.exactMatch));
+}
+items=[{...item('coolblue',1,99),name:'Laptop Groen'},{...item('acer',2,89),name:'Laptop'}, {...item('smartphonehoesjes',3,95),name:'Laptop Blauw'}];
+assert.equal(api.attach(items,data([['coolblue','1'],['acer','2'],['smartphonehoesjes','3']])),0);
 items=[item('coolblue',1,99),{...item('acer',2,89),priceFetchedAt:'2020-01-01'}];assert.equal(api.attach(items,data()),0);
 items=[item('coolblue',1,99),{...item('acer',2,89),url:'https://evil.example/'}];assert.equal(api.attach(items,data()),0);
 const yorcom={...item('yorcom',4,119),url:'https://www.yorcom.nl/shopping/?tt=4837_253916_518245_&r=https%3A%2F%2Fwww.yorcom.nl%2Fartikel%2Fmodel'};

@@ -24,6 +24,14 @@ class Matches(unittest.TestCase):
   self.assertEqual(match(a=pair,b={'product_name':'Speaker (per stuk)'}),[])
   self.assertEqual(match(a=pair,b={'product_name':'Speaker set van 3'}),[])
   self.assertEqual(len(match(a=pair,b={'product_name':'Speaker (2 stuks)'})),1)
+ def test_conflicting_title_colours_veto_even_when_ean_matches(self):
+  self.assertEqual(match(a={'product_name':'Apple iPhone 16 128GB Groen'},b={'product_name':'Apple iPhone 16 128GB Smartphone Blauw'}),[])
+  self.assertEqual(match(a={'product_name':'Google Pixel 10a 128GB Zwart 5G'},b={'product_name':'Google Pixel 10a 128GB White 5G'}),[])
+  self.assertEqual(match(a={'product_name':'Neomounts Vloerstandaard voor Sonos ERA 300 Wit'},b={'product_name':'Neomounts Speaker stand for Sonos Era 300 - 85 cm height Audio vloerstandaard Zwart'}),[])
+  self.assertEqual(len(match(a={'product_name':'Laptop Grijs'},b={'product_name':'Laptop (Grey)'})),1)
+  self.assertEqual(len(match(a={'product_name':'Laptop Zwart 5G'},b={'product_name':'Laptop Black 5G'})),1)
+  self.assertEqual(len(match(a={'product_name':'Laptop Zwart'},b={'product_name':'Laptop'})),1)
+  self.assertEqual(len(match(a={'product_name':'Blue brand name Laptop'},b={'product_name':'Laptop Zwart'})),1)
  def test_ambiguous_same_shop_and_wrong_affiliate_identity(self):
   feeds={'coolblue':[row('coolblue','1'),row('coolblue','3')],'acer':[row('acer','2')]}
   self.assertEqual(m.build(feeds,CFG,'now')['groups'],[])
