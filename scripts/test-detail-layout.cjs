@@ -4,6 +4,7 @@ function node(tag){return {tag,children:[],dataset:{},attrs:{},textContent:'',ap
 const document={createElement:node,createTextNode:t=>t,activeElement:null};
 const nodes={modalContent:node('div'),detailModal:node('main'),modalTitle:node('h1')};
 const context=vm.createContext({document,window:{scrollTo(){}},URL,Date,Map,Set,Intl,$:id=>nodes[id],brandOf:p=>p.brand,offersOf:p=>p.offers,euro:n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n),trackedShopUrl:(url)=>url,productSpecText:()=> 'Geen bevestigde specificaties',buildAccessoryPreview:()=>node('details'),officialSupport:{},fav:[],save(){},render(){},syncOverlayState(){},writePageAddress(){},focusWithoutScroll(){},detailReturnFocus:null,detailProductId:null});
+vm.runInContext(html.slice(html.indexOf('function titleSpecRows('),html.indexOf('function comparisonOfferRows(')),context);
 vm.runInContext(html.match(/<script id="exactShopPrices">([\s\S]*?)<\/script>/)[1],context);
 vm.runInContext(html.slice(html.indexOf('function detailOfferPanel('),html.indexOf("\n\n$('closeModal')")),context);
 const now=new Date().toISOString();

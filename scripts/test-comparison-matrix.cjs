@@ -10,6 +10,7 @@ const p2={id:456,name:'Model B',brand:'B',cat:'Drones',subcat:'Drones',feedDescr
 const p3={id:789,name:'Model C',brand:'C',cat:'Drones',feedDescription:true,offers:[{...a,priceFetchedAt:'2020-01-01'}]};
 const products=[p1,p2,p3];let opened;
 const context=vm.createContext({document,window:{},URL,Date,Map,Set,Intl,products,compare:[123,456,789],guideSelected:[],$:id=>nodes[id],brandOf:p=>p.brand,euro:n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n),offersOf:p=>p.offers,trackedShopUrl:url=>url,productSpecText:()=> 'Geen bevestigde specificaties',accessoryFamilyFor:()=> 'drones',buildAccessoryPreview:()=>node('details'),render(){},showDetails(p){opened=p.id},focusWithoutScroll(){}});
+vm.runInContext(html.slice(html.indexOf('function titleSpecRows('),html.indexOf('function comparisonOfferRows(')),context);
 vm.runInContext(html.match(/<script id="exactShopPrices">([\s\S]*?)<\/script>/)[1],context);
 vm.runInContext(html.slice(html.indexOf('function comparisonModelOffers('),html.indexOf('\n}',html.indexOf('function renderComparison(){'))+2),context);
 const flat=e=>[e,...(e.children||[]).flatMap(x=>typeof x==='object'?flat(x):[])],text=e=>flat(e).map(x=>x.textContent).join(' ');

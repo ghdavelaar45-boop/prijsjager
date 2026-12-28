@@ -5,12 +5,14 @@ const document={createElement:node},nodes={watchList:node('div'),watchCount:node
 const offer={shop:'Expert.nl',rawFeedPrice:24.95,deliveryCost:4.95,priceFetchedAt:stamp,inStock:true};
 const products=[{id:1,name:'Exact model',image:'/actual.jpg',imageIsFeed:true,offers:[offer]},{id:2,name:'Other model',offers:[{...offer,priceFetchedAt:'2020-01-01'}]}];
 let saved,opened;
-const ctx=vm.createContext({document,window:{},products,fav:[1,2,123],Date,Map,Set,$:id=>nodes[id],offersOf:p=>p.offers,euro:n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n),save(){saved=[...ctx.fav]},render(){},showDetails(p){opened=p.id}});
+const ctx=vm.createContext({document,window:{},products,fav:[1,2,123],Date,Map,Set,$:id=>nodes[id],brandOf:p=>p.brand||'Onbekend',compare:[],openSectionPanel(key){opened=key},offersOf:p=>p.offers,euro:n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n),save(){saved=[...ctx.fav]},render(){},showDetails(p){opened=p.id}});
+vm.runInContext(html.slice(html.indexOf('function titleSpecRows('),html.indexOf('function comparisonOfferRows(')),ctx);
 vm.runInContext(html.match(/<script id="exactShopPrices">([\s\S]*?)<\/script>/)[1],ctx);
 vm.runInContext(html.slice(html.indexOf('function comparisonModelOffers('),html.indexOf('function comparisonShopLink(')),ctx);
 vm.runInContext(html.slice(html.indexOf('function renderWatchlist(){'),html.indexOf('\ntry{const observer=')),ctx);
 const flat=e=>[e,...(e.children||[]).flatMap(x=>typeof x==='object'?flat(x):[])],text=e=>flat(e).map(x=>x.textContent).join(' ');
 ctx.renderWatchlist();
+flat(nodes.watchList).find(e=>e.className==='primary kh-watch-compare').onclick();assert.deepEqual([...ctx.compare],[1,2]);assert.equal(opened,'comparison');
 assert.equal(nodes.watchCount.textContent,'3');assert.match(text(nodes.watchList),/1 bewaard product.*selectie blijft bewaard/);
 assert.match(text(nodes.watchList),/Exact model.*24,95.*Expert.nl.*29,90/);
 assert.match(text(nodes.watchList),/Other model.*Bekijk winkelprijs.*Bezorgkosten onbekend/);
