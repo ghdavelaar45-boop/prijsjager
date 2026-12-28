@@ -271,5 +271,16 @@
       "endAt": "2027-02-01T00:00:00+01:00",
       "sourceUrl": "https://www.bax-shop.nl/nieuws-items/new-year-new-gear-start-2027-met-een-yamaha-montage-m"
     }
+  ],
+  "publicSales": [
+    {
+      "shop": "smartphonehoesjes",
+      "title": "Smartphonehoesjes.nl: wisselende sale",
+      "detail": "Geselecteerde hoesjes en accessoires worden aangeboden in de sale. De selectie en prijzen wisselen; controleer de actuele winkelprijs.",
+      "source": "merchant",
+      "reviewed": true,
+      "checkedAt": "2026-12-28T02:31:00+01:00",
+      "sourceUrl": "https://www.smartphonehoesjes.nl/sale/"
+    }
   ]
 }
