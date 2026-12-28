@@ -118,14 +118,17 @@ const form=$('costForm'),field=name=>form.elements.namedItem(name);
 function setField(name,value){field(name).value=value===undefined||value===null?'':value;}
 function selectPrinter(){
  const p=printers.find(p=>p.name===$('printerModel').value);$('printerInfo').hidden=!p;if(!p)return;
+ const share=new URL('/pastcheck-exact.html',location.origin);share.search=new URLSearchParams({printer:p.name,utm_source:'whatsapp',utm_medium:'share',utm_campaign:'pastcheck_printers'});share.hash='printer';$('printerShare').href='https://wa.me/?text='+encodeURIComponent('Bekijk passende inkt en toner voor '+p.name+' op KoopHelder: '+share.href);share.searchParams.set('utm_source','gedeeld');$('printerShareLink').value=share.href;
  const fresh=C.fresh(printerManifest.fetchedAt),row=printerRows.find(r=>r[0]===p.name&&r[2]==='printers'),ink=printerRows.filter(r=>p.inks.includes(r[0])&&['cartridges','toners','inktflesjes'].includes(r[2]));
  $('printerReason').replaceChildren(el('strong',p.family),el('p',p.note),sourceLink(p.source,p.sourceLabel+' ↗'),el('p','Modelkoppeling gecontroleerd op '+p.checkedAt+'. Winkelgegevens: '+date(printerManifest.fetchedAt)+'. Deze check gaat over de inktcode, niet over alle printerfuncties.'));
- if(row)$('printerReason').append(product(row,'coolblue',printerManifest));
+ if(row)$('printerReason').append(product(row,'coolblue',printerManifest));else $('printerReason').append(el('p','Printer niet aangetroffen in deze winkelgegevens. De gecontroleerde inktcode blijft geldig; verkrijgbaarheid van de printer is onbekend.'));
  $('inkResults').replaceChildren(...ink.map(r=>product(r,'coolblue',printerManifest)));if(!ink.length)$('inkResults').append(el('p','Geen geselecteerde inkt in het huidige assortiment gevonden. De inktcode hierboven blijft je controlepunt; beschikbaarheid is onbekend.'));
  form.reset();for(const name of ['colorPrice','colorYield'])field(name).required=false;const black=ink.find(r=>r[0]===p.black),color=ink.find(r=>r[0]===p.colorInk);
- setField('purchase',fresh?row?.[5]:null);setField('blackPrice',fresh?black?.[5]:null);setField('blackYield',p.blackYield);setField('colorPrice',fresh?color?.[5]:null);setField('colorYield',p.colorYield);
+ setField('purchase',fresh?row?.[5]:null);setField('blackPrice',fresh?black?.[5]:null);setField('blackYield',p.blackYield);const colorParts=(p.colorInks||[]).map(name=>ink.find(r=>r[0]===name));
+ const colorSetPrice=color?.[5]??(colorParts.length===3&&colorParts.every(r=>Number.isFinite(r?.[5]))?Math.round(colorParts.reduce((sum,r)=>sum+r[5],0)*100)/100:null);
+ setField('colorPrice',fresh?colorSetPrice:null);setField('colorYield',p.colorYield);
  for(const name of ['colorShare','colorPrice','colorYield','includedColor'])field(name).disabled=!p.color;
- $('costSource').replaceChildren(el('span','Prijsvelden: '+(fresh?'huidige winkelgegevens waar beschikbaar':'geen recente prijs; vul zelf in')+'. Opbrengst: '+(p.blackYield?'fabrieksopgave voor de genoemde standaardcartridge':'nog invullen volgens jouw verpakking')+'. Na aanpassing rekenen we met jouw invoer. '));if(p.yieldSource)$('costSource').append(sourceLink(p.yieldSource,'Bron paginaopbrengst ↗'));
+ $('costSource').replaceChildren(el('span','Prijsvelden: '+(fresh?'huidige winkelgegevens waar beschikbaar':'geen recente prijs; vul zelf in')+'. Opbrengst: '+(p.blackYield?'fabrieksopgave voor de genoemde zwarte verpakking':'nog invullen volgens jouw verpakking')+'. Na aanpassing rekenen we met jouw invoer. '));if(p.yieldSource)$('costSource').append(sourceLink(p.yieldSource,'Bron paginaopbrengst ↗'));
  $('costResult').textContent='Vul ontbrekende waarden in en bereken jouw gebruikskosten. Standaard is het kleuraandeel 0% en trekken we geen meegeleverde inkt af.';
 }
 $('printerModel').addEventListener('change',selectPrinter);
@@ -135,6 +138,16 @@ form.addEventListener('submit',e=>{e.preventDefault();const v={};for(const name 
  const r=C.calculate(v);if(!r){$('costResult').textContent='Vul geldige prijzen en paginaopbrengsten in. Bij kleurenpagina’s zijn ook de prijs en opbrengst van de complete kleurset nodig.';return;}
  $('costResult').replaceChildren(el('p','Aanschaf + vervangende inkt / toner'),el('p',euro(r.total),'resultTotal'),el('p',r.totalPages.toLocaleString('nl-NL')+' pagina’s in '+v.years+' jaar · '+r.colorPages.toLocaleString('nl-NL')+' met kleur.'),el('p',r.blackPacks+' zwarte verpakkingen + '+r.colorPacks+' complete kleurverpakkingen = '+euro(r.ink)+' vervangende inkt/toner.'),el('p','Aanschaf '+euro(v.purchase)+'. Hele verpakkingen naar boven afgerond; resterende inkt kan na deze periode overblijven. Zie de uitgesloten kosten hieronder.'));
 });
-async function loadPrinters(){try{const [res,c]=await Promise.all([fetch('/assets/pastcheck-models.json'),catalog('coolblue','85161',$('printerStatus'))]);if(!res.ok)throw Error('Modelcontrole tijdelijk niet beschikbaar.');const d=await res.json();printers=d.printers.map(p=>({...p,checkedAt:d.checkedAt}));printerManifest=c.manifest;printerRows=c.rows;$('printerModel').replaceChildren(new Option('Kies je exacte printer…',''),...printers.map(p=>new Option(p.name,p.name)));$('printerModel').disabled=false;$('printerStatus').textContent='5 modelkoppelingen gecontroleerd op '+d.checkedAt+'. Staat jouw model er niet bij? Dan kunnen we de passende inkt nog niet bevestigen.';}catch(e){$('printerStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';}}
+function printerOptions(){
+ const query=C.norm($('printerSearch').value),selected=$('printerModel').value;
+ const matches=printers.filter(p=>query.split(' ').every(w=>C.norm(p.name).includes(w)));
+ $('printerModel').replaceChildren(new Option(matches.length?'Kies je exacte printer…':'Geen gecontroleerd model gevonden',''),...matches.map(p=>new Option(p.name,p.name)));
+ if(matches.some(p=>p.name===selected))$('printerModel').value=selected;
+ const available=matches.filter(p=>printerRows.some(r=>r[2]==='printers'&&r[0]===p.name)).length;
+ $('printerStatus').textContent=matches.length+' gecontroleerde modelkoppelingen · '+available+' printers in de huidige winkelgegevens. Staat jouw model er niet bij? Dan is de passende inkt nog niet bevestigd.';
+ selectPrinter();
+}
+$('printerSearch').addEventListener('input',()=>{if(printerManifest)printerOptions();});
+async function loadPrinters(){try{const [res,c]=await Promise.all([fetch('/assets/pastcheck-models.json?v=20261228c',{cache:'no-cache'}),catalog('coolblue','85161',$('printerStatus'))]);if(!res.ok)throw Error('Modelcontrole tijdelijk niet beschikbaar.');const d=await res.json();printers=d.printers.map(p=>({...p,checkedAt:p.checkedAt||d.checkedAt}));printerManifest=c.manifest;printerRows=c.rows;$('printerModel').disabled=false;printerOptions();const requested=params.get('printer');if(requested&&printers.some(p=>p.name===requested)){$('printerModel').value=requested;selectPrinter();}}catch(e){$('printerStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';}}
 loadPhones();loadPrinters();
 })();

@@ -88,7 +88,13 @@ for(const p of data.printers){
  }
  assert(!p.inks.some(t=>t.includes('PG-585')));
  assert(p.source.startsWith('https://'));
+ assert(!p.black||p.inks.includes(p.black));
+ assert(!p.colorInk||p.inks.includes(p.colorInk));
+ if(p.colorInks){assert.equal(p.colorInks.length,3);assert.equal(new Set(p.colorInks).size,3);assert(p.colorInks.every(t=>p.inks.includes(t)));}
+ if(p.blackYield)assert(Number.isInteger(p.blackYield)&&p.blackYield>0);
 }
+assert.equal(new Set(data.printers.map(p=>p.name)).size,data.printers.length);
+assert(data.printers.length>=30);
 assert(availablePrinters>0,'No configured PastCheck printers available in catalog');
 assert(verifiedInks>0,'No configured PastCheck ink or toner available in catalog');
 console.log('PastCheck catalog availability: '+availablePrinters+' printers and '+verifiedInks+' ink/toner items verified.');
