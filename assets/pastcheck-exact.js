@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id),C=KHPast,euro=n=>new Intl.NumberFormat('
 const params=new URLSearchParams(location.search);
 const sharedModel=params.get('model'),deviceTitle=(params.get('apparaat')||'').slice(0,200);
 const phoneTypes=new Map([['Phone Cover','Hoesjes'],['Phone Screenprotector','Screenprotectors'],['Phone - Camera Protector','Camerabescherming']]);
+const tabletTypes=new Map([['Tablet Cover','Tablethoesjes'],['Tablet Screenprotector','Screenprotectors'],['Tablet Keyboard','Toetsenborden'],['Tablet Stylus Pencils','Styluspennen']]);
 const campaignRefs=new Map([
  ['instagram:reel_model','kh_hoesjes_ig_model'],
  ['instagram:reel_bestel','kh_hoesjes_ig_bestel'],
@@ -16,6 +17,7 @@ const campaignRefs=new Map([
 const phoneClickRef=params.get('utm_campaign')==='pastcheck_hoesjes'
  ? campaignRefs.get(params.get('utm_source')+':'+params.get('utm_content'))
  : undefined;
+let tablets=[],tabletShown=12;
 let phones=[],phoneManifest,phoneFiltered=[],shown=12,printerManifest,printers=[],printerRows=[];
 function el(tag,value,cls){const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e;}
 function sourceLink(url,label){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
@@ -35,9 +37,9 @@ function product(row,shop,m){
  const fresh=C.fresh(m.fetchedAt);card.append(el('p',fresh&&row[5]!==null?euro(row[5]):'Actuele prijs: zie winkel','price'));
  card.append(el('p',fresh?(row[6]===null?'Bezorgkosten: zie winkel':row[6]===0?'Geen bezorgkosten volgens winkelgegevens':euro(row[6])+' bezorgkosten'):'Gegevens ouder dan 48 uur of datum onbekend; controleer de winkel.'));
  if(fresh)card.append(el('p',row[7]?'Volgens winkelgegevens op voorraad':'Voorraad: controleer de winkel'));
- if(shop==='phone')card.append(el('p',phoneTypes.get(row[2])||row[2],'badge'));
+ if(shop==='phone'||shop==='tablet')card.append(el('p',(shop==='tablet'?tabletTypes:phoneTypes).get(row[2])||row[2],'badge'));
  card.append(el('p','Advertentielink · commissie mogelijk.'));
- const a=el('a','Bekijk bij '+(shop==='coolblue'?'Coolblue':'Smartphonehoesjes.nl')+' ↗','button');a.href='https://www.awin1.com/pclick.php?p='+row[4]+'&a=3124230&m='+(shop==='coolblue'?'85161':'8261')+'&clickref='+(shop==='phone'&&phoneClickRef?phoneClickRef:'kh_pastcheck_exact');a.target='_blank';a.rel='sponsored noopener noreferrer';card.append(a);return card;
+ const a=el('a','Bekijk bij '+(shop==='coolblue'?'Coolblue':'Smartphonehoesjes.nl')+' ↗','button');a.href='https://www.awin1.com/pclick.php?p='+row[4]+'&a=3124230&m='+(shop==='coolblue'?'85161':'8261')+'&clickref='+(shop==='tablet'?(params.get('utm_campaign')==='pastcheck_tablets'&&params.get('utm_source')==='whatsapp'?'kh_tablets_wa':'kh_tablets_exact'):shop==='phone'&&phoneClickRef?phoneClickRef:'kh_pastcheck_exact');a.target='_blank';a.rel='sponsored noopener noreferrer';card.append(a);return card;
 }
 function modelOptions(){
  const query=C.norm($('phoneSearch').value),selected=$('phoneModel').value;
@@ -64,6 +66,8 @@ function renderPhones(){
 }
 $('phoneSearch').addEventListener('input',()=>{shown=12;if(phoneManifest)modelOptions();});$('phoneModel').addEventListener('change',()=>{shown=12;renderPhones();});$('phoneMore').addEventListener('click',()=>{shown+=12;renderPhones();});$('phoneType').addEventListener('change',()=>{shown=12;renderPhones();});
 async function loadPhones(){try{const c=await catalog('smartphonehoesjes','8261',$('phoneStatus'));phoneManifest=c.manifest;phones=c.rows.filter(r=>phoneTypes.has(r[2])).map(row=>({row,models:C.models(row[0])})).filter(p=>p.models.length);
+ tablets=c.rows.filter(r=>tabletTypes.has(r[2])).map(row=>({row,models:C.tabletModels(row[0])})).filter(p=>p.models.length);
+ initTablets();
  $('phoneModel').disabled=false;$('phoneType').disabled=false;
  const kind=params.get('soort');if(kind==='alle'||deviceTitle)$('phoneType').value='all';else if(phoneTypes.has(kind))$('phoneType').value=kind;
  modelOptions();
@@ -73,7 +77,42 @@ async function loadPhones(){try{const c=await catalog('smartphonehoesjes','8261'
   const models=C.models(deviceTitle||sharedModel);if(models.length===1){$('phoneSearch').value=models[0];modelOptions();}
   const hint=$('phoneModelHint');hint.hidden=false;hint.textContent='Geen automatische koppeling voor '+(deviceTitle||sharedModel)+'. Kies zelf de volledige juiste uitvoering; kies geen gelijkende variant.';
  }
-}catch(e){$('phoneStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';$('phoneModel').replaceChildren(new Option('Modelcheck nu niet beschikbaar',''));}}
+}catch(e){$('tabletStatus').textContent=e.message;$('phoneStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';$('phoneModel').replaceChildren(new Option('Modelcheck nu niet beschikbaar',''));}}
+
+function tabletOptions(){
+ const query=C.norm($('tabletSearch').value),selected=$('tabletModel').value;
+ const models=[...new Set(tablets.flatMap(p=>p.models))].filter(m=>query.split(' ').every(w=>m.includes(w))).sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
+ $('tabletModel').replaceChildren(new Option(models.length?'Kies het volledige model…':'Geen herkend model gevonden',''),...models.map(m=>new Option(m,m)));
+ if(models.includes(selected))$('tabletModel').value=selected;
+ $('tabletStatus').textContent=models.length+' tabletmodellen in '+tablets.length+' herkende accessoires. Winkelgegevens: '+date(phoneManifest.fetchedAt)+'.';renderTablets();
+}
+function renderTablets(){
+ const model=$('tabletModel').value,type=$('tabletType').value;
+ const matches=model?tablets.filter(p=>p.models.includes(model)&&(type==='all'||p.row[2]===type)):[];
+ $('tabletResults').replaceChildren(...matches.slice(0,tabletShown).map(p=>product(p.row,'tablet',phoneManifest)));
+ $('tabletReason').hidden=!model;$('tabletShareControls').hidden=!model;$('tabletMore').hidden=!model||tabletShown>=matches.length;
+ if(!model)return;
+ $('tabletHint').hidden=true;
+ $('tabletReason').replaceChildren(el('strong','Volgens de winkeltitel voor: '+model),el('p',matches.length+' accessoires met deze volledige herkende modelnaam. '+Math.min(tabletShown,matches.length)+' getoond. Controleer het bouwjaar, typenummer, schermmaat en de compatibiliteit bij de winkel.'));
+ const link=new URL('/pastcheck-exact.html',location.origin);
+ link.search=new URLSearchParams({tablet:model,tabletsoort:type,utm_source:'whatsapp',utm_medium:'share',utm_campaign:'pastcheck_tablets'});link.hash='tablet';
+ $('tabletShare').href='https://wa.me/?text='+encodeURIComponent('Bekijk tabletaccessoires voor '+model+' op KoopHelder: '+link.href);
+ link.searchParams.set('utm_source','gedeeld');$('tabletShareLink').value=link.href;
+}
+function initTablets(){
+ $('tabletModel').disabled=false;$('tabletType').disabled=false;
+ const type=params.get('tabletsoort');if(tabletTypes.has(type)||type==='all')$('tabletType').value=type;
+ tabletOptions();
+ const requested=params.get('tablet');if(requested){
+  const model=C.exactTabletQuery(requested);
+  if(model&&[...$('tabletModel').options].some(o=>o.value===model)){$('tabletModel').value=model;renderTablets();}
+  else{$('tabletHint').hidden=false;$('tabletHint').textContent='De gedeelde tabletuitvoering is niet herkend in de huidige winkelgegevens. Kies zelf uitsluitend het volledige juiste model.';}
+ }
+}
+$('tabletSearch').addEventListener('input',()=>{tabletShown=12;if(phoneManifest)tabletOptions();});
+$('tabletModel').addEventListener('change',()=>{tabletShown=12;renderTablets();});
+$('tabletType').addEventListener('change',()=>{tabletShown=12;renderTablets();});
+$('tabletMore').addEventListener('click',()=>{tabletShown+=12;renderTablets();});
 
 const form=$('costForm'),field=name=>form.elements.namedItem(name);
 function setField(name,value){field(name).value=value===undefined||value===null?'':value;}

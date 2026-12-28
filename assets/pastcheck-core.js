@@ -33,6 +33,43 @@ function phoneDeviceModel(title){
  }
  return model;
 }
+// A tablet title must explicitly name the family and variant. Years/sizes
+// distinguish iPads and Galaxy Tab S6 Lite; no guessed compatibility ranges.
+function tabletModels(title){
+ const t=String(title);
+ if(/\b(?:niet geschikt|niet voor|niet compatibel|behalve|uitgezonderd|not compatible|not for|except)\b/i.test(t))return [];
+ const out=new Set();
+ const add=x=>out.add(norm(x).replace(/\s*\+\s*/g,' plus ').replace(/\s+/g,' ').trim());
+ for(const m of t.matchAll(/\biPad\s+(?:(Air|Pro|Mini)\s+)?(\d{1,2}(?:\.\d)?)(?:\s*inch)?\s*\(\s*((?:20\d{2})(?:\s*\/\s*20\d{2})*)\s*\)/gi)){
+  const family=m[1]||'',size=m[2];
+  for(const year of m[3].split('/').map(x=>x.trim()))add('iPad '+(family?family+' ':'')+size+' ('+year+')');
+  // Explicit subsequent years retain the same family and size only.
+  const tail=t.slice(m.index+m[0].length);
+  for(const y of tail.match(/^(?:\s+M\d+)?(?:\s*\/\s*\(20\d{2}\)(?:\s+M\d+)?)+/i)?.[0].matchAll(/\((20\d{2})\)/g)||[])add('iPad '+(family?family+' ':'')+size+' ('+y[1]+')');
+ }
+ for(const m of t.matchAll(/\bGalaxy\s+Tab\s+([AS]\d{1,2}[a-z]?)(?:\s+(FE\s+Plus|FE|Ultra|Plus|Lite)|\s*(\+))?(?![a-z0-9])/gi)){
+  const tail=t.slice(m.index+m[0].length);
+  if(/^\s*(?:FE|Ultra|Plus|Lite|Edge|Pro|Max|Active|\+)/i.test(tail))continue;
+  if(/^s2$/i.test(m[1]))continue; // multiple distinct screen sizes
+  const model='Galaxy Tab '+m[1]+(m[2]?' '+m[2]:m[3]?' Plus':'');
+  if(/^s6 lite$/i.test(model.slice(11))){
+   const years=tail.match(/^\s*\(\s*(20\d{2}(?:\s*\/\s*20\d{2})*)\s*\)/);
+   if(years)for(const y of years[1].split('/'))add(model+' ('+y.trim()+')');
+   continue;
+  }
+  // Old Tab A labels with display sizes or years are intentionally not inferred.
+  if(/^a\d$/i.test(m[1])&&/^\s+\d+(?:\.\d+)?\s*\(/.test(tail))continue;
+  const network=tail.match(/^\s+(4G|5G|LTE|Wi-?Fi)\b/i);
+  const year=tail.match(/^\s*\(\s*(20\d{2})\s*\)/);
+  add(model+(year?' ('+year[1]+')':network?' '+network[1].toLowerCase().replace('wi-fi','wifi'):''));
+ }
+ return [...out];
+}
+function exactTabletQuery(value){
+ const t=norm(value).replace(/^(?:apple|samsung)\s+/,'').replace(/\s*inch(?=\s*\()/,'').replace(/\s*\+$/,' plus');
+ const list=tabletModels(t);
+ return list.length===1&&list[0]===t?t:null;
+}
 function fresh(date,now=Date.now()){const age=now-Date.parse(date);return Number.isFinite(age)&&age>=-300000&&age<=48*3600000;}
 function imageURL(value,shop){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(shop==='coolblue'?['image.coolblue.nl','coolblue.bynder.com']:['www.smartphonehoesjes.nl']).includes(u.hostname)?u.href:'';}catch{return '';}}
 function calculate({purchase,pages,years,blackPrice,blackYield,colorShare=0,colorPrice,colorYield,includedBlack=0,includedColor=0}){
@@ -45,6 +82,6 @@ function calculate({purchase,pages,years,blackPrice,blackYield,colorShare=0,colo
   const inkCents=blackPacks*Math.round(blackPrice*100)+colorPacks*Math.round((colorPrice||0)*100);
   return {totalPages,colorPages,blackPacks,colorPacks,ink:inkCents/100,total:(Math.round(purchase*100)+inkCents)/100};
 }
-const api={models,norm,exactPhoneQuery,phoneDeviceModel,fresh,imageURL,calculate};
+const api={models,norm,exactPhoneQuery,phoneDeviceModel,tabletModels,exactTabletQuery,fresh,imageURL,calculate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.KHPast=api;
 })(globalThis);
