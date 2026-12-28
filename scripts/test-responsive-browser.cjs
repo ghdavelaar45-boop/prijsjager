@@ -212,7 +212,9 @@ async function main() {
       await Promise.race([new Promise(resolve => chrome.once('exit', resolve)), delay(3000)]);
     }
     server?.close();
-    await fs.rm(profile, { recursive: true, force: true });
+    // Chrome subprocesses can finish writing after the parent exits. Retry
+    // transient ENOTEMPTY/EBUSY cleanup errors instead of failing a passed check.
+    await fs.rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
   }
 }
 
