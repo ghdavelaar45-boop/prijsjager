@@ -29,4 +29,21 @@ assert(html.indexOf("let productCatalogState='loading'")<html.indexOf('function 
 assert(html.includes("productCatalogState='ready';renderCats();render();"));
 const failedPhoto=node(),photoNote=node();photoNote.textContent='Productfoto uit de officiële feed';state.catalogCardPhotoUnavailable(failedPhoto,photoNote,'📦');assert(failedPhoto.cleared);assert(failedPhoto.classList.contains('photoUnavailable'));assert.match(photoNote.textContent,/tijdelijk niet beschikbaar/);assert(!photoNote.textContent.includes('officiële feed'));
 assert(html.includes('pic.onerror=()=>catalogCardPhotoUnavailable(v,photoNote,p.icon);pic.src=p.image;'));
+// The refinement dropdown uses the validated main category and subtype.
+const oven={cat:'Keukenapparatuur',subcat:'Ovens',feedType:'Ovens',fullFeedSource:'ep',exactMatch:{gtin:'1234',brand:'AEG'}};
+const microwave={cat:'Keukenapparatuur',subcat:'Magnetrons',feedType:'Magnetrons',fullFeedSource:'ep'};
+const holder={cat:'Accessoires',subcat:'Tabletaccessoires',feedType:'Tabletaccessoires',fullFeedSource:'bax'};
+const television={cat:'Televisies',avGroup:'Televisies',subcat:'Televisies',fullFeedSource:'ep'};
+const typeFilter={value:'',options:[],replaceChildren(...args){this.options=args;this.value=''},append(x){this.options.push(x)}};
+const refine={category:'Keukenapparatuur',ready:true,products:[oven,{...oven,fullFeedSource:'expert'},microwave,holder,television],shopFilter:{value:''},typeFilter,window:{},Option:function(text,value){this.textContent=text;this.value=value},$:()=>({checked:refine.multiple}),multiple:false,categoryMatches:p=>refine.category==='Alles'||(refine.category==='Beeld & Geluid'?!!p.avGroup:p.cat===refine.category)};
+vm.runInNewContext(html.slice(html.indexOf('function catalogRefineGroup('),html.indexOf('render=function(){if(ready)')),refine);
+refine.updateTypes();
+assert.deepEqual(typeFilter.options.map(o=>o.textContent),['Alle productsoorten','Magnetrons (1)','Ovens (1)']);
+typeFilter.value='Ovens';assert(refine.window.koopHelderFullFilter(oven));assert(!refine.window.koopHelderFullFilter(microwave));
+refine.shopFilter.value='ep';refine.updateTypes();assert.equal(typeFilter.value,'Ovens');
+refine.multiple=true;refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.textContent),['Alle productsoorten','Ovens (1)']);
+refine.multiple=false;refine.shopFilter.value='';refine.category='Alles';refine.updateTypes();
+assert.deepEqual(typeFilter.options.map(o=>o.value),['','Accessoires','Keukenapparatuur','Televisies']);assert.equal(typeFilter.value,'');
+refine.category='Beeld & Geluid';refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.value),['','Televisies']);
+refine.category='Accessoires';refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.value),['','Tabletaccessoires']);
 console.log('Catalog layout: collapsed promotions, search-first, reset within reach, filter state, preserved search term, accurate search-result return, load/failure states and photo fallback verified.');
