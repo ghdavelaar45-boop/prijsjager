@@ -192,5 +192,84 @@
       "startAt": "2026-12-01T09:00:00+01:00",
       "endAt": "2026-12-20T23:59:00+01:00"
     }
+  ],
+  "publicOffers": [
+    {
+      "id": "coolblue-eindejaarsknallers-2026",
+      "shop": "coolblue",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "Coolblue: Eindejaarsknallers",
+      "detail": "Tijdelijke aanbiedingen in meerdere productgroepen. Bekijk het assortiment en controleer bij Coolblue welke artikelen deelnemen.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.coolblue.nl/eindejaarsknallers"
+    },
+    {
+      "id": "lg-cashback-witgoed-2026",
+      "shop": "lg",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "LG: tot € 250 cashback op witgoed",
+      "detail": "Op geselecteerde wasmachines, was-droogcombinaties, drogers en koelkasten. Cashback via LG na registratie; controleer actiemodellen en voorwaarden.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-02-01T00:00:00+01:00",
+      "sourceUrl": "https://www.lg.com/nl/promoties/cashback/"
+    },
+    {
+      "id": "ep-feestmaand-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: Feestmaand-aanbiedingen",
+      "detail": "Geselecteerde televisies, audio, huishoudelijke apparaten en keukenproducten zijn tijdelijk extra scherp geprijsd.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/campagne/feestmaand"
+    },
+    {
+      "id": "ep-bosch-cashback-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: tot € 75 cashback op Bosch vaatwassers",
+      "detail": "Op deelnemende energiezuinige Bosch vaatwassers. Registreer de aankoop bij Bosch en controleer de actiemodellen en voorwaarden.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-01-18T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/campagne/bosch75cashboack"
+    },
+    {
+      "id": "mobiel-slimme-keuze-2026",
+      "shop": "mobielnl",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "Mobiel.nl: Slimme keuze-weken",
+      "detail": "Tijdelijke aanbiedingen op onder meer losse telefoons en accessoires. Controleer de voorwaarden en exacte productprijs bij Mobiel.nl.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-01-04T00:00:00+01:00",
+      "sourceUrl": "https://www.mobiel.nl/nieuws/slimme-keuze-weken-52"
+    },
+    {
+      "id": "yorcom-brother-cashback-2026",
+      "shop": "yorcom",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "Yorcom.nl: € 20 tot € 50 Brother cashback",
+      "detail": "Bij aankoop van een deelnemende Brother inkjetprinter. Registreer je aankoop op tijd bij Brother; controleer de actievoorwaarden.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.yorcom.nl/acties/"
+    },
+    {
+      "id": "bax-yamaha-new-year-2026",
+      "shop": "bax",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "Bax Music: Yamaha New Year New Gear",
+      "detail": "De Yamaha Montage M6, M7 en M8x synthesizers zijn tijdelijk extra voordelig. Controleer de actuele winkelprijs en levertijd.",
+      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "endAt": "2027-02-01T00:00:00+01:00",
+      "sourceUrl": "https://www.bax-shop.nl/nieuws-items/new-year-new-gear-start-2027-met-een-yamaha-montage-m"
+    }
   ]
 }
