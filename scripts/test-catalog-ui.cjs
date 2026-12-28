@@ -7,6 +7,8 @@ const root=path.resolve(__dirname,'..');
 const policySource=fs.readFileSync(path.join(root,'assets/catalog-shops.js'),'utf8');
 const catalogSource=fs.readFileSync(path.join(root,'assets/accessoires-catalog.js'),'utf8');
 const policy=require('../assets/catalog-shops.js');
+const C=require('../assets/pastcheck-core.js');
+const coreSource=fs.readFileSync(path.join(root,'assets/pastcheck-core.js'),'utf8');
 class Element{
  constructor(tag='div',text='',value=''){this.tagName=tag;this.textContent=text;this.children=[];this.value=value;this.disabled=false;this.hidden=false;this.attrs={};this.handlers={};this.className=''}
  get options(){return this.children}
@@ -19,7 +21,7 @@ class Element{
 class Option extends Element{constructor(text,value){super('option',text,value)}}
 async function waitFor(fn,timeout=10000){const t=Date.now();while(!fn()){if(Date.now()-t>timeout)throw Error('catalog runtime timeout');await new Promise(r=>setTimeout(r,10));}}
 async function makeCatalog(shop,fail=false,stale=false){
- const ids=['catalogStatusMessage','catalogRetry','accessoryCatalog','accessoryQuery','accessoryType','accessoryBrand','deviceBrand','deviceModel','deviceModels','accessorySort','filterSummary','clearAccessoryFilters','accessoryResults','accessoryPage','accessoryPrev','accessoryNext','accessorySource'];
+ const ids=['catalogStatusMessage','catalogRetry','accessoryCatalog','accessoryQuery','accessoryType','accessoryBrand','deviceBrand','deviceModel','deviceModels','exactModelNote','accessorySort','filterSummary','clearAccessoryFilters','accessoryResults','accessoryPage','accessoryPrev','accessoryNext','accessorySource'];
  const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
  Object.assign(els.accessorySort,{value:'name',children:['name','brand','price-asc','price-desc'].map(v=>new Option(v,v))});
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'data',shop.dir,'manifest.json')));
@@ -28,7 +30,7 @@ async function makeCatalog(shop,fail=false,stale=false){
  const ctx=vm.createContext({console,Date:Clock,Intl,URL,URLSearchParams,Option,Response,Blob,DecompressionStream,AbortController,Uint8Array,crypto:webcrypto,setTimeout,clearTimeout,localStorage:{getItem:()=>null},CustomEvent:class{constructor(type,opts){this.type=type;this.detail=opts.detail}},location:{search:'',pathname:'/catalog-test'},document:{
   body:{dataset:{shop:shop.dir}},getElementById:id=>els[id],createElement:tag=>new Element(tag),createDocumentFragment:()=>new Element('fragment'),dispatchEvent:event=>events.push(event)
  },fetch:async(url)=>{if(fail)throw Error('simulated unavailable feed');const file=path.join(root,url.split('?')[0]);return new Response(fs.readFileSync(file),{status:200})}});
- vm.runInContext(policySource,ctx);vm.runInContext(catalogSource,ctx);
+ vm.runInContext(policySource,ctx);if(shop.dir==='smartphonehoesjes')vm.runInContext(coreSource,ctx);vm.runInContext(catalogSource,ctx);
  await waitFor(()=>els.accessoryCatalog.children.length>0||els.catalogStatusMessage.textContent.includes('niet gelukt'));
  return {els,events};
 }
@@ -42,6 +44,20 @@ async function main(){
   assert(!els.accessoryQuery.disabled,shop.dir);
   assert(els.accessoryType.options.length>1,shop.dir+' filter options');
   const first=els.accessoryCatalog.children[0];assert(first.children.find(c=>c.tagName==='a').href.startsWith('https://'),shop.dir);
+  if(shop.dir==='smartphonehoesjes'){
+   for(const model of ['galaxy s25','galaxy s25 fe']){
+    els.deviceModel.value=model;els.deviceModel.handlers.input();await new Promise(r=>setTimeout(r,400));
+    const cards=els.accessoryCatalog.children;
+    assert(cards.length>0,model+' exact results available');
+    for(const card of cards){
+     const title=card.children.find(c=>c.tagName==='h2')?.textContent;
+     assert(C.models(title).includes(model),model+' incompatible result: '+title);
+     const url=new URL(card.children.find(c=>c.tagName==='a').href);
+     assert.equal(url.searchParams.get('a'),'3124230');assert.equal(url.searchParams.get('m'),'8261');
+    }
+   }
+   els.clearAccessoryFilters.onclick();
+  }
   if(shop.dir==='coolblue'){
    // Check the actual feed if this specific model is still offered.
    const manifest=JSON.parse(fs.readFileSync(path.join(root,'data/coolblue/manifest.json')));

@@ -5,6 +5,7 @@ const status=$('catalogStatusMessage'), retry=$('catalogRetry'), grid=$('accesso
 const policy=globalThis.KHCatalogShops, config=policy?.shops[document.body.dataset.shop||'smartphonehoesjes'];
 if(!config){status.textContent='Het assortiment is tijdelijk niet beschikbaar.';return;}
 const {dir}=config,shop=config.name,products=dir!=='smartphonehoesjes';
+const phoneRules=!products?globalThis.KHPast:null;
 const controls=['accessoryQuery','accessoryType','accessoryBrand','deviceBrand','deviceModel','accessorySort'];
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const typeNames={'Phone Cover':'Telefoonhoesjes','Phone Screenprotector':'Screenprotectors telefoon','Phone - Camera Protector':'Camerabescherming','Smartwatch Strap':'Smartwatchbandjes','Smartwatch Cover':'Smartwatchhoesjes','Tablet Cover':'Tablethoesjes','Tablet Screenprotector':'Screenprotectors tablet','Ereader Cover':'E-readerhoesjes','Audio Headphone Cases':'Hoesjes oordopjes','Laptop sleeves':'Laptopsleeves','CC - Cable':'Kabels','CC - Charger':'Opladers','Phone Button':'Telefoongrips'};
@@ -17,7 +18,7 @@ function types(s){return ({Accessories:'Accessoires',Notebooks:'Laptops',Monitor
 function modelNames(name){return [...new Set((name.match(/(?:Galaxy\s+(?:Tab\s+)?[A-Z]\d+[A-Za-z0-9]*(?:\s+(?:Ultra|Plus|FE|Lite|Pro))?|iPhone\s+\d+[a-z]?(?:\s+Pro\s+Max|\s+Pro|\s+Plus|\s+mini)?|Pixel\s+\d+[a-z]?(?:\s+Pro\s+XL|\s+Pro)?|(?:iPad|MacBook|Apple Watch|Redmi|Poco|OnePlus|Moto|Xperia|Find|Reno)\s+[A-Za-z0-9]+(?:\s+(?:Pro|Plus|Air|Ultra|Lite))?)/gi)||[]))]}
 function criteria(){
  return {query:norm($('accessoryQuery').value).split(' ').filter(Boolean),
- model:norm($('deviceModel').value).split(' ').filter(Boolean),type:$('accessoryType').value,
+ model:norm($('deviceModel').value).split(' ').filter(Boolean),exactModel:phoneRules?.exactPhoneQuery($('deviceModel').value)||null,type:$('accessoryType').value,
  brand:$('accessoryBrand').value,device:$('deviceBrand').value,sort:$('accessorySort').value};
 }
 function options(id,values,placeholder){
@@ -30,7 +31,7 @@ function count(map,key){if(key)map.set(key,(map.get(key)||0)+1)}
 function filterAndFacets(c){
  const tc=new Map(),bc=new Map(),dc=new Map(),result=[];
  for(const p of all){
-  if(!c.query.every(t=>p.search.includes(t))||!c.model.every(t=>p.search.includes(t)))continue;
+  if(!c.query.every(t=>p.search.includes(t))||(c.exactModel?!p.exactPhoneModels.includes(c.exactModel):!c.model.every(t=>p.search.includes(t))))continue;
   const t=!c.type||p.type===c.type,b=!c.brand||p.brand===c.brand,d=!c.device||p.devices.includes(c.device);
   if(b&&d)count(tc,p.type);
   if(t&&d)count(bc,p.brand);
@@ -46,6 +47,7 @@ function filterAndFacets(c){
  }
  const advanced=[c.brand,c.device,c.model.length].filter(Boolean).length;
  $('filterSummary').textContent=advanced?'Meer filters ('+advanced+' actief)':'Meer filters';
+ const note=$('exactModelNote');if(note){note.hidden=!c.model.length;note.textContent=c.exactModel?'Exacte toestelnaam in winkeltitel: '+c.exactModel+'. Controleer vóór aankoop de compatibiliteit bij de winkel.':'Vrije modelzoekterm; dit is geen bevestiging van passendheid. Kies zo mogelijk de volledige modelnaam.';}
  return result;
 }
 function sortProducts(c){
@@ -128,7 +130,7 @@ async function load(){
    if(/\biPhone|\biPad|\bMacBook|\bAirPods/.test(r[0])&&!deviceMatches.includes('Apple'))deviceMatches.push('Apple');
    if(/\bGalaxy/.test(r[0])&&!deviceMatches.includes('Samsung'))deviceMatches.push('Samsung');
    const sourceType=types(r[2]),displayType=dir==='coolblue'&&/^(?:smartphones|mobiele telefoons)$/i.test(r[2])&&/^Samsung Galaxy Tab S\d+(?: (?:Ultra|Plus|FE|Lite))? \d+(?:GB|TB) (?:Wifi|Wi-Fi|5G|LTE)\b/i.test(r[0])?'Tablets':sourceType;
-   return {name:r[0],brand:r[1],type:displayType,sourceType,image,id:r[4],url:r[8]||'',price:Number.isFinite(r[5])&&r[5]>0&&r[5]<=1000000?r[5]:null,delivery:Number.isFinite(r[6])&&r[6]>=0?r[6]:null,inStock:r[7]===true,search:norm(r.slice(0,2).join(' ')+' '+displayType),devices:deviceMatches,models:modelNames(r[0])};
+   return {name:r[0],brand:r[1],type:displayType,sourceType,image,id:r[4],url:r[8]||'',price:Number.isFinite(r[5])&&r[5]>0&&r[5]<=1000000?r[5]:null,delivery:Number.isFinite(r[6])&&r[6]>=0?r[6]:null,inStock:r[7]===true,search:norm(r.slice(0,2).join(' ')+' '+displayType),devices:deviceMatches,models:phoneRules?[...new Set([...phoneRules.models(r[0]),...modelNames(r[0]).filter(m=>!/^\s*(?:iPhone|Galaxy\s+[AS]\d|Pixel\s+\d)/i.test(m))])]:modelNames(r[0]),exactPhoneModels:phoneRules?phoneRules.models(r[0]):[]};
   });
   const date=manifest.fetchedAt&&Number.isFinite(Date.parse(manifest.fetchedAt))?new Date(manifest.fetchedAt).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Amsterdam'}):'onbekend';
   setStatus(total+' artikelen · bijgewerkt: '+date+(fresh()?'':' · prijzen niet actueel'));

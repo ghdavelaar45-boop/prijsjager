@@ -17,6 +17,18 @@ assert.deepEqual(C.models('iPhone 16 / iPhone 17 hoesje'),['iphone 16','iphone 1
 assert.deepEqual(C.models('Galaxy S25 Edge hoesje'),[]);
 assert.deepEqual(C.models('Universeel hoesje'),[]);
 assert.deepEqual(C.models('iPhone 16 ProMax'),[]);
+assert.equal(C.exactPhoneQuery('Samsung Galaxy S25'),'galaxy s25');
+assert.equal(C.exactPhoneQuery('Galaxy S25 FE'),'galaxy s25 fe');
+assert.equal(C.exactPhoneQuery('Galaxy S25+'),'galaxy s25 plus');
+assert.equal(C.exactPhoneQuery('Galaxy S25 Edge'),null);
+assert.equal(C.exactPhoneQuery('Galaxy S25 hoes'),null);
+assert.equal(C.phoneDeviceModel('Samsung Galaxy S25 FE 256GB'), 'galaxy s25 fe');
+assert.equal(C.phoneDeviceModel('Samsung Galaxy A55 128GB 5G'), 'galaxy a55 5g');
+assert.equal(C.phoneDeviceModel('iPhone 16 / iPhone 17'),null);
+assert.deepEqual(C.models('Hoesje niet geschikt voor Galaxy S25'),[]);
+assert(!C.models('Galaxy S25 Ultra hoesje').includes(C.exactPhoneQuery('Galaxy S25')));
+assert(!C.models('Galaxy S25 FE hoesje').includes(C.exactPhoneQuery('Galaxy S25')));
+
 assert(C.fresh('2026-10-30T00:00:00Z',Date.parse('2026-10-31T23:59:00Z')));
 assert(!C.fresh('2026-10-30T00:00:00Z',Date.parse('2026-11-01T00:01:00Z')));
 assert(!C.fresh('bad'));assert(!C.fresh('2027-01-01',Date.parse('2026-10-30')));

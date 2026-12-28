@@ -5,6 +5,8 @@ const norm=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
 function models(title){
   const out=[];
   const re=/\b(iPhone\s+\d{1,2}[a-z]?(?:\s+Pro\s+Max|\s+Pro|\s+Plus|\s+mini|\s+Air)?|Galaxy\s+[AS]\d{1,3}(?:\s*(?:Ultra|Plus|FE|Lite|\+))?(?:\s*\(?[45]G\)?)?|Pixel\s+\d{1,2}[a-z]?(?:\s+Pro\s+XL|\s+Pro|\s+XL)?)(?![a-z0-9])/gi;
+  // Negative or exclusion wording is not an affirmative compatibility claim.
+  if(/\b(?:niet geschikt|niet voor|niet compatibel|behalve|uitgezonderd|not compatible|not for|except)\b/i.test(title)) return [];
   // Shorthand lists don't unambiguously state the full name of each model.
   if (/\/\s*(?:\d|Pro\b|Plus\b|Ultra\b)/i.test(title)) return [];
   for(const m of title.matchAll(re)){
@@ -13,6 +15,23 @@ function models(title){
     out.push(norm(m[0].replace(/[()]/g,'').replace(/\+/g,' Plus').replace(/(\d)([45]G)\b/gi,'$1 $2')));
   }
   return [...new Set(out)];
+}
+// Device-model filter: recognize only a complete supported model label, not a substring.
+function exactPhoneQuery(value){
+ const t=norm(value).replace(/^(?:samsung|apple|google)\s+/,'').replace(/[()]/g,'').replace(/\+/g,' plus').replace(/(\d)([45]g)\b/g,'$1 $2').replace(/\s+/g,' ').trim();
+ const list=models(t);
+ return list.length===1&&list[0]===t?t:null;
+}
+function phoneDeviceModel(title){
+ const list=models(title);if(list.length!==1)return null;
+ let model=list[0];
+ if(model.startsWith('galaxy ')){
+  const networks=[...new Set((String(title).match(/\b[45]G\b(?!\s*Hz)/gi)||[]).map(x=>x.toLowerCase()))];
+  if(networks.length>1)return null;
+  if(networks.length&&!/\b[45]g$/.test(model))model+=' '+networks[0];
+  if(networks.length&&!model.endsWith(networks[0]))return null;
+ }
+ return model;
 }
 function fresh(date,now=Date.now()){const age=now-Date.parse(date);return Number.isFinite(age)&&age>=-300000&&age<=48*3600000;}
 function imageURL(value,shop){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(shop==='coolblue'?['image.coolblue.nl','coolblue.bynder.com']:['www.smartphonehoesjes.nl']).includes(u.hostname)?u.href:'';}catch{return '';}}
@@ -26,6 +45,6 @@ function calculate({purchase,pages,years,blackPrice,blackYield,colorShare=0,colo
   const inkCents=blackPacks*Math.round(blackPrice*100)+colorPacks*Math.round((colorPrice||0)*100);
   return {totalPages,colorPages,blackPacks,colorPacks,ink:inkCents/100,total:(Math.round(purchase*100)+inkCents)/100};
 }
-const api={models,norm,fresh,imageURL,calculate};
+const api={models,norm,exactPhoneQuery,phoneDeviceModel,fresh,imageURL,calculate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.KHPast=api;
 })(globalThis);

@@ -2,7 +2,8 @@
 (()=>{
 const $=id=>document.getElementById(id),C=KHPast,euro=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
 const params=new URLSearchParams(location.search);
-const sharedModel=params.get('model');
+const sharedModel=params.get('model'),deviceTitle=(params.get('apparaat')||'').slice(0,200);
+const phoneTypes=new Map([['Phone Cover','Hoesjes'],['Phone Screenprotector','Screenprotectors'],['Phone - Camera Protector','Camerabescherming']]);
 const campaignRefs=new Map([
  ['instagram:reel_model','kh_hoesjes_ig_model'],
  ['instagram:reel_bestel','kh_hoesjes_ig_bestel'],
@@ -34,6 +35,7 @@ function product(row,shop,m){
  const fresh=C.fresh(m.fetchedAt);card.append(el('p',fresh&&row[5]!==null?euro(row[5]):'Actuele prijs: zie winkel','price'));
  card.append(el('p',fresh?(row[6]===null?'Bezorgkosten: zie winkel':row[6]===0?'Geen bezorgkosten volgens winkelgegevens':euro(row[6])+' bezorgkosten'):'Gegevens ouder dan 48 uur of datum onbekend; controleer de winkel.'));
  if(fresh)card.append(el('p',row[7]?'Volgens winkelgegevens op voorraad':'Voorraad: controleer de winkel'));
+ if(shop==='phone')card.append(el('p',phoneTypes.get(row[2])||row[2],'badge'));
  card.append(el('p','Advertentielink · commissie mogelijk.'));
  const a=el('a','Bekijk bij '+(shop==='coolblue'?'Coolblue':'Smartphonehoesjes.nl')+' ↗','button');a.href='https://www.awin1.com/pclick.php?p='+row[4]+'&a=3124230&m='+(shop==='coolblue'?'85161':'8261')+'&clickref='+(shop==='phone'&&phoneClickRef?phoneClickRef:'kh_pastcheck_exact');a.target='_blank';a.rel='sponsored noopener noreferrer';card.append(a);return card;
 }
@@ -45,28 +47,34 @@ function modelOptions(){
  $('phoneStatus').textContent=models.length+' modelnamen gevonden. Bron: Smartphonehoesjes.nl · winkelgegevens '+date(phoneManifest.fetchedAt)+'.';renderPhones();
 }
 function renderPhones(){
- const model=$('phoneModel').value;phoneFiltered=phones.filter(p=>p.models.includes(model));$('phoneResults').replaceChildren(...phoneFiltered.slice(0,shown).map(p=>product(p.row,'phone',phoneManifest)));
+ const model=$('phoneModel').value,type=$('phoneType').value;phoneFiltered=phones.filter(p=>p.models.includes(model)&&(type==='all'||p.row[2]===type));$('phoneResults').replaceChildren(...phoneFiltered.slice(0,shown).map(p=>product(p.row,'phone',phoneManifest)));
  $('phoneReason').hidden=!model;
  const share=$('phoneShare');
  $('phoneShareControls').hidden=!model;
  if(model){
   const link=new URL('/pastcheck-exact.html',location.origin);
-  link.search=new URLSearchParams({model,utm_source:'whatsapp',utm_medium:'share',utm_campaign:'pastcheck_hoesjes',utm_content:'deelknop'});
+  link.search=new URLSearchParams({model,soort:type==='all'?'alle':type,utm_source:'whatsapp',utm_medium:'share',utm_campaign:'pastcheck_hoesjes',utm_content:'deelknop'});
   link.hash='telefoon';
-  share.href='https://wa.me/?text='+encodeURIComponent('Bekijk hoesjes voor '+model+' op KoopHelder: '+link.href);
+  share.href='https://wa.me/?text='+encodeURIComponent('Bekijk accessoires voor '+model+' op KoopHelder: '+link.href);
   link.searchParams.set('utm_source','gedeeld');
   $('phoneShareLink').value=link.href;
  }$('phoneMore').hidden=!model||shown>=phoneFiltered.length;
- if(model){$('phoneReason').replaceChildren(el('strong','Volgens de winkeltitel voor: '+model),el('p',phoneFiltered.length+' hoesjes met deze volledige herkende modelnaam. '+Math.min(shown,phoneFiltered.length)+' getoond. Controleer de compatibiliteitslijst bij de winkel vóór je bestelt.'),el('p','Waarom deze selectie? De variant in de producttitel komt overeen met jouw keuze. De alfabetische volgorde is geen beoordeling of prijsranglijst.'));
+ if(model){$('phoneModelHint').hidden=true;$('phoneReason').replaceChildren(el('strong','Volgens de winkeltitel voor: '+model),el('p',phoneFiltered.length+' accessoires met deze volledige herkende modelnaam. '+Math.min(shown,phoneFiltered.length)+' getoond. Controleer de compatibiliteitslijst bij de winkel vóór je bestelt.'),el('p','Waarom deze selectie? De variant in de producttitel komt overeen met jouw keuze. De alfabetische volgorde is geen beoordeling of prijsranglijst.'));
  }
 }
-$('phoneSearch').addEventListener('input',()=>{shown=12;if(phoneManifest)modelOptions();});$('phoneModel').addEventListener('change',()=>{shown=12;renderPhones();});$('phoneMore').addEventListener('click',()=>{shown+=12;renderPhones();});
-async function loadPhones(){try{const c=await catalog('smartphonehoesjes','8261',$('phoneStatus'));phoneManifest=c.manifest;phones=c.rows.filter(r=>r[2]==='Phone Cover').map(row=>({row,models:C.models(row[0])})).filter(p=>p.models.length);$('phoneModel').disabled=false;modelOptions();
- if(sharedModel && [...$('phoneModel').options].some(option=>option.value===sharedModel)){
-  $('phoneModel').value=sharedModel;
-  renderPhones();
+$('phoneSearch').addEventListener('input',()=>{shown=12;if(phoneManifest)modelOptions();});$('phoneModel').addEventListener('change',()=>{shown=12;renderPhones();});$('phoneMore').addEventListener('click',()=>{shown+=12;renderPhones();});$('phoneType').addEventListener('change',()=>{shown=12;renderPhones();});
+async function loadPhones(){try{const c=await catalog('smartphonehoesjes','8261',$('phoneStatus'));phoneManifest=c.manifest;phones=c.rows.filter(r=>phoneTypes.has(r[2])).map(row=>({row,models:C.models(row[0])})).filter(p=>p.models.length);
+ $('phoneModel').disabled=false;$('phoneType').disabled=false;
+ const kind=params.get('soort');if(kind==='alle'||deviceTitle)$('phoneType').value='all';else if(phoneTypes.has(kind))$('phoneType').value=kind;
+ modelOptions();
+ const requested=sharedModel?C.exactPhoneQuery(sharedModel):C.phoneDeviceModel(deviceTitle);
+ if(requested&&[...$('phoneModel').options].some(o=>o.value===requested)){$('phoneModel').value=requested;renderPhones();}
+ else if(deviceTitle||sharedModel){
+  const models=C.models(deviceTitle||sharedModel);if(models.length===1){$('phoneSearch').value=models[0];modelOptions();}
+  const hint=$('phoneModelHint');hint.hidden=false;hint.textContent='Geen automatische koppeling voor '+(deviceTitle||sharedModel)+'. Kies zelf de volledige juiste uitvoering; kies geen gelijkende variant.';
  }
 }catch(e){$('phoneStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';$('phoneModel').replaceChildren(new Option('Modelcheck nu niet beschikbaar',''));}}
+
 const form=$('costForm'),field=name=>form.elements.namedItem(name);
 function setField(name,value){field(name).value=value===undefined||value===null?'':value;}
 function selectPrinter(){
