@@ -18,6 +18,8 @@ on:
       - scripts/update-shop-catalogs.py
       - lg.html
       - scripts/match-shop-products.py
+      - scripts/price-drops.py
+      - scripts/test-price-drops.py
       - scripts/publish-shop-catalogs.py
       - scripts/audit-catalog-quality.py
       - scripts/catalog-refresh-due.py
@@ -60,17 +62,22 @@ jobs:
           node scripts/test-exact-prices.cjs
           node scripts/test-catalog-shops.cjs
           node scripts/test-acties.cjs
+          python3 scripts/test-price-drops.py
       - name: Refresh Awin and TradeTracker catalogs
         if: steps.freshness.outputs.due == 'true'
         env:
           AWIN_FEED_URL: ${{ secrets.AWIN_COOLBLUE_FEED_URL }}
         run: |
+          python3 scripts/price-drops.py capture "$RUNNER_TEMP/koophelder-previous-prices.json"
           export KOOPHELDER_CATALOG_STAMP="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
           python3 scripts/update-tradetracker-catalogs.py --match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
           python3 scripts/update-shop-catalogs.py --tradetracker-match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
       - name: Audit every actual catalog row before publication
         if: steps.freshness.outputs.due == 'true'
         run: python3 scripts/audit-catalog-quality.py
+      - name: Compare verified prices across all eleven stores
+        if: steps.freshness.outputs.due == 'true'
+        run: python3 scripts/price-drops.py compare "$RUNNER_TEMP/koophelder-previous-prices.json"
       - name: Publish validated catalogs atomically
         if: steps.freshness.outputs.due == 'true'
         env:
