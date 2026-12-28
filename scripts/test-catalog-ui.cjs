@@ -10,7 +10,7 @@ const policy=require('../assets/catalog-shops.js');
 const C=require('../assets/pastcheck-core.js');
 const coreSource=fs.readFileSync(path.join(root,'assets/pastcheck-core.js'),'utf8');
 class Element{
- constructor(tag='div',text='',value=''){this.tagName=tag;this.textContent=text;this.children=[];this.value=value;this.disabled=false;this.hidden=false;this.attrs={};this.handlers={};this.className=''}
+ constructor(tag='div',text='',value=''){this.tagName=tag;this.textContent=text;this.children=[];this.value=value;this.disabled=false;this.hidden=false;this.attrs={};this.handlers={};this.className='';this.style={}}
  get options(){return this.children}
  append(...nodes){for(const node of nodes)this.children.push(node)}
  replaceChildren(...nodes){this.children=[];for(const node of nodes){if(node.tagName==='fragment')this.children.push(...node.children);else this.children.push(node)}}
@@ -44,6 +44,25 @@ async function main(){
   assert(!els.accessoryQuery.disabled,shop.dir);
   assert(els.accessoryType.options.length>1,shop.dir+' filter options');
   const first=els.accessoryCatalog.children[0];assert(first.children.find(c=>c.tagName==='a').href.startsWith('https://'),shop.dir);
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'data',shop.dir,'manifest.json')));
+  const rows=manifest.files.flatMap(f=>JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'data',shop.dir,f.file)))));
+  const byId=new Map(rows.map(r=>[r[4],r]));assert.equal(byId.size,manifest.count,shop.dir+' unique source products');
+  const clean=s=>s.replace(/&apos;|&#39;|&#x27;/gi,"'");
+  function verifyCards(){
+   for(const card of els.accessoryCatalog.children.filter(c=>c.className==='card')){
+    const links=card.children.filter(c=>c.tagName==='a');assert.equal(links.length,2,shop.dir+' both purchase and compare links');
+    const id=new URL(links[1].href,'https://www.mijnkoophelder.nl').searchParams.get('product'),r=byId.get(id);
+    assert(r,shop.dir+' product detail identity');assert.equal(card.children.find(c=>c.tagName==='h2').textContent,clean(r[0]));
+    assert.equal(links[1].href,'/?product='+r[4]);assert.equal(links[0].rel,'sponsored nofollow noopener noreferrer');
+    if(shop.network==='tradetracker')assert.equal(links[0].href,r[8]);else{const u=new URL(links[0].href);assert.equal(u.searchParams.get('p'),r[4]);assert.equal(u.searchParams.get('a'),shop.publisher);assert.equal(u.searchParams.get('m'),shop.merchant);}
+    assert(!card.children.some(c=>/&apos;|&#39;|&#x27;/i.test(c.textContent)),shop.dir+' encoded product text');
+   }
+  }
+  verifyCards();assert.equal(els.accessoryResults.textContent.split(' van ')[0],manifest.count.toLocaleString('nl-NL'));
+  assert(els.accessoryType.options.every(o=>!/&apos;|&#39;|&#x27;/i.test(o.textContent)),shop.dir+' clean category filters');
+  if(manifest.count>24){els.accessoryNext.onclick();verifyCards();assert(els.accessoryPage.textContent.startsWith('Pagina 2 van'));els.accessoryPrev.onclick();assert(els.accessoryPage.textContent.startsWith('Pagina 1 van'));}
+  const entityRow=rows.find(r=>/&apos;|&#39;|&#x27;/i.test(r[0]));
+  if(entityRow){els.accessoryQuery.value=clean(entityRow[0]);els.accessoryQuery.handlers.input();await new Promise(r=>setTimeout(r,400));assert(els.accessoryCatalog.children.some(c=>c.children.some(x=>x.tagName==='h2'&&x.textContent===clean(entityRow[0]))),shop.dir+' punctuation-normalized search');verifyCards();els.clearAccessoryFilters.onclick();}
   if(shop.dir==='smartphonehoesjes'){
    for(const model of ['galaxy s25','galaxy s25 fe']){
     els.deviceModel.value=model;els.deviceModel.handlers.input();await new Promise(r=>setTimeout(r,400));
@@ -94,6 +113,7 @@ async function main(){
   assert(els.accessoryResults.textContent.startsWith('0 van'),shop.dir+' no results');assert(events.some(e=>e.type==='koophelder:catalog-zoek'&&e.detail.resultaat==='geen-resultaat'),shop.dir);
   assert(!JSON.stringify(events).includes('zzzzz-unlikely'),shop.dir+' raw query must not reach hook');
   els.clearAccessoryFilters.onclick();assert(els.accessoryCatalog.children.length>0);
+  verifyCards();
   console.log('Catalog runtime: '+shop.dir+' loaded, filtered, sorted and reset.');
  }
  const shop=policy.shops.acer;

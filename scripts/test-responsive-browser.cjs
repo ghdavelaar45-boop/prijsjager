@@ -32,7 +32,7 @@ function serve() {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if (!/^\/(?:index\.html|lg\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
@@ -171,7 +171,33 @@ async function check(cdp, origin, width, height) {
   const reset = await evaluate(cdp, () => [document.getElementById('mainCatalogShop').value,
     document.getElementById('mainCatalogType').value]);
   assert.deepEqual(reset, ['', ''], 'reset filters');
-  console.log(JSON.stringify({ mode: live ? 'live' : 'local', width, height, filtered, details,
+  // Verify a standalone shop page in the same real mobile/desktop viewport,
+  // including its direct product details route and existing merchant link.
+  await cdp.send('Page.navigate', { url: origin + '/lg.html' });
+  await until(() => evaluate(cdp, () => !document.getElementById('accessoryQuery')?.disabled &&
+    !!document.querySelector('#accessoryCatalog .card a[href^="/?product="]')), 'LG storefront at ' + width);
+  fits(await evaluate(cdp, layout, ['#accessoryQuery', '#accessoryType', '#accessorySort',
+    '#accessoryCatalog .card h2', '#accessoryCatalog .card a.primary',
+    '#accessoryCatalog .card a[href^="/?product="]']), width, 'LG storefront');
+  const example = await evaluate(cdp, () => {
+    const card = document.querySelector('#accessoryCatalog .card');
+    const link = card.querySelector('a.primary'), detail = card.querySelector('a[href^="/?product="]');
+    const u = new URL(link.href), d = new URL(detail.href);
+    return { name: card.querySelector('h2').innerText, detail: d.pathname+d.search,
+      id: d.searchParams.get('product'), publisher: u.searchParams.get('a'), merchant: u.searchParams.get('m'),
+      merchantId: u.searchParams.get('p'), sponsored: link.rel.includes('sponsored')&&link.rel.includes('nofollow') };
+  });
+  assert(example.name && example.id === example.merchantId && example.publisher === '3124230'
+    && example.merchant === '104943' && example.sponsored, 'LG link identity');
+  await cdp.send('Page.navigate', { url: origin + example.detail });
+  await until(() => evaluate(cdp, () => Boolean(document.querySelector('#modalTitle')?.innerText)
+    && !document.getElementById('detailModal').classList.contains('hidden')), 'LG product detail route');
+  const linked = await evaluate(cdp, () => ({name: document.querySelector('#modalTitle').innerText,
+    lg: [...document.querySelectorAll('#detailModal .kh-detail-offers .shopBtn')].some(a=>a.href.includes('m=104943')&&a.href.includes('a=3124230'))}));
+  assert.equal(linked.name, example.name, 'standalone details must open the named product');
+  assert(linked.lg, 'standalone detail keeps the official LG offer');
+  fits(await evaluate(cdp, layout, ['#modalTitle', '#detailModal .kh-detail-offers', '#closeModal']), width, 'LG details');
+  console.log(JSON.stringify({ mode: live ? 'live' : 'local', width, height, filtered, details, shopDetail: linked,
     back: 'ok', reset: 'ok', overflow: false }));
 }
 
