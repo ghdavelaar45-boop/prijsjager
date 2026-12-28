@@ -17,4 +17,16 @@ assert.match(html,/<footer[\s\S]*Advertentielinks:/);
 assert(html.includes("category=c;\$('mainCatalogType').value='';"));
 assert(!html.includes("selectedBrand=brand;visibleLimit=48;\$('zoek').value=''"));
 assert(html.includes("measureSubmittedSearch(render());focusWithoutScroll(\$('count'));revealInPanel(\$('count'))"));
-console.log('Catalog layout: collapsed promotions, search-first, reset within reach, filter state, preserved search term, accurate search-result return and clear disclosure verified.');
+// Loading and a feed failure are not empty search results, even after changing filters.
+function node(){const classes=new Set();return {textContent:'',attrs:{},classList:{add(c){classes.add(c)},toggle(c,v){if(v)classes.add(c);else classes.delete(c)},contains:c=>classes.has(c)},setAttribute(k,v){this.attrs[k]=v},replaceChildren(){this.cleared=true}};}
+const stateNodes=Object.fromEntries(['grid','empty','loadMore','count'].map(id=>[id,node()]));
+const state=vm.createContext({$:id=>stateNodes[id],productCatalogState:'loading'});
+vm.runInContext(html.slice(html.indexOf('function catalogResultsReady('),html.indexOf('function render(){')),state);
+for(const status of ['loading','failed']){state.productCatalogState=status;assert.equal(state.catalogResultsReady(),false);assert(stateNodes.grid.classList.contains('hidden'));assert(stateNodes.empty.classList.contains('hidden'));assert(stateNodes.loadMore.classList.contains('hidden'));assert.equal(stateNodes.grid.attrs['aria-busy'],String(status==='loading'));assert(!stateNodes.count.textContent.includes('0 producten'));}
+state.productCatalogState='ready';assert.equal(state.catalogResultsReady(),true);assert(!stateNodes.grid.classList.contains('hidden'));assert.equal(stateNodes.grid.attrs['aria-busy'],'false');
+assert(html.includes('if(!catalogResultsReady())return 0;'));
+assert(html.indexOf("let productCatalogState='loading'")<html.indexOf('function render(){'));
+assert(html.includes("productCatalogState='ready';renderCats();render();"));
+const failedPhoto=node(),photoNote=node();photoNote.textContent='Productfoto uit de officiële feed';state.catalogCardPhotoUnavailable(failedPhoto,photoNote,'📦');assert(failedPhoto.cleared);assert(failedPhoto.classList.contains('photoUnavailable'));assert.match(photoNote.textContent,/tijdelijk niet beschikbaar/);assert(!photoNote.textContent.includes('officiële feed'));
+assert(html.includes('pic.onerror=()=>catalogCardPhotoUnavailable(v,photoNote,p.icon);pic.src=p.image;'));
+console.log('Catalog layout: collapsed promotions, search-first, reset within reach, filter state, preserved search term, accurate search-result return, load/failure states and photo fallback verified.');
