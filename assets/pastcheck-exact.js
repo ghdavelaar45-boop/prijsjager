@@ -40,7 +40,6 @@ function product(row,shop,m){
  card.append(el('p',fresh?(row[6]===null?'Bezorgkosten: zie winkel':row[6]===0?'Geen bezorgkosten volgens winkelgegevens':euro(row[6])+' bezorgkosten'):'Gegevens ouder dan 48 uur of datum onbekend; controleer de winkel.'));
  if(fresh)card.append(el('p',row[7]?'Volgens winkelgegevens op voorraad':'Voorraad: controleer de winkel'));
  if(shop==='phone'||shop==='tablet')card.append(el('p',(shop==='tablet'?tabletTypes:phoneTypes).get(row[2])||row[2],'badge'));
- card.append(el('p','Advertentielink · commissie mogelijk.'));
  const a=el('a','Bekijk bij '+(shop==='coolblue'?'Coolblue':'Smartphonehoesjes.nl')+' ↗','button');a.href='https://www.awin1.com/pclick.php?p='+row[4]+'&a=3124230&m='+(shop==='coolblue'?'85161':'8261')+'&clickref='+(shop==='tablet'?(params.get('utm_campaign')==='pastcheck_tablets'&&params.get('utm_source')==='whatsapp'?'kh_tablets_wa':'kh_tablets_exact'):shop==='phone'&&phoneClickRef?phoneClickRef:'kh_pastcheck_exact');a.target='_blank';a.rel='sponsored noopener noreferrer';card.append(a);return card;
 }
 // Exact, reviewed catalog titles only. Never infer compatibility from a partial code.
