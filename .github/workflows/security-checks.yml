@@ -46,6 +46,7 @@ jobs:
           node scripts/test-catalog-shops.cjs
           node scripts/test-category-routes.cjs
           node scripts/test-choice-navigation.cjs
+          node scripts/test-detail-layout.cjs
           node scripts/test-kitchen.cjs
           node scripts/test-av.cjs
           node scripts/test-accessory-context.cjs

@@ -9,7 +9,7 @@ assert.equal(ctx.classify({feedType:'Smartphones',name:'iPhone hoes',fullFeedSou
 assert.equal(ctx.classify({cat:'Elektronica',name:'DJI Mini 4 Pro'}),'drones');
 assert.ok(html.includes("phoneDemo.classList.toggle('hidden',activeFamily!=='phones')"));
 assert.ok(html.includes('accessoryRenderProducts(previousAccessoryId)'));
-assert.ok(html.includes('content.append(dataSource,buildAccessoryPreview(p))'));
+assert.ok(html.includes('content.append(specs,buildAccessoryPreview(p))'));
 const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 assert.equal(schema['@graph'][1]['@type'],'WebSite');
 assert.equal(schema['@graph'][0].name,'KoopHelder');
