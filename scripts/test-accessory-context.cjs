@@ -29,6 +29,16 @@ assert.equal(ctx.categoryFor(tablet),'Tablets');
 assert.equal(ctx.classify({...tablet,type:'Smartphones'}),'tablets');
 assert.equal(ctx.classify({...tablet,type:'tablet hoesjes'}),null);
 assert.equal(ctx.classify({...tablet,name:'Samsung Galaxy S25 256GB 5G'}),'phones');
+// All Bax products in the observed "Tabletcomputers" category are stands,
+// holders and other music-performance accessories, not tablet computers.
+const baxHolder={source:'bax',type:'Tabletcomputers',name:'AirTurn Manos tablet houder'};
+assert.equal(ctx.classify(baxHolder),null);
+assert.equal(ctx.categoryFor(baxHolder),'Accessoires');
+assert.equal(ctx.categoryFor({...baxHolder,type:'Tabletaccessoires'}),'Accessoires');
+assert.equal(ctx.categoryFor({source:'ep',type:'Tabletcomputers',name:'Acer Iconia A12 A12-11MN-A2JT'}),'Tablets');
+assert.equal(ctx.categoryFor({source:'coolblue',type:'schoonmaakmiddelen voor koffiezetapparaten',name:"De'Longhi Onderhoudspakket 0,5 jaar"}),'Accessoires');
+assert.equal(ctx.categoryFor({source:'coolblue',type:'raspen voor keukenmixers',name:'Kenwood AT340 Hoge Snelheidsrasp'}),'Accessoires');
+assert.equal(ctx.categoryFor({source:'expert',type:'TV meubels',name:'Vogel&apos;S EPC6545 TV meubel'}),'Accessoires');
 assert.ok(html.includes('type:catalogType,image'));
 assert.ok(html.includes("accessoryFamilyFor({source:which,type:r[2],name:r[0]})==='tablets'"));
 assert.ok(html.includes("names.get(p.name)>1?p.name+' · '"));

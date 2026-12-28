@@ -129,7 +129,7 @@ async function load(){
    const deviceMatches=devicePatterns.filter(([d,rx])=>rx.test(r[0])).map(([d])=>d);
    if(/\biPhone|\biPad|\bMacBook|\bAirPods/.test(r[0])&&!deviceMatches.includes('Apple'))deviceMatches.push('Apple');
    if(/\bGalaxy/.test(r[0])&&!deviceMatches.includes('Samsung'))deviceMatches.push('Samsung');
-   const sourceType=types(r[2]),displayType=dir==='coolblue'&&/^(?:smartphones|mobiele telefoons)$/i.test(r[2])&&/^Samsung Galaxy Tab S\d+(?: (?:Ultra|Plus|FE|Lite))? \d+(?:GB|TB) (?:Wifi|Wi-Fi|5G|LTE)\b/i.test(r[0])?'Tablets':sourceType;
+   const sourceType=types(r[2]),displayType=dir==='bax'&&r[2].trim().toLowerCase()==='tabletcomputers'?'Tabletaccessoires':dir==='coolblue'&&/^(?:smartphones|mobiele telefoons)$/i.test(r[2])&&/^Samsung Galaxy Tab S\d+(?: (?:Ultra|Plus|FE|Lite))? \d+(?:GB|TB) (?:Wifi|Wi-Fi|5G|LTE)\b/i.test(r[0])?'Tablets':sourceType;
    return {name:r[0],brand:r[1],type:displayType,sourceType,image,id:r[4],url:r[8]||'',price:Number.isFinite(r[5])&&r[5]>0&&r[5]<=1000000?r[5]:null,delivery:Number.isFinite(r[6])&&r[6]>=0?r[6]:null,inStock:r[7]===true,search:norm(r.slice(0,2).join(' ')+' '+displayType),devices:deviceMatches,models:phoneRules?[...new Set([...phoneRules.models(r[0]),...modelNames(r[0]).filter(m=>!/^\s*(?:iPhone|Galaxy\s+[AS]\d|Pixel\s+\d)/i.test(m))])]:modelNames(r[0]),exactPhoneModels:phoneRules?phoneRules.models(r[0]):[]};
   });
   const date=manifest.fetchedAt&&Number.isFinite(Date.parse(manifest.fetchedAt))?new Date(manifest.fetchedAt).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Amsterdam'}):'onbekend';

@@ -73,6 +73,19 @@ async function main(){
     els.clearAccessoryFilters.onclick();
    }
   }
+  if(shop.dir==='bax'){
+   const manifest=JSON.parse(fs.readFileSync(path.join(root,'data/bax/manifest.json')));
+   const rows=manifest.files.flatMap(f=>JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'data/bax',f.file)))));
+   const holder=rows.find(r=>r[2]==='Tabletcomputers'&&r[0]==='AirTurn Manos tablet houder');
+   if(holder){
+    els.accessoryQuery.value=holder[0];els.accessoryQuery.handlers.input();await new Promise(r=>setTimeout(r,400));
+    const card=els.accessoryCatalog.children.find(c=>c.children.some(x=>x.tagName==='h2'&&x.textContent===holder[0]));
+    assert(card,'Bax tablet holder is still findable');
+    assert(card.children.some(x=>x.tagName==='span'&&x.textContent.startsWith('Tabletaccessoires · ')),'Tablet holder must not be shown as tablet computer');
+    assert.equal(card.children.find(x=>x.tagName==='a').href,holder[8]);
+    els.clearAccessoryFilters.onclick();
+   }
+  }
   els.accessorySort.value='price-asc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
   let prices=priceTexts(els);assert(prices.length>0,shop.dir+' prices');assert(prices.every((v,i)=>!i||prices[i-1]<=v),shop.dir+' ascending');
   els.accessorySort.value='price-desc';els.accessorySort.handlers.change();await new Promise(r=>setTimeout(r,400));
