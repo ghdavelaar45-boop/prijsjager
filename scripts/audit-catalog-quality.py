@@ -36,6 +36,10 @@ def audit(root=ROOT / "data"):
         require(manifest["schema"] == 2 and manifest["merchantId"] == merchant
                 and manifest["publisherId"] == ("518245" if trade else "3124230")
                 and (not trade or manifest.get("network") == "tradetracker"), shop + ": wrong merchant")
+        held = manifest.get("quarantinedCount", 0)
+        require(type(held) is int and held >= 0 and
+                manifest.get("sourceCount", manifest["count"]) == manifest["count"] + held,
+                shop + ": inconsistent quarantine counts")
         seen, parts = set(), set()
         missing_photo = missing_price = 0
         for part in manifest["files"]:
@@ -68,6 +72,7 @@ def audit(root=ROOT / "data"):
                     missing_price += 1
                 if trade:
                     require(tt.valid_link(row[8], shop), shop + ": invalid affiliate destination")
+                    require(not tt.unavailable_destination(shop, row[8]), shop + ": verified unavailable destination still listed")
         # Historical files not referenced by the manifest are not loaded by the website.
         unused_parts = len({p.name for p in folder.glob("catalog-*.json.gz")} - parts)
         require(len(seen) == manifest["count"] and len(seen) > 0
@@ -75,12 +80,12 @@ def audit(root=ROOT / "data"):
                 and len(seen) - missing_price == manifest["withPrices"], shop + ": misleading manifest counts")
         report[shop] = {"listings": len(seen), "missing_photo": missing_photo,
                         "missing_price": missing_price, "unreferenced_parts": unused_parts,
-                        "fetched_at": manifest["fetchedAt"]}
+                        "fetched_at": manifest["fetchedAt"], "quarantined": held}
     return report
 
 if __name__ == "__main__":
     report = audit()
     print("Catalogue structure, source hosts and affiliate link syntax verified; not a visual or live merchant check.")
     for shop, row in report.items():
-        print(f"{shop}: {row['listings']} listings, {row['missing_photo']} missing photos, {row['missing_price']} missing prices, {row['unreferenced_parts']} unreferenced parts; {row['fetched_at']}")
-    print("TOTAL:", {k: sum(row[k] for row in report.values()) for k in ("listings", "missing_photo", "missing_price")})
+        print(f"{shop}: {row['listings']} listings, {row['missing_photo']} missing photos, {row['missing_price']} missing prices, {row['quarantined']} verified unavailable destinations held, {row['unreferenced_parts']} unreferenced parts; {row['fetched_at']}")
+    print("TOTAL:", {k: sum(row[k] for row in report.values()) for k in ("listings", "missing_photo", "missing_price", "quarantined")})
