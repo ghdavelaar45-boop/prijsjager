@@ -20,6 +20,21 @@ class FeedTests(unittest.TestCase):
  def test_unknown_stock_prices_and_untrusted_images(self):
   data=feed('hobo');p=data['products'][0];p['price']['amount']='NaN';p['images']=['https://www.hobo.nl.evil.example/photo.jpg'];p['properties']['stock']=['unknown'];p['properties']['deliveryCosts']=['unknown']
   rows=json.loads(gzip.decompress(tt.build(data,'hobo')['catalog-00.json.gz']));self.assertEqual(rows[0][3],'');self.assertEqual(rows[0][5:8],[None,None,False])
+ def test_verified_missing_hobo_destinations_stay_out_of_catalog_and_matches(self):
+  from urllib.parse import quote
+  data=feed('hobo');p=data['products'][0];p['properties']['EAN']=['4006381333931']
+  old=p['URL']
+  target='https://www.hobo.nl/paradigm-persona-3f-blauw-luidspreker.html?trade-tracker'
+  p['URL']=old.split('&r=')[0]+'&r='+quote(target,safe='')
+  self.assertTrue(tt.unavailable_destination('hobo',p['URL']))
+  self.assertFalse(tt.unavailable_destination('yorcom',p['URL']))
+  out=tt.build(data,'hobo');manifest=json.loads(out['manifest.json'])
+  self.assertEqual((manifest['count'],manifest['sourceCount'],manifest['quarantinedCount']),(99,100,1))
+  self.assertNotIn(tt.catalog_id('hobo',p['ID']),[r[4] for r in json.loads(gzip.decompress(out['catalog-00.json.gz']))])
+  self.assertEqual(list(tt.match_rows(data,'hobo')),[])
+  p['URL']=old
+  out=tt.build(data,'hobo');self.assertEqual(json.loads(out['manifest.json'])['count'],100)
+  self.assertEqual(len(list(tt.match_rows(data,'hobo'))),1)
  def test_incomplete_and_duplicate_feeds_rejected(self):
   with self.assertRaises(ValueError):tt.build({'products':[]},'hobo')
   data=feed('hobo');data['products'][1]['ID']=data['products'][0]['ID']

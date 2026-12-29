@@ -11,6 +11,50 @@ MAX_FEED_BYTES=250_000_000
 SHOPS={'hobo':('37535','2232033','www.hobo.nl','/tradetracker-redirect/'),'yorcom':('4837','253916','www.yorcom.nl','/shopping/'),'ep':('16964', '1944992', 'www.ep.nl', '/trade/'),'expert':('5515', '254727', 'www.expert.nl', '/tt/'),'bax':('1687', '2090520', 'www.bax-shop.nl', '/tradetracker/')}
 IMAGE_HOSTS={'ep': 'cdn.electronicpartner.io', 'expert': 'www.expert.nl', 'bax': 'static.bax-shop.nl'}
 TARGET_HOSTS={'ep':{'www.ep.nl','ep.nl'}}
+# These exact HOBO destination URLs were checked individually on 2026-12-29.
+# Each redirected to the merchant's amnoroute search page rather than the
+# advertised product. Hold only these paths, not the shop or other offers.
+# A changed destination may return on the next import; remove an existing
+# hold only after confirming the product page works again.
+HOBO_UNAVAILABLE_PATHS=frozenset({
+ "/audioquest-golden-gate-rca-1-0-meter-1.html",
+ "/fezz-polo.html",
+ "/fezz-socks-vacuum-tube-3640.html",
+ "/fezz-socks-vacuum-tube-4046.html",
+ "/fezz-t-shirt-big-calm.html",
+ "/fezz-t-shirt-black.html",
+ "/fezz-tracker-hat.html",
+ "/fezz-winter-hat.html",
+ "/paradigm-persona-3f-blauw-luidspreker.html",
+ "/paradigm-persona-3f-wit-hoogglans-luidspreker.html",
+ "/paradigm-persona-3f-zilver-luidspreker.html",
+ "/paradigm-persona-3f-zwart-hoogglans-luidspreker.html",
+ "/paradigm-persona-5f-blauw-luidspreker.html",
+ "/paradigm-persona-5f-wit-hoogglans-luidspreker.html",
+ "/paradigm-persona-5f-zilver-luidspreker.html",
+ "/paradigm-persona-5f-zwart-hoogglans-luidspreker.html",
+ "/paradigm-persona-7f-blauw-luidspreker.html",
+ "/paradigm-persona-7f-wit-hoogglans-luidspreker.html",
+ "/paradigm-persona-7f-zilver-luidspreker.html",
+ "/paradigm-persona-7f-zwart-hoogglans-luidspreker.html",
+ "/paradigm-persona-9h-blauw-luidspreker.html",
+ "/paradigm-persona-9h-wit-hoogglans-luidspreker.html",
+ "/paradigm-persona-9h-zilver-luidspreker.html",
+ "/paradigm-persona-9h-zwart-hoogglans-luidspreker.html",
+ "/paradigm-persona-b-blauw-luidspreker.html",
+ "/paradigm-persona-b-wit-hoogglans-luidspreker.html",
+ "/paradigm-persona-b-zilver-luidspreker.html",
+ "/paradigm-persona-b-zwart-hoogglans-luidspreker.html",
+ "/paradigm-persona-sub-blauw-subwoofer.html",
+ "/paradigm-persona-sub-wit-hoogglans-subwoofer.html",
+ "/paradigm-persona-sub-zilver-subwoofer.html",
+ "/paradigm-persona-sub-zwart-hoogglans-subwoofer.html",
+})
+def unavailable_destination(shop,url):
+ if shop!='hobo':return False
+ target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
+ return target.scheme=='https' and target.netloc=='www.hobo.nl' and target.path in HOBO_UNAVAILABLE_PATHS
+
 SPECIAL_STOCK=re.compile(
  r'\b(?:refurb(?:ished)?|tweedehands|tweedekans|gebruikt|used|renewed|outlet|buitenkans|'
  r'demo(?:[ -]?model)?|show(?:room)?[ -]?model|open[ -]?box|retour[ -]?deal|b[ -]?stock|occasion|verhuur)\b',re.I)
@@ -36,6 +80,7 @@ def match_rows(data,shop):
   brand=prop(p,'brand')
   if not ean or not brand:continue
   url=p['URL']
+  if unavailable_destination(shop,url):continue
   target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
   category=prop(p,'categoryPath')
   subcategory=prop(p,'subcategories')
@@ -50,13 +95,16 @@ def match_rows(data,shop):
          'catalog_id':catalog_id(shop,p['ID']),'url':url}
 
 def build(data,shop,stamp=None):
- campaign,fid,host,path=SHOPS[shop];products=data.get('products');items=[];seen=set()
+ campaign,fid,host,path=SHOPS[shop];products=data.get('products');items=[];seen=set();held=0
  if not isinstance(products,list) or not 100<=len(products)<=100000:raise ValueError('Incomplete feed')
  for p in products:
   if str(p.get('campaignID'))!=campaign or not valid_link(p.get('URL',''),shop):raise ValueError('Unexpected product identity or tracking link')
   pid=catalog_id(shop,p['ID'])
   if pid in seen:raise ValueError('Duplicate product identity')
-  seen.add(pid);image=''
+  seen.add(pid)
+  if unavailable_destination(shop,p['URL']):
+   held+=1;continue
+  image=''
   for candidate in p.get('images',[])+[prop(p,'imageURL_large')]:
    u=urlsplit(candidate)
    if u.scheme=='https' and u.netloc==IMAGE_HOSTS.get(shop,host) and not u.username and not u.password:image=candidate;break
@@ -73,7 +121,9 @@ def build(data,shop,stamp=None):
  for start in range(0,len(items),chunk_size):
   raw=gzip.compress(json.dumps(items[start:start+chunk_size],ensure_ascii=False,separators=(',',':')).encode(),mtime=0);name='catalog-'+str(start//chunk_size).zfill(2)+'.json.gz';out[name]=raw;files.append({'file':name,'count':len(items[start:start+chunk_size]),'sha256':hashlib.sha256(raw).hexdigest()})
  stamp=stamp or datetime.now(timezone.utc).isoformat()
- out['manifest.json']=json.dumps({'schema':2,'network':'tradetracker','merchantId':campaign,'publisherId':'518245','fetchedAt':stamp,'maxAgeHours':48,'count':len(items),'withPrices':sum(p[5] is not None for p in items),'withImages':sum(bool(p[3]) for p in items),'files':files},separators=(',',':')).encode()
+ manifest={'schema':2,'network':'tradetracker','merchantId':campaign,'publisherId':'518245','fetchedAt':stamp,'maxAgeHours':48,'count':len(items),'withPrices':sum(p[5] is not None for p in items),'withImages':sum(bool(p[3]) for p in items),'files':files}
+ if held:manifest.update(sourceCount=len(products),quarantinedCount=held)
+ out['manifest.json']=json.dumps(manifest,separators=(',',':')).encode()
  return out
 def download_feed(fid):
  def attempt():
@@ -102,6 +152,6 @@ def main():
   for name,raw in outputs.items():(target/name).write_bytes(raw)
   for p in target.glob('catalog-*.json.gz'):
    if p.name not in outputs:p.unlink()
-  m=json.loads(outputs['manifest.json']);print(shop+': '+str(m['count'])+' products, '+str(m['withPrices'])+' prices, '+str(m['withImages'])+' photos')
+  m=json.loads(outputs['manifest.json']);print(shop+': '+str(m['count'])+' products, '+str(m['withPrices'])+' prices, '+str(m['withImages'])+' photos'+('; '+str(m.get('quarantinedCount',0))+' held (verified non-product destination)' if m.get('quarantinedCount') else ''))
  if a.match_file:Path(a.match_file).write_text(json.dumps(matches))
 if __name__=='__main__':main()
