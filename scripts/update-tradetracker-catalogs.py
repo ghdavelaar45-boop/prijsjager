@@ -17,6 +17,13 @@ TARGET_HOSTS={'ep':{'www.ep.nl','ep.nl'}}
 # A changed destination may return on the next import; remove an existing
 # hold only after confirming the product page works again.
 HOBO_UNAVAILABLE_PATHS=frozenset({
+ # Six shared variant destinations checked on 2026-12-29; 23 offers.
+ "/evergr-3-5m-rca.html",
+ "/goldeng-3-5m-rca.html",
+ "/audioquest-nrg-x2-v2-stroomkabel.html",
+ "/audioquest-nrg-y3-netsnoer.html",
+ "/audioquest-nrg-z3-netsnoer.html",
+ "/audioquest-pearl-optilink-optische-kabel.html",
  "/audioquest-golden-gate-rca-1-0-meter-1.html",
  "/fezz-polo.html",
  "/fezz-socks-vacuum-tube-3640.html",
