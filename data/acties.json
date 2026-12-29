@@ -249,6 +249,71 @@
       "endAt": "2027-01-11T00:00:00+01:00",
       "productId": "1270566225682348",
       "checkedAt": "2026-12-29T18:25:00+01:00"
+    },
+    {
+      "id": "acer-mystery-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: extra mysteriekorting tot 10%",
+      "detail": "Extra korting tot 10% met de code volgens Acer. Controleer deelnemende artikelen en de prijs in de winkelwagen.",
+      "startAt": "2027-01-01T15:00:00+01:00",
+      "endAt": "2027-01-05T09:00:00+01:00",
+      "code": "MYSTERY"
+    },
+    {
+      "id": "acer-save10-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op artikelen buiten de sale",
+      "detail": "Op artikelen die volgens Acer voor deze actie in aanmerking komen. Controleer de uiteindelijke winkelwagenprijs.",
+      "startAt": "2027-01-08T15:00:00+01:00",
+      "endAt": "2027-01-12T09:00:00+01:00",
+      "code": "SAVE10"
+    },
+    {
+      "id": "acer-gpu10-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op SSD’s en grafische kaarten",
+      "detail": "Voor deelnemende SSD’s en grafische kaarten. Controleer de actievoorwaarden bij Acer.",
+      "startAt": "2027-01-12T09:00:00+01:00",
+      "endAt": "2027-01-15T09:00:00+01:00",
+      "code": "GPU10"
+    },
+    {
+      "id": "acer-smile-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: Blue Monday – 5% extra korting op Winter Sale",
+      "detail": "Volgens Acer 5% extra korting op deelnemende Winter Sale-artikelen. Controleer de actievoorwaarden en beschikbaarheid bij Acer.",
+      "startAt": "2027-01-15T15:00:00+01:00",
+      "endAt": "2027-01-19T09:00:00+01:00",
+      "code": "SMILE"
+    },
+    {
+      "id": "acer-m365-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: Microsoft 365 Personal bij aankoop van een pc",
+      "detail": "Volgens Acer automatisch inbegrepen bij pc-aankoop tijdens de actie. Controleer bij Acer de voorwaarden en welke licentie wordt meegeleverd.",
+      "startAt": "2027-01-22T15:00:00+01:00",
+      "endAt": "2027-01-26T09:00:00+01:00"
+    },
+    {
+      "id": "acer-rfb10-jan-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer: 10% korting op gecertificeerde refurbished producten",
+      "detail": "Uitsluitend gecertificeerde refurbished producten; geen nieuwprijsvergelijking. Controleer de actievoorwaarden bij Acer.",
+      "startAt": "2027-01-26T09:00:00+01:00",
+      "endAt": "2027-01-29T09:00:00+01:00",
+      "code": "RFB10"
     }
   ],
   "publicOffers": [
