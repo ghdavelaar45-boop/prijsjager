@@ -10,8 +10,12 @@ for(const p of data.promotions){
  assert(renderer.valid(p),p.id);
  const start=Date.parse(p.startAt),end=Date.parse(p.endAt);
  const shown=(offer,now)=>renderer.selectOffers({schema:1,promotions:[offer]},now).active.some(x=>x.id===offer.id);
- assert(!shown(p,start-1));assert(shown(p,start));
- assert(shown(p,end-1));assert(!shown(p,end));
+ assert(!shown(p,start-1));
+ if(p.productId){
+  const checked=Date.parse(p.checkedAt);assert(shown(p,checked));assert(!shown(p,checked-1));assert(!shown(p,checked+48*3600000));
+  assert.equal(renderer.actionHref(p),'/?product='+p.productId);assert(!renderer.valid({...p,productId:'bad'}));
+ }else{assert(shown(p,start));assert(shown(p,end-1));}
+ assert(!shown(p,end));
  assert(!renderer.valid({...p,approved:false}));
  assert(!renderer.valid({...p,shop:'unknown'}));
  assert(!renderer.valid({...p,endAt:'tomorrow'}));
@@ -26,8 +30,8 @@ for(const p of data.promotions){
   // Expert is supported only by the central action overview and only via TradeTracker.
   assert.equal(p.shop,'expert');assert.equal(p.source,'tradetracker');assert.equal(p.code,undefined);
   assert(!policy.valid(p));
-  assert(!shown({...p,source:'awin'},start));
-  assert(!shown({...p,code:'WRONG'},start));
+  assert(!shown({...p,source:'awin'},p.productId?Date.parse(p.checkedAt):start));
+  assert(!shown({...p,code:'WRONG'},p.productId?Date.parse(p.checkedAt):start));
  }
 }
 for(const page of ['index.html','acer.html','accessoires.html','coolblue.html','hobo.html','yorcom.html']){
@@ -58,6 +62,7 @@ for(const offer of data.publicOffers){
  assert(!renderer.validPublic({...offer,sourceUrl:'https://fake.example/'}));
  assert(!renderer.validPublic({...offer,shop:'expert'}));
  assert(renderer.shops[offer.shop].href.startsWith('/'));
+ if(offer.productId){assert.equal(renderer.actionHref(offer),'/?product='+offer.productId);assert(!renderer.validPublic({...offer,productId:'bad'}));assert(!renderer.selectOffers(data,Date.parse(offer.checkedAt)+48*3600000).active.some(x=>x.id===offer.id));}
 }
 assert(renderer.selectOffers({...data,publicOffers:[]},now).active.length>=2);
 

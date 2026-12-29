@@ -18,13 +18,17 @@ const shops={
 const owned=x=>x&&Object.prototype.hasOwnProperty.call(shops,x.shop);
 const textOK=x=>typeof x.title==='string'&&typeof x.detail==='string'&&x.title.length>=4&&x.title.length<=120&&x.detail.length>=4&&x.detail.length<=260;
 function validDate(x){return typeof x==='string'&&/(?:Z|[+-]\d\d:\d\d)$/.test(x)&&Number.isFinite(Date.parse(x))}
+// Exact product actions require a recent merchant verification; generic campaigns keep their own period.
+const productOK=x=>x.productId===undefined||(typeof x.productId==='string'&&/^\d{10,16}$/.test(x.productId)&&validDate(x.checkedAt));
+const productCurrent=(x,now)=>x.productId===undefined||(Date.parse(x.checkedAt)<=now&&now-Date.parse(x.checkedAt)<48*3600000);
+const actionHref=x=>x.productId!==undefined&&productOK(x)?'/?product='+x.productId:shops[x.shop].href;
 function valid(x){
- if(!owned(x)||x.approved!==true||!['awin','tradetracker'].includes(x.source)||!textOK(x)||!validDate(x.startAt)||!validDate(x.endAt))return false;
+ if(!owned(x)||x.approved!==true||!['awin','tradetracker'].includes(x.source)||!textOK(x)||!validDate(x.startAt)||!validDate(x.endAt)||!productOK(x))return false;
  const a=Date.parse(x.startAt),b=Date.parse(x.endAt);
  return a<b&&b-a<=100*24*3600000&&(x.code===undefined||typeof x.code==='string'&&/^[A-Z0-9_-]{1,30}$/.test(x.code));
 }
 function validPublic(x){
- if(!owned(x)||!shops[x.shop].host||x.source!=='merchant'||x.reviewed!==true||x.code!==undefined||!textOK(x)||!validDate(x.checkedAt)||!validDate(x.endAt))return false;
+ if(!owned(x)||!shops[x.shop].host||x.source!=='merchant'||x.reviewed!==true||x.code!==undefined||!textOK(x)||!validDate(x.checkedAt)||!validDate(x.endAt)||!productOK(x))return false;
  try{
   const u=new URL(x.sourceUrl),a=Date.parse(x.checkedAt),b=Date.parse(x.endAt);
   return u.protocol==='https:'&&u.hostname===shops[x.shop].host&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&a<b&&b-a<=60*24*3600000;
@@ -45,11 +49,11 @@ function selectOffers(data,now){
  const publicOffers=data.publicOffers===undefined?[]:data.publicOffers;
  if(!Array.isArray(publicOffers)||publicOffers.length>100||!publicOffers.every(validPublic))throw Error('Ongeldige winkelacties');
  const promotions=data.promotions.filter(x=>x.shop!=='expert'||(x.source==='tradetracker'&&!x.code));
- const active=promotions.filter(x=>Date.parse(x.startAt)<=now&&now<Date.parse(x.endAt));
+ const active=promotions.filter(x=>Date.parse(x.startAt)<=now&&now<Date.parse(x.endAt)&&productCurrent(x,now));
  // Keep approved network campaigns first, then rotate by end of verified public offer.
  active.sort((a,b)=>Date.parse(a.endAt)-Date.parse(b.endAt));
- active.push(...publicOffers.filter(x=>Date.parse(x.checkedAt)<=now&&now<Date.parse(x.endAt)).sort((a,b)=>Date.parse(a.endAt)-Date.parse(b.endAt)));
- const upcoming=promotions.filter(x=>now<Date.parse(x.startAt)).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));
+ active.push(...publicOffers.filter(x=>Date.parse(x.checkedAt)<=now&&now<Date.parse(x.endAt)&&productCurrent(x,now)).sort((a,b)=>Date.parse(a.endAt)-Date.parse(b.endAt)));
+ const upcoming=promotions.filter(x=>now<Date.parse(x.startAt)&&productCurrent(x,now)).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));
  return {active,upcoming};
 }
 function selectDrops(data,now){
@@ -63,7 +67,7 @@ function selectDrops(data,now){
   seen.add(key);counts[x.shop]=(counts[x.shop]||0)+1;return true;
  });
 }
-if(typeof module==='object'&&module.exports){module.exports={shops,valid,validPublic,selectOffers,selectDrops,selectSales};return}
+if(typeof module==='object'&&module.exports){module.exports={shops,valid,validPublic,selectOffers,selectDrops,selectSales,actionHref};return}
 const status=document.getElementById('actieStatus'),list=document.getElementById('actieLijst');
 if(!status||!list)return;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -76,7 +80,7 @@ function cardFor(offer,group){
  card.append(el('p',period,'period'));
  if(group==='Actief'&&offer.code)card.append(el('p','Kortingscode: '+offer.code,'code'));
  card.append(el('p',pub?'Bron: officiële winkelwebsite · gecontroleerd '+fmtDay(offer.checkedAt):'Bron: officiële '+(offer.source==='awin'?'Awin':'TradeTracker')+'-melding','source'));
- const a=el('a','Bekijk assortiment bij '+shop.name,'button');a.href=shop.href;card.append(a);return card;
+ const a=el('a',offer.productId?'Bekijk dit product bij '+shop.name:'Bekijk assortiment bij '+shop.name,'button');a.href=actionHref(offer);card.append(a);return card;
 }
 function saleCard(x){
  const shop=shops[x.shop],card=el('article',undefined,'deal');
