@@ -11,6 +11,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const root = path.resolve(__dirname, '..');
 const live = process.argv.includes('--live');
+const gapsOnly = process.argv.includes('--coverage-gaps');
 const liveOrigin = 'https://www.mijnkoophelder.nl';
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -32,7 +33,7 @@ function serve() {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|lg\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
@@ -201,6 +202,81 @@ async function check(cdp, origin, width, height) {
     back: 'ok', reset: 'ok', overflow: false }));
 }
 
+// Coverage missed in the previous release checks: the standalone accessory
+// catalogue, guide shortcuts and published promotions on both screen sizes.
+async function checkCoverageGaps(cdp, origin, width, height) {
+  const mobile = width < 700;
+  await cdp.send('Page.navigate', {url:'about:blank'});
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor:1, mobile, screenWidth:width, screenHeight:height
+  });
+  await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:mobile});
+  const footer = () => {
+    const expected='Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen. Je betaalt niets extra.';
+    return document.querySelector('footer')?.innerText.includes(expected)
+      && !document.querySelector('main')?.innerText.toLowerCase().includes('commissie');
+  };
+  await cdp.send('Page.navigate', {url:origin+'/accessoires.html'});
+  await until(() => evaluate(cdp, () => !document.getElementById('accessoryQuery')?.disabled
+    && !!document.querySelector('#accessoryCatalog .card a[href^="/?product="]')), 'Smartphonehoesjes catalogue');
+  fits(await evaluate(cdp, layout, ['#accessoryQuery','#accessoryType','#accessorySort',
+    '#accessoryCatalog .card h2','#accessoryCatalog .card a.primary','#accessoryCatalog .card a[href^="/?product="]']), width, 'Smartphonehoesjes catalogue');
+  assert(await evaluate(cdp, footer), 'accessories disclosure only in footer');
+  const example=await evaluate(cdp, () => {
+    const card=document.querySelector('#accessoryCatalog .card'),a=card.querySelector('a.primary'),d=card.querySelector('a[href^="/?product="]');
+    const link=new URL(a.href),detail=new URL(d.href);
+    return {name:card.querySelector('h2').innerText,id:detail.searchParams.get('product'),merchant:link.searchParams.get('m'),publisher:link.searchParams.get('a'),product:link.searchParams.get('p'),sponsored:a.rel.includes('sponsored'),route:detail.pathname+detail.search};
+  });
+  assert(example.name && example.id===example.product && example.merchant==='8261' && example.publisher==='3124230' && example.sponsored,'Smartphonehoesjes exact affiliate identity');
+  await cdp.send('Page.navigate', {url:origin+example.route});
+  await until(() => evaluate(cdp, () => document.querySelector('#modalTitle')?.innerText
+    && !document.getElementById('detailModal').classList.contains('hidden')), 'Smartphonehoesjes exact product details');
+  const exact=await evaluate(cdp, () => ({
+    name:document.querySelector('#modalTitle').innerText,
+    links:[...document.querySelectorAll('#detailModal .kh-detail-offers .shopBtn')].map(a=>a.href)
+  }));
+  assert.equal(exact.name,example.name,'Smartphonehoesjes product identity');
+  assert(exact.links.some(h=>{const u=new URL(h);return u.searchParams.get('m')==='8261'&&u.searchParams.get('a')==='3124230'&&u.searchParams.get('p')===example.id;}),'Smartphonehoesjes detail link');
+  fits(await evaluate(cdp,layout,['#modalTitle','#closeModal','#detailModal .kh-detail-offers']),width,'Smartphonehoesjes details');
+
+  const guides={smartphones:'Smartphones',laptops:'Laptops',monitoren:'Monitoren',tablets:'Tablets',smartwatches:'Smartwatches',drones:'Drones',cameras:'Camera’s',televisies:'Televisies',audio:'Audio',keukenapparatuur:'Keukenapparatuur'};
+  for(const [slug,category] of Object.entries(guides)){
+    await cdp.send('Page.navigate',{url:origin+'/'+slug+'-vergelijken.html'});
+    await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('main a.cta')),'guide '+slug);
+    fits(await evaluate(cdp,layout,['main h1','main a.cta']),width,'guide '+slug);
+    const target=await evaluate(cdp,()=>{const u=new URL(document.querySelector('main a.cta').href);return {page:u.searchParams.get('pagina'),category:u.searchParams.get('categorie'),same:u.origin===location.origin};});
+    assert.deepEqual(target,{page:'producten',category,same:true},'guide route '+slug);
+    assert(await evaluate(cdp,footer),'guide disclosure '+slug);
+  }
+  await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
+  await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('.cta a.button:not(.alt)')),'headphone buying guide');
+  fits(await evaluate(cdp,layout,['main h1','.cta a.button:not(.alt)']),width,'headphone guide');
+  assert(await evaluate(cdp,footer),'headphone guide disclosure');
+  const headphoneTarget=await evaluate(cdp,()=>{const u=new URL(document.querySelector('.cta a.button:not(.alt)').href);return {category:u.searchParams.get('categorie'),page:u.searchParams.get('pagina'),route:u.pathname+u.search};});
+  assert.equal(headphoneTarget.page,'producten');
+  assert.equal(headphoneTarget.category,'Audio','headphone guide should open Audio');
+  await cdp.send('Page.navigate',{url:origin+headphoneTarget.route});
+  await until(()=>evaluate(cdp,()=>window.koopHelderSearchReady===true
+    && document.querySelector('#activeCatalogFilters')?.innerText.includes('Audio')
+    && !!document.querySelector('#grid .product')),'headphone to Audio catalogue');
+  fits(await evaluate(cdp,layout,['#sectionTitle','#catalogSearch','#grid .product h3']),width,'Audio catalogue from guide');
+
+  await cdp.send('Page.navigate',{url:origin+'/black-friday.html'});
+  await until(()=>evaluate(cdp,()=>!!document.querySelector('#actieLijst .shop')
+    && !document.querySelector('#actieStatus')?.innerText.includes('controleren…')),'live action page');
+  fits(await evaluate(cdp,layout,['main h1','#actieStatus','#actieLijst .shop']),width,'action overview');
+  assert(await evaluate(cdp,footer),'action page disclosure only in footer');
+  const offers=await evaluate(cdp,()=>{
+    return [...document.querySelectorAll('#actieLijst article.deal')].map(a=>{
+      const l=a.querySelector('a.button'),u=l?new URL(l.href):null,rect=l?.getBoundingClientRect();
+      return {title:a.querySelector('h3')?.innerText,state:a.querySelector('.state')?.innerText,
+        code:!!a.querySelector('.code'),same:u?.origin===location.origin,route:u?.pathname+u?.search,usable:!!rect&&rect.height>=40&&rect.left>=-1&&rect.right<=innerWidth+1};
+    });
+  });
+  assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
+  console.log(JSON.stringify({mode:live?'live':'local',width,height,accessory:exact.name,guides:Object.keys(guides).length+1,headphoneTarget:'Audio',offerCards:offers.length,footer:'ok',overflow:false}));
+}
+
 async function main() {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kh-chrome-'));
   let server, chrome, cdp;
@@ -229,7 +305,10 @@ async function main() {
     await cdp.send('Network.enable');
     await cdp.send('Network.setBlockedURLs', { urls: live
       ? ['*cloudflareinsights.com*', '*koophelder-zoekmeting*'] : ['https://*'] });
-    for (const [width, height] of [[390, 844], [1366, 900]]) await check(cdp, origin, width, height);
+    for (const [width, height] of [[390, 844], [1366, 900]]) {
+      if (!gapsOnly) await check(cdp, origin, width, height);
+      await checkCoverageGaps(cdp, origin, width, height);
+    }
     console.log('Real Chrome viewport checks passed (simulated smartphone and desktop).');
   } finally {
     cdp?.close();
