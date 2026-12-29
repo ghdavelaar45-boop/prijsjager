@@ -28,6 +28,14 @@ class Matches(unittest.TestCase):
   self.assertEqual(match(a={'product_name':'Apple iPhone 16 128GB Groen'},b={'product_name':'Apple iPhone 16 128GB Smartphone Blauw'}),[])
   self.assertEqual(match(a={'product_name':'Google Pixel 10a 128GB Zwart 5G'},b={'product_name':'Google Pixel 10a 128GB White 5G'}),[])
   self.assertEqual(match(a={'product_name':'Neomounts Vloerstandaard voor Sonos ERA 300 Wit'},b={'product_name':'Neomounts Speaker stand for Sonos Era 300 - 85 cm height Audio vloerstandaard Zwart'}),[])
+  for a,b in [('Garmin Fenix 8 Zwart 51mm','Garmin Fenix 8 51mm Smartwatch Grijs'),
+              ('Samsung Galaxy Watch 9 LTE Wit 40mm','Samsung Galaxy Watch9 40mm LTE Smartwatch Beige'),
+              ('Logitech MK470 Slim Draadloos Toetsenbord en Muis Grijs QWERTY','Logitech MK470 desktop zwart'),
+              ('Garmin Venu 4 Zilver/Paars 41 mm','Garmin Venu 4 (41mm) Smartwatch Grijs')]:
+   self.assertEqual(match(a={'product_name':a},b={'product_name':b}),[])
+  self.assertEqual(len(match(a={'product_name':'Garmin Fenix 8 Zwart 51 mm'},b={'product_name':'Garmin Fenix 8 51mm Black'})),1)
+  self.assertEqual(len(match(a={'product_name':'Logitech MK470 Zwart QWERTY'},b={'product_name':'Logitech MK470 Black'})),1)
+  self.assertEqual(len(match(a={'product_name':'Samsung Watch Zilver/Groen 44mm'},b={'product_name':'Samsung Watch Zilver'})),1)
   self.assertEqual(len(match(a={'product_name':'Laptop Grijs'},b={'product_name':'Laptop (Grey)'})),1)
   self.assertEqual(len(match(a={'product_name':'Laptop Zwart 5G'},b={'product_name':'Laptop Black 5G'})),1)
   self.assertEqual(len(match(a={'product_name':'Laptop Zwart'},b={'product_name':'Laptop'})),1)
