@@ -35,6 +35,19 @@ class FeedTests(unittest.TestCase):
   p['URL']=old
   out=tt.build(data,'hobo');self.assertEqual(json.loads(out['manifest.json'])['count'],100)
   self.assertEqual(len(list(tt.match_rows(data,'hobo'))),1)
+ def test_shared_variant_redirects_are_held_but_working_group_pages_are_retained(self):
+  from urllib.parse import quote
+  data=feed('hobo')
+  bad=['/evergr-3-5m-rca.html','/goldeng-3-5m-rca.html','/audioquest-nrg-x2-v2-stroomkabel.html','/audioquest-nrg-y3-netsnoer.html','/audioquest-nrg-z3-netsnoer.html','/audioquest-pearl-optilink-optische-kabel.html']
+  good=['/audioquest-blizzard-stroomkabel.html','/audioquest-carbon-aes-ebu-digitale-kabel.html','/audioquest-diamond-aes-ebu-digitale-kabel.html','/golden-gate-3-5mm-rca.html','/audioquest-nrg-y2-stroomkabel.html','/audioquest-nrg-z2-netsnoer.html','/audioquest-tower-3-5-mm-interlink.html']
+  rows=data['products']
+  for i,path in enumerate(bad*2+good):
+   p=rows[i];p['properties']['EAN']=['4006381333931']
+   p['URL']=p['URL'].split('&r=')[0]+'&r='+quote('https://www.hobo.nl'+path+'?trade-tracker',safe='')
+   self.assertEqual(tt.unavailable_destination('hobo',p['URL']),i<12)
+  out=tt.build(data,'hobo');manifest=json.loads(out['manifest.json'])
+  self.assertEqual((manifest['count'],manifest['sourceCount'],manifest['quarantinedCount']),(88,100,12))
+  self.assertEqual({row['catalog_id'] for row in tt.match_rows(data,'hobo')},{tt.catalog_id('hobo',p['ID']) for p in rows[12:19]})
  def test_incomplete_and_duplicate_feeds_rejected(self):
   with self.assertRaises(ValueError):tt.build({'products':[]},'hobo')
   data=feed('hobo');data['products'][1]['ID']=data['products'][0]['ID']
