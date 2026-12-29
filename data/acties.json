@@ -210,7 +210,9 @@
       "title": "Expert.nl: Samsung HW-B66CF soundbar – € 179 na kassakorting",
       "detail": "€ 229 productprijs; € 50 wordt automatisch in het winkelmandje verrekend. Actieprijs € 179. Controleer actuele prijs en plaatselijke voorraad bij Expert.",
       "startAt": "2026-12-26T00:00:00+01:00",
-      "endAt": "2027-01-11T00:00:00+01:00"
+      "endAt": "2027-01-11T00:00:00+01:00",
+      "productId": "1002612206860797",
+      "checkedAt": "2026-12-29T18:25:00+01:00"
     },
     {
       "id": "expert-tradetracker-2610272",
@@ -220,7 +222,9 @@
       "title": "Expert.nl: Bosch WTH8300MNL EXCLUSIV warmtepompdroger – € 577",
       "detail": "8 kg warmtepompdroger. Actuele actieprijs € 577, gecontroleerd op 29 december. Controleer de winkelprijs, voorraad en leveringsvoorwaarden bij Expert.",
       "startAt": "2026-12-26T00:00:00+01:00",
-      "endAt": "2027-01-11T00:00:00+01:00"
+      "endAt": "2027-01-11T00:00:00+01:00",
+      "productId": "1149531767171303",
+      "checkedAt": "2026-12-29T18:25:00+01:00"
     },
     {
       "id": "expert-tradetracker-2610273",
@@ -230,7 +234,9 @@
       "title": "Expert.nl: Bosch SMS4ELW21E EXCLUSIV vaatwasser – € 588",
       "detail": "Betaal € 588 bij Expert. Na afzonderlijke aanvraag van € 50 Bosch-cashback is de prijs € 538; cashback geldig t/m 17 januari 2027 onder Bosch-voorwaarden. Controleer voorraad en actievoorwaarden.",
       "startAt": "2026-12-26T00:00:00+01:00",
-      "endAt": "2027-01-11T00:00:00+01:00"
+      "endAt": "2027-01-11T00:00:00+01:00",
+      "productId": "1183471670974770",
+      "checkedAt": "2026-12-29T18:25:00+01:00"
     },
     {
       "id": "expert-tradetracker-2610274",
@@ -240,7 +246,9 @@
       "title": "Expert.nl: Samsung Galaxy Tab A11 8,7 inch 128 GB WiFi zilver – € 191,39",
       "detail": "€ 188 plus € 3,39 thuiskopieheffing: totaal € 191,39. Dit betreft de zilveren WiFi-uitvoering, geen 4G of bundel. Controleer de actuele leverdatum en prijs bij Expert.",
       "startAt": "2026-12-26T00:00:00+01:00",
-      "endAt": "2027-01-11T00:00:00+01:00"
+      "endAt": "2027-01-11T00:00:00+01:00",
+      "productId": "1270566225682348",
+      "checkedAt": "2026-12-29T18:25:00+01:00"
     }
   ],
   "publicOffers": [
@@ -273,7 +281,7 @@
       "reviewed": true,
       "title": "EP.nl: Feestmaand-aanbiedingen",
       "detail": "Geselecteerde televisies, audio, huishoudelijke apparaten en keukenproducten zijn tijdelijk extra scherp geprijsd.",
-      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
       "endAt": "2027-01-01T00:00:00+01:00",
       "sourceUrl": "https://www.ep.nl/campagne/feestmaand"
     },
@@ -284,7 +292,7 @@
       "reviewed": true,
       "title": "EP.nl: tot € 75 cashback op Bosch vaatwassers",
       "detail": "Op deelnemende energiezuinige Bosch vaatwassers. Registreer de aankoop bij Bosch en controleer de actiemodellen en voorwaarden.",
-      "checkedAt": "2026-12-28T00:00:00+01:00",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
       "endAt": "2027-01-18T00:00:00+01:00",
       "sourceUrl": "https://www.ep.nl/campagne/bosch75cashboack"
     },
@@ -320,6 +328,54 @@
       "checkedAt": "2026-12-28T00:00:00+01:00",
       "endAt": "2027-02-01T00:00:00+01:00",
       "sourceUrl": "https://www.bax-shop.nl/nieuws-items/new-year-new-gear-start-2027-met-een-yamaha-montage-m"
+    },
+    {
+      "id": "ep-feestmaand-inventum-gf500hld-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: Inventum GF500HLD airfryer – € 71,95",
+      "detail": "Feestmaand-aanbieding; productprijs en leverindicatie op de winkelwebsite gecontroleerd op 29 december. Controleer actuele totaalprijs en voorraad bij EP.",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/product/inventum-gf500hld-1261198",
+      "productId": "1208137564238447"
+    },
+    {
+      "id": "ep-feestmaand-sony-wh-ch535b-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: Sony WH-CH535B zwarte koptelefoon – € 35",
+      "detail": "Feestmaand-aanbieding; productprijs en leverindicatie op de winkelwebsite gecontroleerd op 29 december. Controleer actuele totaalprijs en voorraad bij EP.",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/product/sony-wh-ch535b-1539623",
+      "productId": "1191508492308422"
+    },
+    {
+      "id": "ep-feestmaand-hp-omnibook-3-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: HP OmniBook 3 17-dp0205ndx – € 799",
+      "detail": "Feestmaand-aanbieding; productprijs en leverindicatie op de winkelwebsite gecontroleerd op 29 december. Controleer actuele totaalprijs en voorraad bij EP.",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/product/hp-omnibook-3-17-dp0205ndx-1540867",
+      "productId": "1020743903456728"
+    },
+    {
+      "id": "ep-feestmaand-philips-55oled801-2026",
+      "shop": "ep",
+      "source": "merchant",
+      "reviewed": true,
+      "title": "EP.nl: Philips 55OLED801 4K OLED Ambilight TV – € 1.197",
+      "detail": "Feestmaand-aanbieding; productprijs en leverindicatie op de winkelwebsite gecontroleerd op 29 december. Controleer actuele totaalprijs en voorraad bij EP.",
+      "checkedAt": "2026-12-29T18:25:00+01:00",
+      "endAt": "2027-01-01T00:00:00+01:00",
+      "sourceUrl": "https://www.ep.nl/product/philips-55oled801-12-1533441",
+      "productId": "1063201703380473"
     }
   ],
   "publicSales": [

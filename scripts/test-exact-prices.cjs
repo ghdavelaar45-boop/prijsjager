@@ -60,4 +60,10 @@ assert(buttons.every(a=>a.rel==='sponsored nofollow noopener noreferrer'));
 assert.equal(buttons.find(a=>a.dataset.shop==='Expert.nl').href,expert.url);
 assert.equal(buttons.find(a=>a.dataset.shop==='Verouderde test').textContent,'↗ Bekijk bij Verouderde test');
 assert.ok(html.includes('offer.rawFeedPrice:null'));assert.ok(!html.includes('offer.price=p.price;'));
+// Mandatory surcharge verified on the exact Expert tablet; after expiry no false total.
+const checkAt=Date.parse('2026-12-29T18:25:00+01:00');
+const tablet={...expert,source:'expert',priceFetchedAt:new Date(checkAt).toISOString(),rawFeedPrice:188,deliveryCost:0,url:'https://www.expert.nl/tt/?tt=5515_254727_518245_&r=https%3A%2F%2Fwww.expert.nl%2Fsamsung-galaxy-tab-a11-8-7-inch-128gb-wifi-zilver-372658496'};
+assert.equal(api.values(tablet,checkAt).fee,3.39);assert.equal(api.values(tablet,checkAt).total,191.39);
+assert.equal(api.values({...tablet,priceFetchedAt:new Date(checkAt+48*3600000).toISOString()},checkAt+48*3600000).total,null);
+assert.equal(api.values({...tablet,url:expert.url},checkAt).total,188);
 console.log('Exact-price checks passed: LG, mixed networks, sponsored links, stale prices and stock, merchant identity, conflicting variants and three-shop matches.');
