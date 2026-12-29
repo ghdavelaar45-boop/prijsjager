@@ -201,6 +201,46 @@
       "detail": "Van 4 t/m 13 januari: 2 deelnemende artikelen 25%, 3 artikelen 35%, 4 of meer 45% korting. Automatisch in het winkelmandje, geen code. Controleer de actievoorwaarden bij Smartphonehoesjes.nl.",
       "startAt": "2027-01-04T00:00:00+01:00",
       "endAt": "2027-01-14T00:00:00+01:00"
+    },
+    {
+      "id": "expert-tradetracker-2610317",
+      "shop": "expert",
+      "source": "tradetracker",
+      "approved": true,
+      "title": "Expert.nl: Samsung HW-B66CF soundbar – € 179 na kassakorting",
+      "detail": "€ 229 productprijs; € 50 wordt automatisch in het winkelmandje verrekend. Actieprijs € 179. Controleer actuele prijs en plaatselijke voorraad bij Expert.",
+      "startAt": "2026-12-26T00:00:00+01:00",
+      "endAt": "2027-01-11T00:00:00+01:00"
+    },
+    {
+      "id": "expert-tradetracker-2610272",
+      "shop": "expert",
+      "source": "tradetracker",
+      "approved": true,
+      "title": "Expert.nl: Bosch WTH8300MNL EXCLUSIV warmtepompdroger – € 577",
+      "detail": "8 kg warmtepompdroger. Actuele actieprijs € 577, gecontroleerd op 29 december. Controleer de winkelprijs, voorraad en leveringsvoorwaarden bij Expert.",
+      "startAt": "2026-12-26T00:00:00+01:00",
+      "endAt": "2027-01-11T00:00:00+01:00"
+    },
+    {
+      "id": "expert-tradetracker-2610273",
+      "shop": "expert",
+      "source": "tradetracker",
+      "approved": true,
+      "title": "Expert.nl: Bosch SMS4ELW21E EXCLUSIV vaatwasser – € 588",
+      "detail": "Betaal € 588 bij Expert. Na afzonderlijke aanvraag van € 50 Bosch-cashback is de prijs € 538; cashback geldig t/m 17 januari 2027 onder Bosch-voorwaarden. Controleer voorraad en actievoorwaarden.",
+      "startAt": "2026-12-26T00:00:00+01:00",
+      "endAt": "2027-01-11T00:00:00+01:00"
+    },
+    {
+      "id": "expert-tradetracker-2610274",
+      "shop": "expert",
+      "source": "tradetracker",
+      "approved": true,
+      "title": "Expert.nl: Samsung Galaxy Tab A11 8,7 inch 128 GB WiFi zilver – € 191,39",
+      "detail": "€ 188 plus € 3,39 thuiskopieheffing: totaal € 191,39. Dit betreft de zilveren WiFi-uitvoering, geen 4G of bundel. Controleer de actuele leverdatum en prijs bij Expert.",
+      "startAt": "2026-12-26T00:00:00+01:00",
+      "endAt": "2027-01-11T00:00:00+01:00"
     }
   ],
   "publicOffers": [
