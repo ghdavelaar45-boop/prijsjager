@@ -13,7 +13,7 @@ nodes.zoek.value='';nodes.mainCatalogShop.value='';nodes.mainCatalogType.value='
 vm.runInContext('updateActiveCatalogFilters()',context);assert.equal(nodes.activeCatalogFilters.textContent,'Geen filters geselecteerd');assert(!nodes.catalogOrderNote.hidden);
 const wrap=html.match(/render=function\(\)\{if\(ready\)\{[^\n]+?\};/)[0];const renderCtx={ready:false,baseRender:()=>47};vm.runInNewContext(wrap+';this.result=render();',renderCtx);assert.equal(renderCtx.result,47);
 assert(!/Advertentielinks:|commissie|vergoeding ontvangen/i.test(html.replace(/<footer\b[\s\S]*?<\/footer>/i,'')));
-assert.match(html,/<footer[\s\S]*Advertentielinks:/);
+assert.doesNotMatch(html,/<footer[\s\S]*Advertentielinks:/);
 assert(html.includes("category=c;\$('mainCatalogType').value='';"));
 assert(!html.includes("selectedBrand=brand;visibleLimit=48;\$('zoek').value=''"));
 assert(html.includes("measureSubmittedSearch(render());focusWithoutScroll(\$('count'));revealInPanel(\$('count'))"));

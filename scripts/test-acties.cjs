@@ -67,10 +67,10 @@ for(const offer of data.publicOffers){
 assert(renderer.selectOffers({...data,publicOffers:[]},now).active.length>=2);
 
 const page=fs.readFileSync('black-friday.html','utf8');
-assert.equal((page.match(/commissie/g)||[]).length,1);
-assert(page.indexOf('commissie')>page.indexOf('<footer>'));
+assert.equal((page.match(/commissie/g)||[]).length,0);
 assert(page.includes('href="#advertentielinks"'));
-console.log('Public retailer campaigns: validated official domains, no voucher code, exact expiry, Expert restrictions, internal shop links and footer disclosure.');
+assert(page.includes('<footer id="advertentielinks">'));
+console.log('Public retailer campaigns: validated official domains, no voucher code, exact expiry, Expert restrictions, internal shop links and preserved footer anchor.');
 
 const drop={shop:'expert',id:'123',title:'Testproduct',previousCents:10000,currentCents:8000,referenceAt:'2026-12-27T00:00:00Z',checkedAt:'2026-12-28T00:00:00Z'};
 assert.equal(renderer.selectDrops({schema:1,drops:[drop]},now).length,1);
