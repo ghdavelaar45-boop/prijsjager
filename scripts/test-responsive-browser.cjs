@@ -213,7 +213,11 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:mobile});
   const footer = () => {
     const expected='Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen. Je betaalt niets extra.';
+    const imageRights='Foto’s en videobeelden dienen ter illustratie en worden gebruikt overeenkomstig de toepasselijke gebruiksrechten en licentievoorwaarden. Intellectuele eigendomsrechten berusten bij de betreffende rechthebbenden.';
     return document.querySelector('footer')?.innerText.includes(expected)
+      && document.querySelectorAll('footer .kh-image-rights').length===1
+      && document.querySelector('footer .kh-image-rights')?.innerText===imageRights
+      && !document.querySelector('main')?.innerText.includes(imageRights)
       && !document.querySelector('main')?.innerText.toLowerCase().includes('commissie');
   };
   await cdp.send('Page.navigate', {url:origin+'/accessoires.html'});
@@ -247,11 +251,26 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     const target=await evaluate(cdp,()=>{const u=new URL(document.querySelector('main a.cta').href);return {page:u.searchParams.get('pagina'),category:u.searchParams.get('categorie'),same:u.origin===location.origin};});
     assert.deepEqual(target,{page:'producten',category,same:true},'guide route '+slug);
     assert(await evaluate(cdp,footer),'guide disclosure '+slug);
+    if(['smartphones','laptops','televisies','audio','keukenapparatuur'].includes(slug)){
+      await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual img');return image?.complete&&image.naturalWidth>0;}),'guide photo '+slug);
+      fits(await evaluate(cdp,layout,['.kh-guide-visual img','main h1','main a.cta']),width,'guide photo '+slug);
+      const visuals=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual img')].map(img=>({local:new URL(img.src).origin===location.origin,alt:!!img.alt})));
+      assert.equal(visuals.length,slug==='laptops'?2:1,'guide photo count '+slug);
+      assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
+      const photoSizes=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual img')].map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height}}));
+      assert(photoSizes.every(p=>p.width<=(mobile?281:321)&&p.height<=(mobile?146:191)),'guide photos must remain compact '+slug);
+
+      assert(await evaluate(cdp,()=>!document.querySelector('main video')),'photo-only phase '+slug);
+    }
   }
   await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('.cta a.button:not(.alt)')),'headphone buying guide');
   fits(await evaluate(cdp,layout,['main h1','.cta a.button:not(.alt)']),width,'headphone guide');
   assert(await evaluate(cdp,footer),'headphone guide disclosure');
+  await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual img');return image?.complete&&image.naturalWidth>0;}),'headphone photo');
+  fits(await evaluate(cdp,layout,['.kh-guide-visual img','main h1']),width,'headphone photo');
+  const headphonePhoto=await evaluate(cdp,()=>{const r=document.querySelector('.kh-guide-visual img').getBoundingClientRect();return {width:r.width,height:r.height}});
+  assert(headphonePhoto.width<=(mobile?281:321)&&headphonePhoto.height<=(mobile?146:191),'headphone photo must remain compact');
   const headphoneTarget=await evaluate(cdp,()=>{const u=new URL(document.querySelector('.cta a.button:not(.alt)').href);return {category:u.searchParams.get('categorie'),page:u.searchParams.get('pagina'),route:u.pathname+u.search};});
   assert.equal(headphoneTarget.page,'producten');
   assert.equal(headphoneTarget.category,'Audio','headphone guide should open Audio');
