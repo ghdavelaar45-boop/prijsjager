@@ -399,9 +399,20 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   assert(label.fragmentCount===1&&label.height>=44&&label.allInside,'Koopgids continuous single border '+width+' '+JSON.stringify(label));
   assert(label.scrollWidth<=label.viewport+1&&label.href==='/koptelefoon-kiezen.html','Koopgids route and no overflow '+width);
   if(width<=390)assert(label.lineCount>=2,'narrow phone must exercise multi-line Koopgids label '+width);
-  const routes=await evaluate(cdp,()=>[...document.querySelectorAll('#sectionBody #koopgids .kh-guide-card > a.kh-guide-link')].map(a=>{const b=a.getBoundingClientRect(),p=a.parentElement.getBoundingClientRect();return {href:new URL(a.href).pathname,width:b.width,height:b.height,fullCard:b.width>=p.width-3&&b.height>=p.height-3};}));
-  assert.deepEqual(routes.map(r=>r.href),['/smartphones-vergelijken.html','/laptops-vergelijken.html','/televisies-vergelijken.html','/audio-vergelijken.html','/cameras-vergelijken.html','/drones-vergelijken.html','/tablets-vergelijken.html','/smartwatches-vergelijken.html','/monitoren-vergelijken.html','/keukenapparatuur-vergelijken.html','/accessoires.html'],'all eleven guide destinations '+width);
+  const routes=await evaluate(cdp,()=>[...document.querySelectorAll('#sectionBody #koopgids .kh-guide-card > a.kh-guide-link')].map(a=>{const b=a.getBoundingClientRect(),p=a.parentElement.getBoundingClientRect();return {href:new URL(a.href).pathname+new URL(a.href).hash,width:b.width,height:b.height,style:[getComputedStyle(a).padding,getComputedStyle(a.querySelector('h3')).fontSize,getComputedStyle(a.querySelector('p')).fontSize,getComputedStyle(a.querySelector('.kh-guide-more')).fontSize].join('|'),fullCard:b.width>=p.width-3&&b.height>=p.height-3};}));
+  assert.deepEqual(routes.map(r=>r.href),['/smartphones-vergelijken.html','/laptops-vergelijken.html','/televisies-vergelijken.html','/audio-vergelijken.html','/cameras-vergelijken.html','/drones-vergelijken.html','/tablets-vergelijken.html','/smartwatches-vergelijken.html','/monitoren-vergelijken.html','/keukenapparatuur-vergelijken.html','/accessoires.html','/pastcheck-exact.html#printer','/monitoren-vergelijken.html#gaming'],'all thirteen guide destinations '+width);
   assert(routes.every(r=>r.width>0&&r.height>=44&&r.fullCard),'whole cards are usable links '+width);
+  assert(routes.every(r=>r.style===routes[0].style),'all thirteen guide cards share typography and padding '+width);
+  assert(routes.slice(-2).every(r=>Math.abs(r.width-routes[0].width)<=2&&r.height>=Math.min(...routes.slice(0,11).map(x=>x.height))-2),'new cards use full guide-card dimensions '+width);
+  if(width===390||width===1366){
+    for(const [href,anchor] of [['/pastcheck-exact.html#printer','#printer'],['/monitoren-vergelijken.html#gaming','#gaming']]){
+      await evaluate(cdp,href=>document.querySelector('#sectionBody #koopgids a.kh-guide-link[href="'+href+'"]').click(),href);
+      await until(()=>evaluate(cdp,({href,anchor})=>location.pathname+location.hash===href&&!!document.querySelector(anchor),{href,anchor}),'guide card directly opens '+href);
+      await cdp.send('Page.navigate',{url:origin+'/?pagina=koopgids'});
+      await until(()=>evaluate(cdp,()=>!!document.querySelector('#sectionBody #koopgids .kh-guide-card')),'return to guide cards');
+    }
+  }
+
   await evaluate(cdp,()=>document.querySelector('#sectionBody #koopgids a.kh-guide-link[href="/audio-vergelijken.html"]').click());
   await until(()=>evaluate(cdp,()=>location.pathname==='/audio-vergelijken.html'&&!!document.querySelector('video[data-kh-sfeer] source[src="/assets/sfeervideos/headphones.mp4"]')),'start → Koopgids → video guide '+width);
   await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
