@@ -18,3 +18,15 @@ assets/sfeervideos/laptop.mp4 + laptop-poster.jpg — https://mixkit.co/free-sto
 assets/sfeervideos/espresso.mp4 + espresso-poster.jpg — https://www.pexels.com/video/9399042/ (Pexels License)
 assets/sfeervideos/camera.mp4 + camera-poster.jpg — https://www.pexels.com/video/4181829/ (Pexels License)
 Geen productaanbiedingen of merkondersteuning; geen externe videotracking.
+
+Definitieve aanvullende selectie, goedgekeurd 30 december 2026. Pixabay Content License: https://pixabay.com/service/license-summary/ ; voorwaarden: https://pixabay.com/service/terms/
+assets/sfeervideos/smartphone.mp4 + smartphone-poster.jpg — https://mixkit.co/free-stock-video/smartphone-close-up-1789/ (Mixkit Stock Video Free License)
+assets/sfeervideos/phone2.mp4 + phone2-poster.jpg — https://mixkit.co/free-stock-video/office-desk-with-smartphones-42626/ (Mixkit Stock Video Free License)
+assets/sfeervideos/tv.mp4 + tv-poster.jpg — https://www.pexels.com/video/close-up-video-of-a-person-holding-a-remote-controller-6975845/ (Pexels License)
+assets/sfeervideos/tablet.mp4 + tablet-poster.jpg — https://www.pexels.com/video/hand-using-digital-tablet-on-desk-6332945/ (Pexels License)
+assets/sfeervideos/watch.mp4 + watch-poster.jpg — https://www.pexels.com/video/close-up-shot-of-a-person-s-smart-watch-4211107/ (Pexels License)
+assets/sfeervideos/monitor2.mp4 + monitor2-poster.jpg — https://www.pexels.com/video/computers-on-a-table-8347236/ (Pexels License)
+assets/sfeervideos/accessoire.mp4 + accessoire-poster.jpg — https://www.pexels.com/video/close-up-shot-of-a-smartphone-and-earphones-4125013/ (Pexels License)
+assets/sfeervideos/headphones.mp4 + headphones-poster.jpg — https://pixabay.com/videos/headphone-headset-over-ear-computer-189989/ (Pixabay Content License; ninosouza)
+assets/sfeervideos/drone.mp4 + drone-poster.jpg — https://pixabay.com/videos/drone-quadcopter-camera-204804/ (Pixabay Content License; choxyltd)
+assets/sfeervideos/witgoed.mp4 + witgoed-poster.jpg — https://pixabay.com/videos/laundry-washing-machine-30704/ (Pixabay Content License; iha31)
