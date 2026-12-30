@@ -50,6 +50,34 @@ def main():
         source = path.read_text()
         body = re.sub(r'<footer\b.*?</footer>', '', source, flags=re.S | re.I)
         assert not re.search(r'commissie|vergoeding (?:van de winkel )?ontvangen|advertentielinks:', body, re.I), f'{path.name}: commission outside footer'
+    # Visitor-facing text must use neutral terms; affiliate identifiers/URLs and
+    # privacy information about named partner networks are not altered.
+    class VisibleCopy(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.skip = []
+            self.parts = []
+        def handle_starttag(self, tag, attrs):
+            if tag in ('head', 'script', 'style', 'footer'):
+                self.skip.append(tag)
+        def handle_endtag(self, tag):
+            if tag in self.skip:
+                self.skip.remove(tag)
+        def handle_data(self, data):
+            if not self.skip:
+                self.parts.append(data)
+    for path in ROOT.glob('*.html'):
+        if path.name == 'beheer-statistieken.html':
+            continue
+        parser = VisibleCopy()
+        parser.feed(path.read_text())
+        assert not re.search(r'affiliate|advertentielinks', ' '.join(parser.parts), re.I), f'{path.name}: commercial wording outside footer'
+    for path in ROOT.glob('*-vergelijken.html'):
+        source = path.read_text()
+        assert 'Hoe actueel zijn de prijzen?' not in source, f'{path.name}: repeated price explanation outside footer'
+        assert re.search(r'<footer\b.*?class="kh-guide-footnote".*?Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen\. Je betaalt niets extra\..*?</footer>', source, re.S), path
+    assert 'affiliate-productfeed' not in (ROOT/'assets/accessoires-catalog.js').read_text()
+    assert 'Nederlandse affiliate-assortiment' not in (ROOT/'index.html').read_text()
     for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html', 'koptelefoon-kiezen.html',
                  'accessoires.html', 'acer.html', 'bax.html', 'coolblue.html', 'ep.html',
                  'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):

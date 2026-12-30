@@ -137,7 +137,7 @@ async function load(){
   });
   const date=manifest.fetchedAt&&Number.isFinite(Date.parse(manifest.fetchedAt))?new Date(manifest.fetchedAt).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Amsterdam'}):'onbekend';
   setStatus(total+' artikelen · bijgewerkt: '+date+(fresh()?'':' · prijzen niet actueel'));
-  $('accessorySource').textContent='Alle '+total+' artikelen uit de Nederlandse affiliate-productfeed van '+shop+' · laatst opgehaald '+date+'. Vernieuwing staat elke zes uur gepland. Prijzen ouder dan 48 uur worden niet getoond.';
+  $('accessorySource').textContent='Alle '+total+' artikelen uit het Nederlandse assortiment van '+shop+' · laatst opgehaald '+date+'. Vernieuwing staat elke zes uur gepland. Prijzen ouder dan 48 uur worden niet getoond.';
   const params=new URLSearchParams(location.search);$('accessoryQuery').value=params.get('zoek')||'';
   ready=true;controlsEnabled(true);apply();
  }catch(e){
