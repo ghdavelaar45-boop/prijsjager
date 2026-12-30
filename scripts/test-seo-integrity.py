@@ -72,20 +72,24 @@ def main():
         parser = VisibleCopy()
         parser.feed(path.read_text())
         assert not re.search(r'affiliate|advertentielinks', ' '.join(parser.parts), re.I), f'{path.name}: commercial wording outside footer'
-    for path in ROOT.glob('*-vergelijken.html'):
+    # Informational guides have no duplicated footnote blocks. Actual catalogue
+    # and offer pages retain their original disclosure (checked below).
+    for path in [*ROOT.glob('*-vergelijken.html'), ROOT/'koptelefoon-kiezen.html']:
         source = path.read_text()
         assert 'Hoe actueel zijn de prijzen?' not in source, f'{path.name}: repeated price explanation outside footer'
-        assert re.search(r'<footer\b.*?class="kh-guide-footnote".*?Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen\. Je betaalt niets extra\..*?</footer>', source, re.S), path
+        footer = re.search(r'<footer\b.*?</footer>', source, re.S).group()
+        assert not re.search(r'kh-guide-footnote|Advertentielinks:|commissie', footer, re.I), path
+        assert 'href="/contact-privacy.html"' in footer and 'href="/auteursrecht.html"' in footer, path
+    import subprocess, sys
+    subprocess.run([sys.executable, str(ROOT/'scripts/build-legal-pages.py'), '--check'], check=True)
     assert 'affiliate-productfeed' not in (ROOT/'assets/accessoires-catalog.js').read_text()
     assert 'Nederlandse affiliate-assortiment' not in (ROOT/'index.html').read_text()
-    for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html', 'koptelefoon-kiezen.html',
+    for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html',
                  'accessoires.html', 'acer.html', 'bax.html', 'coolblue.html', 'ep.html',
                  'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):
         source = (ROOT/name).read_text()
         footer = re.search(r'<footer\b.*?</footer>', source, re.S | re.I)
         assert footer and 'commissie' in footer.group().lower(), f'{name}: missing disclosure in footer'
-    for path in ROOT.glob('*-vergelijken.html'):
-        assert re.search(r'<footer\b.*?commissie.*?</footer>', path.read_text(), re.S | re.I), path
     for name in ('acties.js', 'pastcheck-exact.js'):
         assert not re.search(r'commissie', (ROOT/'assets'/name).read_text(), re.I), name
     titles = set()
