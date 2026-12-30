@@ -33,7 +33,7 @@ function serve() {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|contact-privacy\.html|auteursrecht\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
@@ -244,6 +244,12 @@ async function checkCoverageGaps(cdp, origin, width, height) {
       && !document.querySelector('main')?.innerText.includes(imageRights)
       && !document.querySelector('main')?.innerText.toLowerCase().includes('commissie');
   };
+  const guideFooter = () => {
+    const f=document.querySelector('footer');
+    return !!f && !/Advertentielinks:|commissie|Productgegevens komen van de aangesloten winkels/i.test(f.innerText)
+      && !!f.querySelector('a[href="/contact-privacy.html"]')
+      && !!f.querySelector('a[href="/auteursrecht.html"]');
+  };
   await cdp.send('Page.navigate', {url:origin+'/accessoires.html'});
   await until(() => evaluate(cdp, () => !document.getElementById('accessoryQuery')?.disabled
     && !!document.querySelector('#accessoryCatalog .card a[href^="/?product="]')), 'Smartphonehoesjes catalogue');
@@ -275,7 +281,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     fits(await evaluate(cdp,layout,['main h1','main a.cta']),width,'guide '+slug);
     const target=await evaluate(cdp,()=>{const u=new URL(document.querySelector('main a.cta').href);return {page:u.searchParams.get('pagina'),category:u.searchParams.get('categorie'),same:u.origin===location.origin};});
     assert.deepEqual(target,{page:'producten',category,same:true},'guide route '+slug);
-    assert(await evaluate(cdp,footer),'guide disclosure '+slug);
+    assert(await evaluate(cdp,guideFooter),'compact guide footer '+slug);
     if(slug==='laptops'){
       await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual figure > img');return image?.complete&&image.naturalWidth>0;}),'guide photo '+slug);
       fits(await evaluate(cdp,layout,['.kh-guide-visual figure > img','main h1','main a.cta']),width,'guide photo '+slug);
@@ -290,7 +296,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('.cta a.button:not(.alt)')),'headphone buying guide');
   fits(await evaluate(cdp,layout,['main h1','.cta a.button:not(.alt)']),width,'headphone guide');
-  assert(await evaluate(cdp,footer),'headphone guide disclosure');
+  assert(await evaluate(cdp,guideFooter),'compact headphone guide footer');
   await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual figure > img');return image?.complete&&image.naturalWidth>0;}),'headphone photo');
   fits(await evaluate(cdp,layout,['.kh-guide-visual figure > img','main h1']),width,'headphone photo');
   const headphonePhoto=await evaluate(cdp,()=>{const r=document.querySelector('.kh-guide-visual figure > img').getBoundingClientRect();return {width:r.width,height:r.height}});
@@ -330,6 +336,15 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     await evaluate(cdp,route=>document.querySelector('#sectionBody #'+route+' video').scrollIntoView({block:'center'}),route);
     await until(()=>evaluate(cdp,route=>{const v=document.querySelector('#sectionBody #'+route+' video');return v.videoWidth===640&&!v.paused&&!v.error;},route),'route clip playback '+route,20000);
   }
+  for(const [path,heading,detail] of [['/contact-privacy.html','Contact en informatie','#privacy'],['/auteursrecht.html','Auteursrecht en gebruiksrechten','main .kh-image-rights']]) {
+    await cdp.send('Page.navigate',{url:origin+'/laptops-vergelijken.html'});
+    await until(()=>evaluate(cdp,path=>!!document.querySelector('footer a[href="'+path+'"]'),path),'guide footer link '+path);
+    await evaluate(cdp,path=>document.querySelector('footer a[href="'+path+'"]').click(),path);
+    await until(()=>evaluate(cdp,({path,heading,detail})=>location.pathname===path&&document.querySelector('main h1')?.innerText.includes(heading)&&document.querySelector(detail)?.getBoundingClientRect().height>0,{path,heading,detail}),'direct legal content '+path);
+    fits(await evaluate(cdp,layout,['main h1',detail]),width,'direct legal page '+path);
+  }
+  await cdp.send('Page.navigate',{url:origin+'/?pagina=contact#privacyNotice'});
+  await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #privacyNotice')?.open&&!!document.querySelector('#clearSavedData')),'direct privacy settings');
   await cdp.send('Page.navigate',{url:origin+'/?pagina=contact#copyrightNotice'});
   await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #copyrightNotice')?.open&&document.querySelector('#copyrightNotice .kh-image-rights')?.getBoundingClientRect().height>0),'image legal notice direct route');
   fits(await evaluate(cdp,layout,['#copyrightNotice summary','#copyrightNotice .kh-image-rights']),width,'image rights notice');
