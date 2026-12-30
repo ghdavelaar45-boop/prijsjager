@@ -17,15 +17,37 @@
     }
     if (candidate?.paused && !videos.some(v => !v.paused)) {
       candidate.muted = true;
-      candidate.play().catch(() => { /* Native controls remain usable if autoplay is blocked. */ });
+      candidate.play().catch(() => { /* Tapping the image can still start playback. */ });
     }
   }
   for (const video of videos) {
+    const toggle = video.closest('button.kh-sfeer-toggle');
+    const description = video.getAttribute('aria-label') || 'Sfeerbeeld';
+    const updateLabel = () => {
+      if (toggle) toggle.setAttribute('aria-label', (video.paused ? 'Speel af: ' : 'Pauzeer: ') + description);
+    };
     video.muted = true;
+    if (toggle) {
+      toggle.disabled = false;
+      toggle.addEventListener('click', () => {
+        if (video.paused) {
+          userPaused.delete(video);
+          video.muted = true;
+          video.play().catch(updateLabel);
+        } else {
+          userPaused.add(video);
+          video.pause();
+        }
+        updateLabel();
+      });
+    }
+    updateLabel();
     video.addEventListener('pause', () => {
+      updateLabel();
       if (!automaticPause.delete(video)) userPaused.add(video);
     });
     video.addEventListener('play', () => {
+      updateLabel();
       userPaused.delete(video);
       if (document.hidden || !visible.has(video)) { pause(video); return; }
       for (const other of videos) if (other !== video) pause(other);
