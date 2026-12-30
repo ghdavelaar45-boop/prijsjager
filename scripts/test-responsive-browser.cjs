@@ -33,7 +33,7 @@ function serve() {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
@@ -211,8 +211,11 @@ async function checkVideos(cdp,slug,expected,mobile) {
   assert.deepEqual(videos.map(v=>v.name),expected,'approved video selection '+slug);
   for(const [i,v] of videos.entries()){
     assert(v.local&&v.poster&&v.muted&&!v.controls&&v.inline&&v.clean&&v.button&&v.label,'video source, no native player chrome, tap control and mute '+slug);
-    assert(v.width>0&&v.height>0&&v.width<=(mobile?361:321)&&v.height<=(mobile?146:191),'compact video '+slug);
-    await evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].scrollIntoView({block:'start'}),i);
+    assert(v.width>0&&v.height>0&&v.width<=(mobile?361:321)&&v.height<=(mobile?146:191),'compact video '+slug+' '+JSON.stringify(v));
+    await evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].scrollIntoView({block:'center'}),i);
+    await delay(350);
+    // When two clips share a desktop row, only one autoplays; start the other by its own control.
+    await evaluate(cdp,i=>{const v=document.querySelectorAll('video[data-kh-sfeer]')[i];if(v.paused)v.closest('button').click();},i);
     await until(()=>evaluate(cdp,i=>{const v=document.querySelectorAll('video[data-kh-sfeer]')[i];return !v.paused&&v.currentTime>0&&v.videoWidth===640&&!v.error&&[...document.querySelectorAll('video[data-kh-sfeer]')].filter(v=>!v.paused).length===1;},i),'silent single video plays '+slug+' '+i,20000);
     await evaluate(cdp,i=>document.querySelectorAll('.kh-sfeer-toggle')[i].click(),i);
     await until(()=>evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].paused&&document.querySelectorAll('.kh-sfeer-toggle')[i].getAttribute('aria-label').startsWith('Speel af:'),i),'tap pauses '+slug,10000);
@@ -280,7 +283,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
       assert.equal(visuals.length,1,'guide photo count '+slug);
       assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
     }
-    const approved={smartphones:['smartphone','phone2'],laptops:['laptop'],monitoren:['monitor2'],tablets:['tablet'],smartwatches:['watch'],drones:['drone'],cameras:['camera'],televisies:['tv'],audio:['headphones'],keukenapparatuur:['espresso','witgoed']};
+    const approved={smartphones:['smartphone','phone2'],laptops:['computer-onderdelen','laptop'],monitoren:['monitor2','gaming-toetsenbord','gaming-pc'],tablets:['tablet'],smartwatches:['watch'],drones:['drone'],cameras:['camera'],televisies:['tv'],audio:['headphones'],keukenapparatuur:['espresso','keuken-vaatwasser','keuken-koffie','witgoed']};
     await checkVideos(cdp,slug,approved[slug],mobile);
 
   }
@@ -306,6 +309,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     && !document.querySelector('#actieStatus')?.innerText.includes('controleren…')),'live action page');
   fits(await evaluate(cdp,layout,['main h1','#actieStatus','#actieLijst .shop']),width,'action overview');
   assert(await evaluate(cdp,footer),'action page disclosure only in footer');
+  await checkVideos(cdp,'aanbiedingen',['aanbieding-laptop','aanbieding-kijken'],mobile);
   const offers=await evaluate(cdp,()=>{
     return [...document.querySelectorAll('#actieLijst article.deal')].map(a=>{
       const l=a.querySelector('a.button'),u=l?new URL(l.href):null,rect=l?.getBoundingClientRect();
@@ -314,6 +318,18 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     });
   });
   assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
+  await cdp.send('Page.navigate',{url:origin+'/pastcheck-exact.html#printer'});
+  await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('#printerSearch')),'printer guide');
+  await checkVideos(cdp,'printers',['printer-toner','printer-papier'],mobile);
+  for(const [route,names] of [['keuzehulp',['keuze-notities']],['pastcheck',['past-kabel','past-hub']]]) {
+    await cdp.send('Page.navigate',{url:origin+'/?pagina='+route});
+    await until(()=>evaluate(cdp,route=>!!document.querySelector('#sectionBody #'+route+' .kh-sfeer-toggle:not([disabled])'),route),'route clip '+route);
+    const results=await evaluate(cdp,route=>[...document.querySelectorAll('#sectionBody #'+route+' video[data-kh-sfeer]')].map(v=>({name:new URL(v.querySelector('source').src).pathname.split('/').pop().replace('.mp4',''),width:v.getBoundingClientRect().width,muted:v.muted})),route);
+    assert.deepEqual(results.map(v=>v.name),names,'visible section clips '+route);
+    assert(results.every(v=>v.width>0&&v.width<=321&&v.muted),'compact section clips '+route);
+    await evaluate(cdp,route=>document.querySelector('#sectionBody #'+route+' video').scrollIntoView({block:'center'}),route);
+    await until(()=>evaluate(cdp,route=>{const v=document.querySelector('#sectionBody #'+route+' video');return v.videoWidth===640&&!v.paused&&!v.error;},route),'route clip playback '+route,20000);
+  }
   await cdp.send('Page.navigate',{url:origin+'/?pagina=contact#copyrightNotice'});
   await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #copyrightNotice')?.open&&document.querySelector('#copyrightNotice .kh-image-rights')?.getBoundingClientRect().height>0),'image legal notice direct route');
   fits(await evaluate(cdp,layout,['#copyrightNotice summary','#copyrightNotice .kh-image-rights']),width,'image rights notice');

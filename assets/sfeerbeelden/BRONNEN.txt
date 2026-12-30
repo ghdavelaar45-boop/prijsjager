@@ -30,3 +30,17 @@ assets/sfeervideos/accessoire.mp4 + accessoire-poster.jpg — https://www.pexels
 assets/sfeervideos/headphones.mp4 + headphones-poster.jpg — https://pixabay.com/videos/headphone-headset-over-ear-computer-189989/ (Pixabay Content License; ninosouza)
 assets/sfeervideos/drone.mp4 + drone-poster.jpg — https://pixabay.com/videos/drone-quadcopter-camera-204804/ (Pixabay Content License; choxyltd)
 assets/sfeervideos/witgoed.mp4 + witgoed-poster.jpg — https://pixabay.com/videos/laundry-washing-machine-30704/ (Pixabay Content License; iha31)
+
+Nieuwe compacte sfeerclips, 30 december 2026 — Pexels License (https://www.pexels.com/license/). Geen audio; illustratief, geen productaanbiedingen of merkondersteuning.
+assets/sfeervideos/keuze-notities.mp4 + keuze-notities-poster.jpg — https://www.pexels.com/video/4773215/ — Iemand maakt notities naast een laptop
+assets/sfeervideos/aanbieding-laptop.mp4 + aanbieding-laptop-poster.jpg — https://www.pexels.com/video/5585939/ — Online winkelen met een laptop
+assets/sfeervideos/aanbieding-kijken.mp4 + aanbieding-kijken-poster.jpg — https://www.pexels.com/video/6994841/ — Iemand bekijkt een laptopscherm
+assets/sfeervideos/past-kabel.mp4 + past-kabel-poster.jpg — https://www.pexels.com/video/4820377/ — Een laadkabel wordt aangesloten op een laptop
+assets/sfeervideos/past-hub.mp4 + past-hub-poster.jpg — https://www.pexels.com/video/4124956/ — Een kabel bij een laptop met aansluitingen
+assets/sfeervideos/printer-toner.mp4 + printer-toner-poster.jpg — https://www.pexels.com/video/31469169/ — Een tonercartridge vervangen bij een printer
+assets/sfeervideos/printer-papier.mp4 + printer-papier-poster.jpg — https://www.pexels.com/video/7010234/ — Een afgedrukt document uit een printer halen
+assets/sfeervideos/keuken-vaatwasser.mp4 + keuken-vaatwasser-poster.jpg — https://www.pexels.com/video/4106919/ — Een vaatwasser met borden en glazen
+assets/sfeervideos/keuken-koffie.mp4 + keuken-koffie-poster.jpg — https://www.pexels.com/video/4074925/ — Koffie wordt in een kopje gezet
+assets/sfeervideos/gaming-toetsenbord.mp4 + gaming-toetsenbord-poster.jpg — https://www.pexels.com/video/7849218/ — Een hand gebruikt een verlicht toetsenbord
+assets/sfeervideos/gaming-pc.mp4 + gaming-pc-poster.jpg — https://www.pexels.com/video/1957727/ — Een computer met een verlicht toetsenbord
+assets/sfeervideos/computer-onderdelen.mp4 + computer-onderdelen-poster.jpg — https://www.pexels.com/video/11537350/ — Een computer wordt van binnen bekeken
