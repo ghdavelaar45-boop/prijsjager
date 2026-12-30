@@ -127,10 +127,13 @@
 .kh-guide-visual .kh-visual-copy h1{margin-top:0}
 .kh-guide-visual .kh-visual-copy>p:last-child{margin-bottom:0}
 .kh-guide-visual figure{margin:0;min-width:0;width:100%;max-width:320px;justify-self:center}
-.kh-guide-visual figure img{display:block;width:100%;height:auto;max-height:190px;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
+.kh-guide-visual figure :is(img,video){display:block;width:100%;height:auto;max-height:190px;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
 @media(max-width:700px){
   .kh-guide-visual,.kh-guide-visual.kh-guide-extra{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
   .kh-guide-visual figure{grid-row:2;max-width:360px;justify-self:center}
-  .kh-guide-visual figure img{max-height:145px;aspect-ratio:16/9}
+  .kh-guide-visual figure :is(img,video){max-height:145px;aspect-ratio:16/9}
   .kh-guide-visual .kh-visual-copy a.cta{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;max-width:360px;min-height:44px;margin:12px auto 0;padding:12px 14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Video uses the same compact footprint as approved editorial photographs. */
+.kh-guide-visual figure video{background:#17263a}
