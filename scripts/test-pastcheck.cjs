@@ -124,9 +124,9 @@ assert(verifiedInks>0,'No configured PastCheck ink or toner available in catalog
 console.log('PastCheck catalog availability: '+availablePrinters+' distinct verified models; '+aliasCount+' confirmed offers at other shops; '+verifiedInks+' ink/toner matches.');
 console.log('PastCheck: variant isolation, incomplete names, stale prices, unsafe images, whole-pack costs and real catalog mappings passed.');
 
-// The commission disclosure is centralized in the footer, never repeated on a card.
+// Preserve the other footer information, without the removed Advertentielinks paragraph.
 const pastHtml=fs.readFileSync('pastcheck-exact.html','utf8'),pastJs=fs.readFileSync('assets/pastcheck-exact.js','utf8');
 assert(!/commissie|advertentielink/i.test(pastJs),'PastCheck repeats affiliate disclosure in dynamic content');
 assert(!/commissie/i.test(pastHtml.slice(0,pastHtml.indexOf('<footer>'))),'PastCheck repeats commission before footer');
-assert(/<footer>[\s\S]*KoopHelder kan commissie ontvangen/.test(pastHtml),'Footer disclosure missing');
+assert(!pastHtml.includes('Advertentielinks:')&&/<footer>[\s\S]*Je bestelt bij de winkel\. Commissie bepaalt de selectievolgorde niet\./.test(pastHtml),'Preserve other footer information without removed paragraph');
 assert(pastJs.includes('&a=3124230&m='),'Awin publisher tracking must remain unchanged');

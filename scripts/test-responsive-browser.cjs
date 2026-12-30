@@ -235,9 +235,8 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   });
   await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:mobile});
   const footer = () => {
-    const expected='Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen. Je betaalt niets extra.';
     const imageRights='Foto’s en videobeelden dienen ter illustratie en worden gebruikt overeenkomstig de toepasselijke gebruiksrechten en licentievoorwaarden. Intellectuele eigendomsrechten berusten bij de betreffende rechthebbenden.';
-    return document.querySelector('footer')?.innerText.includes(expected)
+    return !!document.querySelector('footer') && !document.querySelector('footer').innerText.includes('Advertentielinks:')
       && document.querySelectorAll('footer .kh-image-rights').length===0
       && !!document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]')
       && !document.querySelector('footer')?.innerText.includes(imageRights)
@@ -255,7 +254,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     && !!document.querySelector('#accessoryCatalog .card a[href^="/?product="]')), 'Smartphonehoesjes catalogue');
   fits(await evaluate(cdp, layout, ['#accessoryQuery','#accessoryType','#accessorySort',
     '#accessoryCatalog .card h2','#accessoryCatalog .card a.primary','#accessoryCatalog .card a[href^="/?product="]']), width, 'Smartphonehoesjes catalogue');
-  assert(await evaluate(cdp, footer), 'accessories disclosure only in footer');
+  assert(await evaluate(cdp, footer), 'accessories footer unchanged without extra paragraph');
   await checkVideos(cdp,'accessoires',['accessoire'],mobile);
   const example=await evaluate(cdp, () => {
     const card=document.querySelector('#accessoryCatalog .card'),a=card.querySelector('a.primary'),d=card.querySelector('a[href^="/?product="]');
@@ -314,7 +313,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await until(()=>evaluate(cdp,()=>!!document.querySelector('#actieLijst .shop')
     && !document.querySelector('#actieStatus')?.innerText.includes('controleren…')),'live action page');
   fits(await evaluate(cdp,layout,['main h1','#actieStatus','#actieLijst .shop']),width,'action overview');
-  assert(await evaluate(cdp,footer),'action page disclosure only in footer');
+  assert(await evaluate(cdp,footer),'action page footer unchanged without extra paragraph');
   await checkVideos(cdp,'aanbiedingen',['aanbieding-laptop','aanbieding-kijken'],mobile);
   const offers=await evaluate(cdp,()=>{
     return [...document.querySelectorAll('#actieLijst article.deal')].map(a=>{
@@ -349,7 +348,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #copyrightNotice')?.open&&document.querySelector('#copyrightNotice .kh-image-rights')?.getBoundingClientRect().height>0),'image legal notice direct route');
   fits(await evaluate(cdp,layout,['#copyrightNotice summary','#copyrightNotice .kh-image-rights']),width,'image rights notice');
   assert(await evaluate(cdp,()=>document.querySelectorAll('#copyrightNotice .kh-image-rights').length===1&&!document.querySelector('footer .kh-image-rights')),'image legal text only in copyright section');
-  assert(await evaluate(cdp,()=>document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]')?.textContent==='Auteursrecht en gebruiksrechten'),'homepage rights link');
+  assert(await evaluate(cdp,()=>!document.querySelector('footer').innerText.includes('Advertentielinks:')&&document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]')?.textContent==='Auteursrecht en gebruiksrechten'),'homepage footer without extra paragraph and existing rights link');
   await evaluate(cdp,()=>{document.querySelector('#copyrightNotice summary').click();document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]').click();});
   assert(await evaluate(cdp,()=>document.querySelector('#copyrightNotice')?.open&&location.hash==='#copyrightNotice'),'footer link opens copyright section');
   console.log(JSON.stringify({mode:live?'live':'local',width,height,accessory:exact.name,guides:Object.keys(guides).length+1,headphoneTarget:'Audio',offerCards:offers.length,footer:'ok',overflow:false}));

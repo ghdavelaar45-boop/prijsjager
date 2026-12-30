@@ -72,8 +72,7 @@ def main():
         parser = VisibleCopy()
         parser.feed(path.read_text())
         assert not re.search(r'affiliate|advertentielinks', ' '.join(parser.parts), re.I), f'{path.name}: commercial wording outside footer'
-    # Informational guides have no duplicated footnote blocks. Actual catalogue
-    # and offer pages retain their original disclosure (checked below).
+    # Informational guides and commercial pages must not reintroduce the removed extra disclosure paragraph.
     for path in [*ROOT.glob('*-vergelijken.html'), ROOT/'koptelefoon-kiezen.html']:
         source = path.read_text()
         assert 'Hoe actueel zijn de prijzen?' not in source, f'{path.name}: repeated price explanation outside footer'
@@ -89,7 +88,8 @@ def main():
                  'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):
         source = (ROOT/name).read_text()
         footer = re.search(r'<footer\b.*?</footer>', source, re.S | re.I)
-        assert footer and 'commissie' in footer.group().lower(), f'{name}: missing disclosure in footer'
+        assert footer and 'Advertentielinks:' not in footer.group(), f'{name}: removed paragraph reintroduced'
+        assert 'Auteursrecht en gebruiksrechten' in footer.group(), f'{name}: missing existing rights link'
     for name in ('acties.js', 'pastcheck-exact.js'):
         assert not re.search(r'commissie', (ROOT/'assets'/name).read_text(), re.I), name
     titles = set()
