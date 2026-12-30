@@ -213,7 +213,11 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:mobile});
   const footer = () => {
     const expected='Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen. Je betaalt niets extra.';
+    const imageRights='Foto’s en videobeelden dienen ter illustratie en worden gebruikt overeenkomstig de toepasselijke gebruiksrechten en licentievoorwaarden. Intellectuele eigendomsrechten berusten bij de betreffende rechthebbenden.';
     return document.querySelector('footer')?.innerText.includes(expected)
+      && document.querySelectorAll('footer .kh-image-rights').length===1
+      && document.querySelector('footer .kh-image-rights')?.innerText===imageRights
+      && !document.querySelector('main')?.innerText.includes(imageRights)
       && !document.querySelector('main')?.innerText.toLowerCase().includes('commissie');
   };
   await cdp.send('Page.navigate', {url:origin+'/accessoires.html'});
