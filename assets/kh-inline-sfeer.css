@@ -1,0 +1,6 @@
+/* Compact local editorial video, no external requests or native player UI. */
+.kh-inline-sfeer{margin:12px auto;max-width:320px;width:100%;min-width:0}
+.kh-inline-sfeer .kh-sfeer-toggle,.kh-inline-sfeer .kh-sfeer-toggle:hover,.kh-inline-sfeer .kh-sfeer-toggle:disabled{display:block;width:100%;min-height:0;padding:0;margin:0;border:0;border-radius:8px;background:transparent;box-shadow:none;opacity:1;cursor:pointer}
+.kh-inline-sfeer video{display:block;width:100%;height:auto;max-height:190px;aspect-ratio:16/9;object-fit:cover;background:#17263a;border-radius:8px;pointer-events:none}
+.kh-inline-sfeer .kh-sfeer-toggle:focus-visible{outline:3px solid #f5a623;outline-offset:3px}
+@media(max-width:600px){.kh-inline-sfeer{max-width:320px}.kh-inline-sfeer video{max-height:145px}}
