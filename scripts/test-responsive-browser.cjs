@@ -215,8 +215,9 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     const expected='Advertentielinks: KoopHelder kan bij aankoop via onze winkellinks een commissie ontvangen. Je betaalt niets extra.';
     const imageRights='Foto’s en videobeelden dienen ter illustratie en worden gebruikt overeenkomstig de toepasselijke gebruiksrechten en licentievoorwaarden. Intellectuele eigendomsrechten berusten bij de betreffende rechthebbenden.';
     return document.querySelector('footer')?.innerText.includes(expected)
-      && document.querySelectorAll('footer .kh-image-rights').length===1
-      && document.querySelector('footer .kh-image-rights')?.innerText===imageRights
+      && document.querySelectorAll('footer .kh-image-rights').length===0
+      && !!document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]')
+      && !document.querySelector('footer')?.innerText.includes(imageRights)
       && !document.querySelector('main')?.innerText.includes(imageRights)
       && !document.querySelector('main')?.innerText.toLowerCase().includes('commissie');
   };
@@ -293,6 +294,13 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     });
   });
   assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
+  await cdp.send('Page.navigate',{url:origin+'/?pagina=contact#copyrightNotice'});
+  await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #copyrightNotice')?.open&&document.querySelector('#copyrightNotice .kh-image-rights')?.getBoundingClientRect().height>0),'image legal notice direct route');
+  fits(await evaluate(cdp,layout,['#copyrightNotice summary','#copyrightNotice .kh-image-rights']),width,'image rights notice');
+  assert(await evaluate(cdp,()=>document.querySelectorAll('#copyrightNotice .kh-image-rights').length===1&&!document.querySelector('footer .kh-image-rights')),'image legal text only in copyright section');
+  assert(await evaluate(cdp,()=>document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]')?.textContent==='Auteursrecht en gebruiksrechten'),'homepage rights link');
+  await evaluate(cdp,()=>{document.querySelector('#copyrightNotice summary').click();document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]').click();});
+  assert(await evaluate(cdp,()=>document.querySelector('#copyrightNotice')?.open&&location.hash==='#copyrightNotice'),'footer link opens copyright section');
   console.log(JSON.stringify({mode:live?'live':'local',width,height,accessory:exact.name,guides:Object.keys(guides).length+1,headphoneTarget:'Audio',offerCards:offers.length,footer:'ok',overflow:false}));
 }
 
