@@ -137,3 +137,12 @@
 
 /* Video uses the same compact footprint as approved editorial photographs. */
 .kh-guide-visual figure video{background:#17263a}
+
+/* Editorial clip without visible player chrome; tap the image to pause/resume.
+   The native button remains keyboard accessible with a visible focus ring. */
+.kh-guide-visual figure .kh-sfeer-toggle,
+.kh-guide-visual figure .kh-sfeer-toggle:hover,
+.kh-guide-visual figure .kh-sfeer-toggle:active,
+.kh-guide-visual figure .kh-sfeer-toggle:disabled{display:block;width:100%;margin:0;padding:0;min-height:0;border:0;border-radius:8px;background:transparent;box-shadow:none;opacity:1;cursor:pointer}
+.kh-guide-visual figure .kh-sfeer-toggle:focus-visible{outline:3px solid var(--kh-orange);outline-offset:3px}
+.kh-guide-visual figure .kh-sfeer-toggle video{pointer-events:none}

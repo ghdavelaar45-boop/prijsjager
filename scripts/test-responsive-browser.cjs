@@ -264,11 +264,18 @@ async function checkCoverageGaps(cdp, origin, width, height) {
 
     }
     if(['laptops','keukenapparatuur','cameras'].includes(slug)){
-      const video=await evaluate(cdp,()=>{const v=document.querySelector('video[data-kh-sfeer]');const r=v.getBoundingClientRect();return {count:document.querySelectorAll('main video').length,local:new URL(v.querySelector('source').src).origin===location.origin,poster:new URL(v.poster).origin===location.origin,muted:v.muted,controls:v.controls,inline:v.playsInline,label:!!v.getAttribute('aria-label'),width:r.width,height:r.height};});
-      assert(video.count===1&&video.local&&video.poster&&video.muted&&video.controls&&video.inline&&video.label,'video source, accessibility and mute '+slug);
+      const video=await evaluate(cdp,()=>{const v=document.querySelector('video[data-kh-sfeer]');const r=v.getBoundingClientRect();return {count:document.querySelectorAll('main video').length,local:new URL(v.querySelector('source').src).origin===location.origin,poster:new URL(v.poster).origin===location.origin,muted:v.muted,controls:v.controls||v.hasAttribute('controls'),inline:v.playsInline,clean:v.disablePictureInPicture&&v.disableRemotePlayback,button:!!v.closest('button.kh-sfeer-toggle:not([disabled])'),label:!!v.closest('button')?.getAttribute('aria-label'),width:r.width,height:r.height};});
+      assert(video.count===1&&video.local&&video.poster&&video.muted&&!video.controls&&video.inline&&video.clean&&video.button&&video.label,'video source, no native player chrome, tap control and mute '+slug);
       assert(video.width<=(mobile?361:321)&&video.height<=(mobile?146:191),'compact video '+slug);
       await evaluate(cdp,()=>document.querySelector('video').scrollIntoView({block:'center'}));
       await until(()=>evaluate(cdp,()=>{const v=document.querySelector('video');return !v.paused&&v.currentTime>0&&v.videoWidth===640&&!v.error;}),'silent video plays '+slug,20000);
+      await evaluate(cdp,()=>document.querySelector('.kh-sfeer-toggle').click());
+      await until(()=>evaluate(cdp,()=>document.querySelector('video').paused&&document.querySelector('.kh-sfeer-toggle').getAttribute('aria-label').startsWith('Speel af:')),'tap pauses '+slug,10000);
+      await delay(350);
+      assert(await evaluate(cdp,()=>document.querySelector('video').paused),'manual pause persists '+slug);
+      await evaluate(cdp,()=>document.querySelector('.kh-sfeer-toggle').click());
+      await until(()=>evaluate(cdp,()=>!document.querySelector('video').paused&&document.querySelector('.kh-sfeer-toggle').getAttribute('aria-label').startsWith('Pauzeer:')),'tap resumes '+slug,10000);
+
       await evaluate(cdp,()=>{const spacer=document.createElement('div');spacer.style.height='150vh';document.body.append(spacer);window.scrollTo(0,document.documentElement.scrollHeight);});
       await until(()=>evaluate(cdp,()=>document.querySelector('video').paused),'video pauses out of view '+slug,10000);
     }else{
@@ -325,12 +332,12 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','cameras','koptelefoon']){
     const path='/'+slug+(slug==='koptelefoon'?'-kiezen.html':'-vergelijken.html');
     await cdp.send('Page.navigate',{url:origin+path});
-    await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&!!document.querySelector('.kh-guide-visual figure > :is(img,video)'),path),'alignment '+slug+' '+width);
+    await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&!!document.querySelector('.kh-guide-visual figure > img,.kh-guide-visual figure > .kh-sfeer-toggle video'),path),'alignment '+slug+' '+width);
     const boxes=await evaluate(cdp,()=>{
-      const f=document.querySelector('.kh-guide-visual'),img=f.querySelector('figure > :is(img,video)'),cta=f.querySelector('a.cta');
+      const f=document.querySelector('.kh-guide-visual'),img=f.querySelector('figure > img,figure > .kh-sfeer-toggle video'),cta=f.querySelector('a.cta');
       const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
       const box=rect(f),photo=rect(img),button=cta&&rect(cta);
-      const images=[...document.querySelectorAll('.kh-guide-visual figure > :is(img,video)')].map(rect);
+      const images=[...document.querySelectorAll('.kh-guide-visual figure > img,.kh-guide-visual figure > .kh-sfeer-toggle video')].map(rect);
       return {box,photo,button,images,buttonFragments:cta?.getClientRects().length,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
     });
     assert(boxes.scrollWidth<=boxes.viewport+1,'guide page overflow '+slug+' '+width);
