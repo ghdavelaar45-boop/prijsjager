@@ -259,7 +259,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
       assert.equal(visuals.length,slug==='laptops'?2:1,'guide photo count '+slug);
       assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
       const photoSizes=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual img')].map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height}}));
-      assert(photoSizes.every(p=>p.width<=(mobile?281:321)&&p.height<=(mobile?146:191)),'guide photos must remain compact '+slug);
+      assert(photoSizes.every(p=>p.width<=(mobile?361:321)&&p.height<=(mobile?146:191)),'guide photos must remain compact '+slug);
 
       assert(await evaluate(cdp,()=>!document.querySelector('main video')),'photo-only phase '+slug);
     }
@@ -271,7 +271,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual img');return image?.complete&&image.naturalWidth>0;}),'headphone photo');
   fits(await evaluate(cdp,layout,['.kh-guide-visual img','main h1']),width,'headphone photo');
   const headphonePhoto=await evaluate(cdp,()=>{const r=document.querySelector('.kh-guide-visual img').getBoundingClientRect();return {width:r.width,height:r.height}});
-  assert(headphonePhoto.width<=(mobile?281:321)&&headphonePhoto.height<=(mobile?146:191),'headphone photo must remain compact');
+  assert(headphonePhoto.width<=(mobile?361:321)&&headphonePhoto.height<=(mobile?146:191),'headphone photo must remain compact');
   const headphoneTarget=await evaluate(cdp,()=>{const u=new URL(document.querySelector('.cta a.button:not(.alt)').href);return {category:u.searchParams.get('categorie'),page:u.searchParams.get('pagina'),route:u.pathname+u.search};});
   assert.equal(headphoneTarget.page,'producten');
   assert.equal(headphoneTarget.category,'Audio','headphone guide should open Audio');
@@ -302,6 +302,53 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   await evaluate(cdp,()=>{document.querySelector('#copyrightNotice summary').click();document.querySelector('footer a[href="/?pagina=contact#copyrightNotice"]').click();});
   assert(await evaluate(cdp,()=>document.querySelector('#copyrightNotice')?.open&&location.hash==='#copyrightNotice'),'footer link opens copyright section');
   console.log(JSON.stringify({mode:live?'live':'local',width,height,accessory:exact.name,guides:Object.keys(guides).length+1,headphoneTarget:'Audio',offerCards:offers.length,footer:'ok',overflow:false}));
+}
+
+// Guard against the exact visual defects reported from Henri's phone:
+ // a wrapped inline border and mismatched horizontal guides on cards.
+async function checkGuideAlignment(cdp,origin,width,height) {
+  const mobile=width<=700;
+  await cdp.send('Page.navigate',{url:'about:blank'});
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:mobile});
+  for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','koptelefoon']){
+    const path='/'+slug+(slug==='koptelefoon'?'-kiezen.html':'-vergelijken.html');
+    await cdp.send('Page.navigate',{url:origin+path});
+    await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&document.querySelector('.kh-guide-visual img')?.naturalWidth>0,path),'alignment '+slug+' '+width);
+    const boxes=await evaluate(cdp,()=>{
+      const f=document.querySelector('.kh-guide-visual'),img=f.querySelector('img'),cta=f.querySelector('a.cta');
+      const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+      const box=rect(f),photo=rect(img),button=cta&&rect(cta);
+      const images=[...document.querySelectorAll('.kh-guide-visual img')].map(rect);
+      return {box,photo,button,images,buttonFragments:cta?.getClientRects().length,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
+    });
+    assert(boxes.scrollWidth<=boxes.viewport+1,'guide page overflow '+slug+' '+width);
+    assert(boxes.images.every(i=>i.width>0&&i.height>0&&i.width<=(mobile?361:321)&&i.height<=(mobile?146:191)),'compact images '+slug+' '+width+' '+JSON.stringify(boxes));
+    assert(Math.abs((boxes.photo.left+boxes.photo.right)/2-(boxes.box.left+boxes.box.right)/2)<=1 || !mobile,'photo centered '+slug+' '+width);
+    if(boxes.button){
+      assert(boxes.buttonFragments===1&&boxes.button.height>=44,'single usable CTA '+slug+' '+width);
+      if(mobile){
+        assert(Math.abs(boxes.photo.left-boxes.button.left)<=1&&Math.abs(boxes.photo.right-boxes.button.right)<=1,'photo and CTA edges must align '+slug+' '+width+' '+JSON.stringify(boxes));
+        assert(boxes.photo.top-boxes.button.bottom>=8,'photo and CTA need breathing room '+slug+' '+width);
+      }else{
+        assert(boxes.photo.left>=boxes.button.right-1,'desktop columns must not overlap '+slug+' '+width);
+      }
+    }
+  }
+  await cdp.send('Page.navigate',{url:origin+'/?pagina=koopgids'});
+  await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #koopgids > p > a.secondary')?.getBoundingClientRect().height>0),'Koopgids link '+width);
+  const label=await evaluate(cdp,()=>{
+    const a=document.querySelector('#sectionBody #koopgids > p > a.secondary'),b=a.getBoundingClientRect(),r=document.createRange();
+    r.selectNodeContents(a);
+    const text=[...r.getClientRects()].filter(t=>t.width>0&&t.height>0);
+    return {fragmentCount:a.getClientRects().length,width:b.width,height:b.height,allInside:text.every(t=>t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1),lineCount:new Set(text.map(t=>Math.round(t.top))).size,href:new URL(a.href).pathname,scrollWidth:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};
+  });
+  assert(label.fragmentCount===1&&label.height>=44&&label.allInside,'Koopgids continuous single border '+width+' '+JSON.stringify(label));
+  assert(label.scrollWidth<=label.viewport+1&&label.href==='/koptelefoon-kiezen.html','Koopgids route and no overflow '+width);
+  if(width<=390)assert(label.lineCount>=2,'narrow phone must exercise multi-line Koopgids label '+width);
+  await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
+  await until(()=>evaluate(cdp,()=>location.pathname==='/koptelefoon-kiezen.html'&&!!document.querySelector('main h1')),'Koopgids destination '+width);
+  console.log('Guide image/CTA alignments and Koopgids border passed: '+(live?'live':'local')+' '+width+'px');
 }
 
 async function main() {
@@ -336,6 +383,7 @@ async function main() {
       if (!gapsOnly) await check(cdp, origin, width, height);
       await checkCoverageGaps(cdp, origin, width, height);
     }
+    for(const [width,height] of [[320,740],[360,800],[390,844],[430,932],[700,900],[1366,900]]) await checkGuideAlignment(cdp,origin,width,height);
     console.log('Real Chrome viewport checks passed (simulated smartphone and desktop).');
   } finally {
     cdp?.close();
