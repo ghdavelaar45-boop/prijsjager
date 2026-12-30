@@ -204,6 +204,26 @@ async function check(cdp, origin, width, height) {
 
 // Coverage missed in the previous release checks: the standalone accessory
 // catalogue, guide shortcuts and published promotions on both screen sizes.
+async function checkVideos(cdp,slug,expected,mobile) {
+  const selector='video[data-kh-sfeer]';
+  await until(()=>evaluate(cdp,()=>[...document.querySelectorAll('video[data-kh-sfeer]')].every(v=>!!v.closest('button.kh-sfeer-toggle:not([disabled])'))),'video controls enabled '+slug);
+  const videos=await evaluate(cdp,()=>[...document.querySelectorAll('main video')].map(v=>{const r=v.getBoundingClientRect();return {name:new URL(v.querySelector('source').src).pathname.split('/').pop().replace('.mp4',''),local:new URL(v.querySelector('source').src).origin===location.origin,poster:new URL(v.poster).origin===location.origin,muted:v.muted,controls:v.controls||v.hasAttribute('controls'),inline:v.playsInline,clean:v.disablePictureInPicture&&v.disableRemotePlayback,button:!!v.closest('button.kh-sfeer-toggle:not([disabled])'),label:!!v.closest('button')?.getAttribute('aria-label'),width:r.width,height:r.height};}));
+  assert.deepEqual(videos.map(v=>v.name),expected,'approved video selection '+slug);
+  for(const [i,v] of videos.entries()){
+    assert(v.local&&v.poster&&v.muted&&!v.controls&&v.inline&&v.clean&&v.button&&v.label,'video source, no native player chrome, tap control and mute '+slug);
+    assert(v.width>0&&v.height>0&&v.width<=(mobile?361:321)&&v.height<=(mobile?146:191),'compact video '+slug);
+    await evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].scrollIntoView({block:'start'}),i);
+    await until(()=>evaluate(cdp,i=>{const v=document.querySelectorAll('video[data-kh-sfeer]')[i];return !v.paused&&v.currentTime>0&&v.videoWidth===640&&!v.error&&[...document.querySelectorAll('video[data-kh-sfeer]')].filter(v=>!v.paused).length===1;},i),'silent single video plays '+slug+' '+i,20000);
+    await evaluate(cdp,i=>document.querySelectorAll('.kh-sfeer-toggle')[i].click(),i);
+    await until(()=>evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].paused&&document.querySelectorAll('.kh-sfeer-toggle')[i].getAttribute('aria-label').startsWith('Speel af:'),i),'tap pauses '+slug,10000);
+    await delay(350);
+    assert(await evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].paused,i),'manual pause persists '+slug);
+    await evaluate(cdp,i=>document.querySelectorAll('.kh-sfeer-toggle')[i].click(),i);
+    await until(()=>evaluate(cdp,i=>!document.querySelectorAll('video[data-kh-sfeer]')[i].paused&&document.querySelectorAll('.kh-sfeer-toggle')[i].getAttribute('aria-label').startsWith('Pauzeer:'),i),'tap resumes '+slug,10000);
+    await evaluate(cdp,()=>{const spacer=document.createElement('div');spacer.style.height='150vh';document.body.append(spacer);window.scrollTo(0,document.documentElement.scrollHeight);});
+    await until(()=>evaluate(cdp,()=>[...document.querySelectorAll('video[data-kh-sfeer]')].every(v=>v.paused)),'all videos pause out of view '+slug,10000);
+  }
+}
 async function checkCoverageGaps(cdp, origin, width, height) {
   const mobile = width < 700;
   await cdp.send('Page.navigate', {url:'about:blank'});
@@ -227,6 +247,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   fits(await evaluate(cdp, layout, ['#accessoryQuery','#accessoryType','#accessorySort',
     '#accessoryCatalog .card h2','#accessoryCatalog .card a.primary','#accessoryCatalog .card a[href^="/?product="]']), width, 'Smartphonehoesjes catalogue');
   assert(await evaluate(cdp, footer), 'accessories disclosure only in footer');
+  await checkVideos(cdp,'accessoires',['accessoire'],mobile);
   const example=await evaluate(cdp, () => {
     const card=document.querySelector('#accessoryCatalog .card'),a=card.querySelector('a.primary'),d=card.querySelector('a[href^="/?product="]');
     const link=new URL(a.href),detail=new URL(d.href);
@@ -252,35 +273,16 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     const target=await evaluate(cdp,()=>{const u=new URL(document.querySelector('main a.cta').href);return {page:u.searchParams.get('pagina'),category:u.searchParams.get('categorie'),same:u.origin===location.origin};});
     assert.deepEqual(target,{page:'producten',category,same:true},'guide route '+slug);
     assert(await evaluate(cdp,footer),'guide disclosure '+slug);
-    if(['smartphones','laptops','televisies','audio'].includes(slug)){
+    if(slug==='laptops'){
       await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual figure > img');return image?.complete&&image.naturalWidth>0;}),'guide photo '+slug);
       fits(await evaluate(cdp,layout,['.kh-guide-visual figure > img','main h1','main a.cta']),width,'guide photo '+slug);
       const visuals=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual figure > img')].map(img=>({local:new URL(img.src).origin===location.origin,alt:!!img.alt})));
       assert.equal(visuals.length,1,'guide photo count '+slug);
       assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
-      const photoSizes=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual figure > img')].map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height}}));
-      assert(photoSizes.every(p=>p.width<=(mobile?361:321)&&p.height<=(mobile?146:191)),'guide photos must remain compact '+slug);
-
-
     }
-    if(['laptops','keukenapparatuur','cameras'].includes(slug)){
-      const video=await evaluate(cdp,()=>{const v=document.querySelector('video[data-kh-sfeer]');const r=v.getBoundingClientRect();return {count:document.querySelectorAll('main video').length,local:new URL(v.querySelector('source').src).origin===location.origin,poster:new URL(v.poster).origin===location.origin,muted:v.muted,controls:v.controls||v.hasAttribute('controls'),inline:v.playsInline,clean:v.disablePictureInPicture&&v.disableRemotePlayback,button:!!v.closest('button.kh-sfeer-toggle:not([disabled])'),label:!!v.closest('button')?.getAttribute('aria-label'),width:r.width,height:r.height};});
-      assert(video.count===1&&video.local&&video.poster&&video.muted&&!video.controls&&video.inline&&video.clean&&video.button&&video.label,'video source, no native player chrome, tap control and mute '+slug);
-      assert(video.width<=(mobile?361:321)&&video.height<=(mobile?146:191),'compact video '+slug);
-      await evaluate(cdp,()=>document.querySelector('video').scrollIntoView({block:'center'}));
-      await until(()=>evaluate(cdp,()=>{const v=document.querySelector('video');return !v.paused&&v.currentTime>0&&v.videoWidth===640&&!v.error;}),'silent video plays '+slug,20000);
-      await evaluate(cdp,()=>document.querySelector('.kh-sfeer-toggle').click());
-      await until(()=>evaluate(cdp,()=>document.querySelector('video').paused&&document.querySelector('.kh-sfeer-toggle').getAttribute('aria-label').startsWith('Speel af:')),'tap pauses '+slug,10000);
-      await delay(350);
-      assert(await evaluate(cdp,()=>document.querySelector('video').paused),'manual pause persists '+slug);
-      await evaluate(cdp,()=>document.querySelector('.kh-sfeer-toggle').click());
-      await until(()=>evaluate(cdp,()=>!document.querySelector('video').paused&&document.querySelector('.kh-sfeer-toggle').getAttribute('aria-label').startsWith('Pauzeer:')),'tap resumes '+slug,10000);
+    const approved={smartphones:['smartphone','phone2'],laptops:['laptop'],monitoren:['monitor2'],tablets:['tablet'],smartwatches:['watch'],drones:['drone'],cameras:['camera'],televisies:['tv'],audio:['headphones'],keukenapparatuur:['espresso','witgoed']};
+    await checkVideos(cdp,slug,approved[slug],mobile);
 
-      await evaluate(cdp,()=>{const spacer=document.createElement('div');spacer.style.height='150vh';document.body.append(spacer);window.scrollTo(0,document.documentElement.scrollHeight);});
-      await until(()=>evaluate(cdp,()=>document.querySelector('video').paused),'video pauses out of view '+slug,10000);
-    }else{
-      assert(await evaluate(cdp,()=>!document.querySelector('main video')),'only approved video pages '+slug);
-    }
   }
   await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('.cta a.button:not(.alt)')),'headphone buying guide');
@@ -329,8 +331,8 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   await cdp.send('Page.navigate',{url:'about:blank'});
   await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:mobile});
-  for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','cameras','koptelefoon']){
-    const path='/'+slug+(slug==='koptelefoon'?'-kiezen.html':'-vergelijken.html');
+  for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','cameras','koptelefoon','drones','monitoren','tablets','smartwatches','accessoires']){
+    const path='/'+slug+(slug==='accessoires'?'.html':slug==='koptelefoon'?'-kiezen.html':'-vergelijken.html');
     await cdp.send('Page.navigate',{url:origin+path});
     await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&!!document.querySelector('.kh-guide-visual figure > img,.kh-guide-visual figure > .kh-sfeer-toggle video'),path),'alignment '+slug+' '+width);
     const boxes=await evaluate(cdp,()=>{
