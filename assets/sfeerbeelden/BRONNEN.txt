@@ -11,4 +11,10 @@ kitchen.jpg — https://www.pexels.com/photo/water-kettle-home-kitchen-interior-
 Mixkit (stilstaand frame uit Stock Video Free License):
 phone-mixkit.jpg — https://mixkit.co/free-stock-video/phone-on-round-end-table-248/
 laptop-mixkit.jpg — https://mixkit.co/free-stock-video/typing-on-a-laptop-242/
-Licenties per bron controleren; geen algemene vrijwaring voor rechten van derde partijen. Geen video's in deze wijziging.
+Licenties per bron controleren; geen algemene vrijwaring voor rechten van derde partijen.
+
+Goedgekeurde sfeerclips (30 december 2026), lokaal gecomprimeerd tot circa zes seconden, zonder audio:
+assets/sfeervideos/laptop.mp4 + laptop-poster.jpg — https://mixkit.co/free-stock-video/typing-on-a-laptop-242/ (Mixkit Free License)
+assets/sfeervideos/espresso.mp4 + espresso-poster.jpg — https://www.pexels.com/video/9399042/ (Pexels License)
+assets/sfeervideos/camera.mp4 + camera-poster.jpg — https://www.pexels.com/video/4181829/ (Pexels License)
+Geen productaanbiedingen of merkondersteuning; geen externe videotracking.

@@ -15,7 +15,7 @@ const gapsOnly = process.argv.includes('--coverage-gaps');
 const liveOrigin = 'https://www.mijnkoophelder.nl';
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+  '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 
 async function until(fn, description, ms = 90000) {
   const end = Date.now() + ms;
@@ -252,25 +252,36 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     const target=await evaluate(cdp,()=>{const u=new URL(document.querySelector('main a.cta').href);return {page:u.searchParams.get('pagina'),category:u.searchParams.get('categorie'),same:u.origin===location.origin};});
     assert.deepEqual(target,{page:'producten',category,same:true},'guide route '+slug);
     assert(await evaluate(cdp,footer),'guide disclosure '+slug);
-    if(['smartphones','laptops','televisies','audio','keukenapparatuur'].includes(slug)){
-      await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual img');return image?.complete&&image.naturalWidth>0;}),'guide photo '+slug);
-      fits(await evaluate(cdp,layout,['.kh-guide-visual img','main h1','main a.cta']),width,'guide photo '+slug);
-      const visuals=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual img')].map(img=>({local:new URL(img.src).origin===location.origin,alt:!!img.alt})));
-      assert.equal(visuals.length,slug==='laptops'?2:1,'guide photo count '+slug);
+    if(['smartphones','laptops','televisies','audio'].includes(slug)){
+      await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual figure > img');return image?.complete&&image.naturalWidth>0;}),'guide photo '+slug);
+      fits(await evaluate(cdp,layout,['.kh-guide-visual figure > img','main h1','main a.cta']),width,'guide photo '+slug);
+      const visuals=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual figure > img')].map(img=>({local:new URL(img.src).origin===location.origin,alt:!!img.alt})));
+      assert.equal(visuals.length,1,'guide photo count '+slug);
       assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
-      const photoSizes=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual img')].map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height}}));
+      const photoSizes=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-visual figure > img')].map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height}}));
       assert(photoSizes.every(p=>p.width<=(mobile?361:321)&&p.height<=(mobile?146:191)),'guide photos must remain compact '+slug);
 
-      assert(await evaluate(cdp,()=>!document.querySelector('main video')),'photo-only phase '+slug);
+
+    }
+    if(['laptops','keukenapparatuur','cameras'].includes(slug)){
+      const video=await evaluate(cdp,()=>{const v=document.querySelector('video[data-kh-sfeer]');const r=v.getBoundingClientRect();return {count:document.querySelectorAll('main video').length,local:new URL(v.querySelector('source').src).origin===location.origin,poster:new URL(v.poster).origin===location.origin,muted:v.muted,controls:v.controls,inline:v.playsInline,label:!!v.getAttribute('aria-label'),width:r.width,height:r.height};});
+      assert(video.count===1&&video.local&&video.poster&&video.muted&&video.controls&&video.inline&&video.label,'video source, accessibility and mute '+slug);
+      assert(video.width<=(mobile?361:321)&&video.height<=(mobile?146:191),'compact video '+slug);
+      await evaluate(cdp,()=>document.querySelector('video').scrollIntoView({block:'center'}));
+      await until(()=>evaluate(cdp,()=>{const v=document.querySelector('video');return !v.paused&&v.currentTime>0&&v.videoWidth===640&&!v.error;}),'silent video plays '+slug,20000);
+      await evaluate(cdp,()=>{const spacer=document.createElement('div');spacer.style.height='150vh';document.body.append(spacer);window.scrollTo(0,document.documentElement.scrollHeight);});
+      await until(()=>evaluate(cdp,()=>document.querySelector('video').paused),'video pauses out of view '+slug,10000);
+    }else{
+      assert(await evaluate(cdp,()=>!document.querySelector('main video')),'only approved video pages '+slug);
     }
   }
   await cdp.send('Page.navigate',{url:origin+'/koptelefoon-kiezen.html'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('.cta a.button:not(.alt)')),'headphone buying guide');
   fits(await evaluate(cdp,layout,['main h1','.cta a.button:not(.alt)']),width,'headphone guide');
   assert(await evaluate(cdp,footer),'headphone guide disclosure');
-  await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual img');return image?.complete&&image.naturalWidth>0;}),'headphone photo');
-  fits(await evaluate(cdp,layout,['.kh-guide-visual img','main h1']),width,'headphone photo');
-  const headphonePhoto=await evaluate(cdp,()=>{const r=document.querySelector('.kh-guide-visual img').getBoundingClientRect();return {width:r.width,height:r.height}});
+  await until(()=>evaluate(cdp,()=>{const image=document.querySelector('.kh-guide-visual figure > img');return image?.complete&&image.naturalWidth>0;}),'headphone photo');
+  fits(await evaluate(cdp,layout,['.kh-guide-visual figure > img','main h1']),width,'headphone photo');
+  const headphonePhoto=await evaluate(cdp,()=>{const r=document.querySelector('.kh-guide-visual figure > img').getBoundingClientRect();return {width:r.width,height:r.height}});
   assert(headphonePhoto.width<=(mobile?361:321)&&headphonePhoto.height<=(mobile?146:191),'headphone photo must remain compact');
   const headphoneTarget=await evaluate(cdp,()=>{const u=new URL(document.querySelector('.cta a.button:not(.alt)').href);return {category:u.searchParams.get('categorie'),page:u.searchParams.get('pagina'),route:u.pathname+u.search};});
   assert.equal(headphoneTarget.page,'producten');
@@ -311,15 +322,15 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   await cdp.send('Page.navigate',{url:'about:blank'});
   await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:mobile});
-  for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','koptelefoon']){
+  for(const slug of ['smartphones','laptops','televisies','audio','keukenapparatuur','cameras','koptelefoon']){
     const path='/'+slug+(slug==='koptelefoon'?'-kiezen.html':'-vergelijken.html');
     await cdp.send('Page.navigate',{url:origin+path});
-    await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&document.querySelector('.kh-guide-visual img')?.naturalWidth>0,path),'alignment '+slug+' '+width);
+    await until(()=>evaluate(cdp,(path)=>location.pathname===path&&document.readyState==='complete'&&!!document.querySelector('.kh-guide-visual figure > :is(img,video)'),path),'alignment '+slug+' '+width);
     const boxes=await evaluate(cdp,()=>{
-      const f=document.querySelector('.kh-guide-visual'),img=f.querySelector('img'),cta=f.querySelector('a.cta');
+      const f=document.querySelector('.kh-guide-visual'),img=f.querySelector('figure > :is(img,video)'),cta=f.querySelector('a.cta');
       const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
       const box=rect(f),photo=rect(img),button=cta&&rect(cta);
-      const images=[...document.querySelectorAll('.kh-guide-visual img')].map(rect);
+      const images=[...document.querySelectorAll('.kh-guide-visual figure > :is(img,video)')].map(rect);
       return {box,photo,button,images,buttonFragments:cta?.getClientRects().length,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
     });
     assert(boxes.scrollWidth<=boxes.viewport+1,'guide page overflow '+slug+' '+width);
@@ -362,7 +373,7 @@ async function main() {
       origin = 'http://127.0.0.1:' + server.address().port;
     }
     chrome = spawn(process.env.KH_CHROME || 'google-chrome', ['--headless=new',
-      '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+      '--autoplay-policy=no-user-gesture-required', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
       '--no-first-run', '--disable-background-networking', '--disable-dev-shm-usage',
       '--user-data-dir=' + profile, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
     let launchError, stderr = '';
