@@ -211,7 +211,7 @@ async function checkVideos(cdp,slug,expected,mobile) {
   assert.deepEqual(videos.map(v=>v.name),expected,'approved video selection '+slug);
   for(const [i,v] of videos.entries()){
     assert(v.local&&v.poster&&v.muted&&!v.controls&&v.inline&&v.clean&&v.button&&v.label,'video source, no native player chrome, tap control and mute '+slug);
-    assert(v.width>0&&v.height>0&&v.width<=(mobile?361:321)&&v.height<=(mobile?146:191),'compact video '+slug);
+    assert(v.width>0&&v.height>0&&v.width<=(mobile?361:321)&&v.height<=(mobile?146:191),'compact video '+slug+' '+JSON.stringify(v));
     await evaluate(cdp,i=>document.querySelectorAll('video[data-kh-sfeer]')[i].scrollIntoView({block:'center'}),i);
     await delay(350);
     // When two clips share a desktop row, only one autoplays; start the other by its own control.
