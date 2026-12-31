@@ -33,7 +33,7 @@ function serve() {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|lg\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|contact-privacy\.html|auteursrecht\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if (!/^\/(?:index\.html|lg\.html|audioshop\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|contact-privacy\.html|auteursrecht\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
