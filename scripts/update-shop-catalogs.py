@@ -32,20 +32,23 @@ def acer_type(row):
 
 
 def lg_type(row):
- name=(row.get('product_name') or '').lower()
+ name=(row.get('product_name') or '').lower().translate(str.maketrans('‐‑‒–—','-----'))
  category=((row.get('product_type') or '')+' '+(row.get('merchant_category') or '')).lower()
  text=name+' '+category
- if re.search(r'\bmonitor\b|ultragear|ultrafine',text):return 'Monitoren'
- if re.search(r'\bsoundbar\b|\bspeaker\b|xboom|tone free|earbuds|hoofdtelefoon|koptelefoon',text):return 'Audio'
+ # Classify accessories before the device families they refer to.
+ if re.search(r'\bbeschermhoes\b|speakerstandaard|\bwaterfilter\b|\bmr25gb\b|\bhs25xa\b',name):return 'Accessoires'
+ if re.search(r'\bmonitor\b|ultragear|ultrafine|ultrawide|\b(?:27us500|32u701b)\b',text):return 'Monitoren'
+ if re.search(r'\bsoundbar\b|\bspeaker\b|xboom|tone free|sound suite|\bsubwoofer\b|earbuds|hoofdtelefoon|koptelefoon',text):return 'Audio'
  if re.search(r'\b(?:oled|qned|nanocell)\b|\bsmart tv\b|\b(?:4k|8k)\b.*\btv\b|\btelevisie\b',text):return 'Televisies'
- if re.search(r'was-droogcombinatie|wasdroogcombinatie|\bwasmachine\b|\bwasher\b',text):return 'Wasmachines'
+ if re.search(r'was-droogcombinatie|wasdroogcombinatie|washtower|\bwasmachine\b|\bwasher\b',text):return 'Wasmachines'
  if re.search(r'warmtepomp.?droger|\bdroger\b|\bdryer\b',text):return 'Drogers'
  if re.search(r'\bkoelkast\b|koel-vries|refrigerator|instaview',text):return 'Koelkasten'
+ if re.search(r'\bvriezer\b|\bvrieskast\b|\bfreezer\b',text):return 'Vriezers'
  if re.search(r'\bvaatwasser\b|dishwasher',text):return 'Vaatwassers'
  if re.search(r'\bmagnetron\b|microwave',text):return 'Magnetrons'
  if re.search(r'\bstofzuiger\b|cordzero|vacuum',text):return 'Stofzuigers'
- if re.search(r'\bairco\b|air conditioner|warmtepomp',text):return 'Klimaatbeheersing'
  if re.search(r'\bstyler\b|stoomkast',text):return 'Kledingverzorging'
+ if re.search(r'\bairco\b|air conditioner|warmtepomp',text):return 'Klimaatbeheersing'
  if re.search(r'\blaptop\b|gram pro|gram book',text):return 'Laptops'
  if re.search(r'\bprojector\b|\bbeamer\b|cinebeam',text):return 'Projectoren'
  return (row.get('product_type') or row.get('merchant_category') or '').strip() or 'Overige LG-producten'

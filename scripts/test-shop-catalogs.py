@@ -42,6 +42,29 @@ class AcerCatalogTests(unittest.TestCase):
   self.assertEqual(shops.acer_type({'product_name':'4 jaar garantie Laptop','merchant_category':'Accessories'}),'Accessoires')
   self.assertEqual(shops.acer_type({'product_name':'Acer Home Entertainment H5386BDi','merchant_category':'Peripherals'}),'Projectoren')
 class LGCatalogTests(unittest.TestCase):
+ def test_lg_product_categories(self):
+  examples={
+   '11/6kg Was‑droogcombinatie Wit - HPWD116A':'Wasmachines',
+   'LG WashTower 12/10 kg | Dual Inverter HeatPump':'Wasmachines',
+   '185cm Styler Stoomkast met Inverter Warmtepomp':'Kledingverzorging',
+   '324L Vriezer Wit':'Vriezers',
+   '375L Koel‑vriescombinatie Zwart':'Koelkasten',
+   'LG 29" UltraWide IPS Display':'Monitoren',
+   '27US500 - 27US500-W | LG NL':'Monitoren',
+   '32U701B-B combineert een groot scherm':'Monitoren',
+   'LG Sound Suite H7 + Sound Suite M5 x2':'Audio',
+   'LG Sound Suite W7 Wireless Subwoofer':'Audio',
+   'Sound Suite M5 speakerstandaard FS-M51':'Accessoires',
+   'Beschermhoes met Stand voor StanbyME 2':'Accessoires',
+   'LG Waterfilter FSS-002':'Accessoires',
+   'LG MR25GB':'Accessoires',
+   'One-Click Standaard voor StanbyME 2 - HS25XA':'Accessoires',
+   'LG OLED Smart TV':'Televisies',
+   'LG Warmtepomp droger':'Drogers',
+   'LG Airco warmtepomp':'Klimaatbeheersing',
+  }
+  for name,expected in examples.items():
+   with self.subTest(name=name):self.assertEqual(shops.lg_type({'product_name':name}),expected)
  def test_active_lg_feed_and_tracking(self):
   listing=b'Advertiser ID,Membership Status,Datafeed Format,Feed ID\n104943,active,Awin,54321\n104943,inactive,Awin,99999\n'
   self.assertEqual(shops.active_feed_ids(listing,'104943'),['54321'])
