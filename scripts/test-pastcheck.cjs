@@ -130,3 +130,16 @@ assert(!/commissie|advertentielink/i.test(pastJs),'PastCheck repeats affiliate d
 assert(!/commissie/i.test(pastHtml.slice(0,pastHtml.indexOf('<footer>'))),'PastCheck repeats commission before footer');
 assert(!pastHtml.includes('Advertentielinks:')&&/<footer>[\s\S]*Je bestelt bij de winkel\. Commissie bepaalt de selectievolgorde niet\./.test(pastHtml),'Preserve other footer information without removed paragraph');
 assert(pastJs.includes('&a=3124230&m='),'Awin publisher tracking must remain unchanged');
+
+// A fast confirmation is available only for the full, uniquely matched model.
+const vm=require('node:vm');
+const exactCtx=vm.createContext({C});
+vm.runInContext(pastJs.slice(pastJs.indexOf('function exactModelChoice('),pastJs.indexOf('function refreshExactModelAction(')),exactCtx);
+assert.equal(exactCtx.exactModelChoice('iPhone 16 Pro',['iphone 16','iphone 16 pro','iphone 16 pro max']),'iphone 16 pro');
+assert.equal(exactCtx.exactModelChoice('iPhone 16 P',['iphone 16 pro']),'');
+assert.equal(exactCtx.exactModelChoice('Galaxy S25',['galaxy s25 ultra']),'');
+assert.equal(exactCtx.exactModelChoice('HP 3200',['HP 3200','hp  3200']),'');
+assert.equal(exactCtx.exactModelChoice('',['iphone 16']),'');
+for(const prefix of ['phone','tablet','printer'])assert.match(pastHtml,new RegExp('id="'+prefix+'Exact" hidden'));
+assert(pastJs.includes("if(!selected||$('printerModel').value!==selected)selectPrinter()"),'Typing must not reset edited calculator fields for the same selected model');
+console.log('PastCheck exact-model confirmation: full and unique names only; partial, other variants and ambiguous matches rejected.');

@@ -28,3 +28,13 @@ const remove=flat(nodes.compareTable).find(x=>x.className==='kh-compare-remove')
 context.compare=[456];context.renderComparison();assert.match(text(nodes.compareTable),/Voeg een tweede product toe/);context.compare=[];context.renderComparison();assert.match(text(nodes.compareTable),/0 van 3 producten geselecteerd/);assert(!row('Product'));
 assert.match(html,/kh-compare-scroll\{[^}]*overflow-x:auto/);assert.match(html,/kh-compare-matrix tr>:first-child\{[^}]*position:sticky/);
 console.log('Comparison matrix: aligned rows, exact offer links, same-store totals, stale prices, optional other shops, photo and remove actions, one/empty selections and mobile scrolling verified.');
+
+// Only equal, confirmed descriptive rows may disappear. Commercial data and
+// incomplete specifications must stay available even when both are missing.
+context.compare=[123,456];context.renderComparison();
+const toggle=flat(nodes.compareTable).find(x=>x.className==='secondary kh-compare-differences');assert(toggle);assert.equal(toggle.attrs['aria-pressed'],'false');assert(row('Categorie'));
+toggle.onclick();assert(!row('Categorie'));assert(row('Merk'));assert(row('Productprijs'));assert(row('Totaalprijs'));assert(row('Voorraad'));assert(row('Naar de winkel'));assert(row('Bron specificaties'));assert.match(text(nodes.compareTable),/gelijke bevestigde kenmerken verborgen/);
+const back=flat(nodes.compareTable).find(x=>x.className==='secondary kh-compare-differences');assert.equal(back.attrs['aria-pressed'],'true');back.onclick();assert(row('Categorie'));
+assert.equal(context.comparisonEqualKnown(['Onbekend','Onbekend']),false);assert.equal(context.comparisonEqualKnown(['Niet vermeld','Niet vermeld']),false);assert.equal(context.comparisonEqualKnown(['128 GB','128 GB']),true);assert.equal(context.comparisonEqualKnown(['128 GB','256 GB']),false);
+p2.cat='Laptops';context.renderComparison();assert.match(text(nodes.compareTable),/verschillende productcategorieën/);p2.cat='Drones';
+console.log('Comparison differences: equal confirmed features hidden only on request, commercial and missing rows remain, mixed categories explicitly noted.');

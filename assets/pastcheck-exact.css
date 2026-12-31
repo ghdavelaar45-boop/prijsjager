@@ -35,3 +35,6 @@ footer{background:var(--kh-navy);color:#e8edf3;padding:24px 20px}
 footer a{color:white}
 :focus-visible{outline:3px solid var(--kh-orange);outline-offset:3px}
 @media(max-width:600px){header .wrap{gap:10px 14px}header .khLogo{width:min(230px,65vw)}header .back{font-size:13px}h1{font-size:30px;line-height:1.2}.filters,.panel{padding:15px}.hero{padding-top:22px;padding-bottom:18px}}
+
+/* Explicit exact-model confirmation, using the existing secondary button. */
+.exactModelAction{margin-top:8px;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}

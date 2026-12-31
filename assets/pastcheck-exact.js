@@ -93,12 +93,33 @@ $('loadOffers').addEventListener('click',loadOtherOffers);
 $('loadMoreShops').addEventListener('click',()=>{$('allPrinterOffers').open=true;loadOtherOffers();});
 for(const id of ['offerSearch','offerShop'])$(id).addEventListener(id==='offerSearch'?'input':'change',()=>{offerLimit=12;renderOtherOffers();});
 $('offerMore').addEventListener('click',()=>{offerLimit+=12;renderOtherOffers();});
+// Only a single, fully equal model name can be confirmed directly. A partial
+// name (even with one result), or ambiguous normalized name, still needs a choice.
+function exactModelChoice(query,options){
+ const value=C.norm(query);if(!value)return '';
+ const matches=options.filter(name=>C.norm(name)===value);
+ return matches.length===1?matches[0]:'';
+}
+function refreshExactModelAction(prefix){
+ const search=$(prefix+'Search'),select=$(prefix+'Model'),button=$(prefix+'Exact');
+ const exact=exactModelChoice(search.value,[...select.options].map(o=>o.value).filter(Boolean));
+ button.hidden=select.disabled||!exact||select.value===exact;
+ button.textContent=exact?'Kies exact model: '+exact:'Kies exact model';
+ return button.hidden?'':exact;
+}
+for(const prefix of ['phone','tablet','printer']){
+ const select=$(prefix+'Model'),button=$(prefix+'Exact');
+ const choose=()=>{const exact=refreshExactModelAction(prefix);if(!exact)return false;select.value=exact;select.dispatchEvent(new Event('change',{bubbles:true}));return true;};
+ button.addEventListener('click',choose);
+ $(prefix+'Search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!choose()&&!select.disabled)select.focus();}});
+ select.addEventListener('change',()=>refreshExactModelAction(prefix));
+}
 function modelOptions(){
  const query=C.norm($('phoneSearch').value),selected=$('phoneModel').value;
  const models=[...new Set(phones.flatMap(p=>p.models))].filter(m=>query.split(' ').every(w=>m.includes(w))).sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
  $('phoneModel').replaceChildren(new Option(models.length?'Kies het volledige model…':'Geen herkend model gevonden',''),...models.map(m=>new Option(m,m)));
  if(models.includes(selected))$('phoneModel').value=selected;
- $('phoneStatus').textContent=models.length+' modelnamen gevonden. Bron: Smartphonehoesjes.nl · winkelgegevens '+date(phoneManifest.fetchedAt)+'.';renderPhones();
+ $('phoneStatus').textContent=models.length+' modelnamen gevonden. Bron: Smartphonehoesjes.nl · winkelgegevens '+date(phoneManifest.fetchedAt)+'.';refreshExactModelAction('phone');renderPhones();
 }
 function renderPhones(){
  const model=$('phoneModel').value,type=$('phoneType').value;phoneFiltered=phones.filter(p=>p.models.includes(model)&&(type==='all'||p.row[2]===type));$('phoneResults').replaceChildren(...phoneFiltered.slice(0,shown).map(p=>product(p.row,'phone',phoneManifest)));
@@ -124,7 +145,7 @@ async function loadPhones(){try{const c=await catalog('smartphonehoesjes','8261'
  const kind=params.get('soort');if(kind==='alle'||deviceTitle)$('phoneType').value='all';else if(phoneTypes.has(kind))$('phoneType').value=kind;
  modelOptions();
  const requested=sharedModel?C.exactPhoneQuery(sharedModel):C.phoneDeviceModel(deviceTitle);
- if(requested&&[...$('phoneModel').options].some(o=>o.value===requested)){$('phoneModel').value=requested;renderPhones();}
+ if(requested&&[...$('phoneModel').options].some(o=>o.value===requested)){$('phoneModel').value=requested;refreshExactModelAction('phone');renderPhones();}
  else if(deviceTitle||sharedModel){
   const models=C.models(deviceTitle||sharedModel);if(models.length===1){$('phoneSearch').value=models[0];modelOptions();}
   const hint=$('phoneModelHint');hint.hidden=false;hint.textContent='Geen automatische koppeling voor '+(deviceTitle||sharedModel)+'. Kies zelf de volledige juiste uitvoering; kies geen gelijkende variant.';
@@ -136,7 +157,7 @@ function tabletOptions(){
  const models=[...new Set(tablets.flatMap(p=>p.models))].filter(m=>query.split(' ').every(w=>m.includes(w))).sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
  $('tabletModel').replaceChildren(new Option(models.length?'Kies het volledige model…':'Geen herkend model gevonden',''),...models.map(m=>new Option(m,m)));
  if(models.includes(selected))$('tabletModel').value=selected;
- $('tabletStatus').textContent=models.length+' tabletmodellen in '+tablets.length+' herkende accessoires. Winkelgegevens: '+date(phoneManifest.fetchedAt)+'.';renderTablets();
+ $('tabletStatus').textContent=models.length+' tabletmodellen in '+tablets.length+' herkende accessoires. Winkelgegevens: '+date(phoneManifest.fetchedAt)+'.';refreshExactModelAction('tablet');renderTablets();
 }
 function renderTablets(){
  const model=$('tabletModel').value,type=$('tabletType').value;
@@ -157,7 +178,7 @@ function initTablets(){
  tabletOptions();
  const requested=params.get('tablet');if(requested){
   const model=C.exactTabletQuery(requested);
-  if(model&&[...$('tabletModel').options].some(o=>o.value===model)){$('tabletModel').value=model;renderTablets();}
+  if(model&&[...$('tabletModel').options].some(o=>o.value===model)){$('tabletModel').value=model;refreshExactModelAction('tablet');renderTablets();}
   else{$('tabletHint').hidden=false;$('tabletHint').textContent='De gedeelde tabletuitvoering is niet herkend in de huidige winkelgegevens. Kies zelf uitsluitend het volledige juiste model.';}
  }
 }
@@ -197,9 +218,10 @@ function printerOptions(reset=true){
  if(matches.some(p=>p.name===selected))$('printerModel').value=selected;
  const available=matches.filter(p=>matchingPrinterOffers(p).length).length;
  $('printerStatus').textContent=matches.length+' gecontroleerde modelkoppelingen · '+available+' modellen gevonden in de geladen winkelgegevens. Staat jouw model er niet bij? Dan is de passende inkt nog niet bevestigd.';
- if(reset)selectPrinter();else{const p=printers.find(p=>p.name===selected);if(p)renderPrinterOffers(p);}
+ refreshExactModelAction('printer');
+ if(reset){if(!selected||$('printerModel').value!==selected)selectPrinter();}else{const p=printers.find(p=>p.name===selected);if(p)renderPrinterOffers(p);}
 }
 $('printerSearch').addEventListener('input',()=>{if(printerManifest)printerOptions();});
-async function loadPrinters(){try{const [res,c]=await Promise.all([fetch('/assets/pastcheck-models.json?v=20261228f',{cache:'no-cache'}),catalog('coolblue','85161',$('printerStatus'))]);if(!res.ok)throw Error('Modelcontrole tijdelijk niet beschikbaar.');const d=await res.json();printers=d.printers.map(p=>({...p,checkedAt:p.checkedAt||d.checkedAt}));printerManifest=c.manifest;printerRows=c.rows;printerCatalogs.set('coolblue',c);$('loadOffers').disabled=false;$('printerModel').disabled=false;printerOptions();const requested=params.get('printer');if(requested&&printers.some(p=>p.name===requested)){$('printerModel').value=requested;selectPrinter();}}catch(e){$('printerStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';}}
+async function loadPrinters(){try{const [res,c]=await Promise.all([fetch('/assets/pastcheck-models.json?v=20261228f',{cache:'no-cache'}),catalog('coolblue','85161',$('printerStatus'))]);if(!res.ok)throw Error('Modelcontrole tijdelijk niet beschikbaar.');const d=await res.json();printers=d.printers.map(p=>({...p,checkedAt:p.checkedAt||d.checkedAt}));printerManifest=c.manifest;printerRows=c.rows;printerCatalogs.set('coolblue',c);$('loadOffers').disabled=false;$('printerModel').disabled=false;printerOptions();const requested=params.get('printer');if(requested&&printers.some(p=>p.name===requested)){$('printerModel').value=requested;refreshExactModelAction('printer');selectPrinter();}}catch(e){$('printerStatus').textContent=e.message+' Probeer de pagina opnieuw te laden.';}}
 loadPhones();loadPrinters();
 })();

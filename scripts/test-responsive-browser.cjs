@@ -168,10 +168,24 @@ async function check(cdp, origin, width, height) {
     type: document.getElementById('mainCatalogType').value
   }));
   assert.deepEqual(returned, { shop: 'ep', type: 'Vaatwassers' }, 'back must retain the filters');
+  const comparison=await evaluate(cdp,()=>{const choose=i=>document.querySelectorAll('#grid .product .actions button:nth-child(2)')[i].click();choose(0);choose(1);document.querySelector('#showCompare').click();return !!document.querySelector('#sectionBody .kh-compare-differences')});
+  assert(comparison,'comparison control opens from product selection');
+  fits(await evaluate(cdp,layout,['#sectionTitle','.kh-compare-differences','.kh-compare-scroll']),width,'comparison controls');
+  const differences=await evaluate(cdp,()=>{const labels=()=>[...document.querySelectorAll('.kh-compare-matrix tbody tr th')].map(e=>e.innerText);const before=labels();document.querySelector('.kh-compare-differences').click();const after=labels(),pressed=document.querySelector('.kh-compare-differences').getAttribute('aria-pressed');document.querySelector('.kh-compare-differences').click();return {before,after,pressed,restored:labels()}});
+  assert(differences.before.includes('Categorie')&&!differences.after.includes('Categorie')&&differences.after.includes('Productprijs')&&differences.after.includes('Voorraad')&&differences.after.includes('Naar de winkel')&&differences.pressed==='true','difference toggle only hides equal confirmed features');
+  assert.deepEqual(differences.restored,differences.before,'show all restores rows');
+  await evaluate(cdp,()=>document.querySelector('.kh-compare-toolbar a').click());
+  await until(()=>evaluate(cdp,()=>!!document.querySelector('#sectionBody #producten #catalogSearch')),'return from comparison to products');
+  await evaluate(cdp,()=>document.querySelector('#clearCompare').click());
+
   await evaluate(cdp, () => document.getElementById('resetFilters').click());
   const reset = await evaluate(cdp, () => [document.getElementById('mainCatalogShop').value,
     document.getElementById('mainCatalogType').value]);
   assert.deepEqual(reset, ['', ''], 'reset filters');
+  await evaluate(cdp,()=>{const input=document.querySelector('#catalogSearch');input.value='sony wh1000xm5';input.dispatchEvent(new Event('input',{bubbles:true}));});
+  await until(()=>evaluate(cdp,()=>[...document.querySelectorAll('#grid .product h3')].some(h=>/wh[- ]?1000xm5/i.test(h.innerText))),'hyphen-tolerant model search');
+  fits(await evaluate(cdp,layout,['#catalogSearch','#grid .product h3']),width,'model search results');
+
   // Verify a standalone shop page in the same real mobile/desktop viewport,
   // including its direct product details route and existing merchant link.
   await cdp.send('Page.navigate', { url: origin + '/lg.html' });
@@ -345,6 +359,17 @@ async function checkCoverageGaps(cdp, origin, width, height) {
   assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
   await cdp.send('Page.navigate',{url:origin+'/pastcheck-exact.html#printer'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('#printerSearch')),'printer guide');
+  await until(()=>evaluate(cdp,()=>!document.querySelector('#phoneModel').disabled&&!document.querySelector('#tabletModel').disabled&&!document.querySelector('#printerModel').disabled),'exact model lists loaded');
+  for(const prefix of ['phone','tablet','printer']){
+    const confirmed=await evaluate(cdp,prefix=>{const select=document.getElementById(prefix+'Model'),input=document.getElementById(prefix+'Search'),button=document.getElementById(prefix+'Exact');const name=[...select.options].map(o=>o.value).find(v=>v&&v.length>2);input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));return {name,shown:!button.hidden,selected:select.value}},prefix);
+    assert(confirmed.name&&confirmed.shown&&confirmed.selected==='','exact option shown only after full typed name: '+prefix);
+    fits(await evaluate(cdp,layout,['#'+prefix+'Search','#'+prefix+'Model','#'+prefix+'Exact']),width,'exact model confirmation '+prefix);
+    const chosen=await evaluate(cdp,prefix=>{document.getElementById(prefix+'Exact').click();return {value:document.getElementById(prefix+'Model').value,hidden:document.getElementById(prefix+'Exact').hidden}},prefix);
+    assert.deepEqual(chosen,{value:confirmed.name,hidden:true},'explicit exact model confirmation '+prefix);
+  }
+  const calculator=await evaluate(cdp,()=>{const field=document.querySelector('#costForm [name="purchase"]'),input=document.querySelector('#printerSearch');field.value='321';input.value=input.value.toUpperCase();input.dispatchEvent(new Event('input',{bubbles:true}));return field.value});
+  assert.equal(calculator,'321','typing without changing printer preserves calculator input');
+
   await checkVideos(cdp,'printers',['printer-toner','printer-papier'],mobile);
   for(const [route,names] of [['keuzehulp',['keuze-notities']],['pastcheck',['past-kabel','past-hub']]]) {
     await cdp.send('Page.navigate',{url:origin+'/?pagina='+route});

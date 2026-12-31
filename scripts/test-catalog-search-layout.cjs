@@ -53,3 +53,17 @@ assert.deepEqual(typeFilter.options.map(o=>o.value),['','Accessoires','Keukenapp
 refine.category='Beeld & Geluid';refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.value),['','Televisies']);
 refine.category='Accessoires';refine.updateTypes();assert.deepEqual(typeFilter.options.map(o=>o.value),['','Tabletaccessoires']);
 console.log('Catalog layout: collapsed promotions, search-first, reset within reach, filter state, preserved search term, accurate search-result return, load/failure states and photo fallback verified.');
+
+// Model codes are forgiving of punctuation and accents without replacing or
+// changing any source title or treating a different model as a match.
+const search=vm.createContext({brandOf:p=>p.brand,accessoryFamilyFor:p=>p.cat==='Audio'});
+vm.runInContext(html.slice(html.indexOf('const catalogSearchIndex=new WeakMap();'),html.indexOf('function updateActiveCatalogFilters(')),search);
+const products=[{id:1,name:'Sony WH-1000XM5',cat:'Audio',brand:'Sony',imageIsFeed:true},{id:2,name:'Sony WH-1000XM6',cat:'Audio',brand:'Sony',imageIsFeed:true},{id:3,name:'Föhn 2000',cat:'Huishouden',brand:'Merk'},{id:4,name:'Samsung S25+',cat:'Smartphones',brand:'Samsung'},{id:5,name:'Samsung S25',cat:'Smartphones',brand:'Samsung'},{id:6,name:'Sony WH1000XM5',cat:'Audio',brand:'Sony'}];
+const ids=q=>products.filter(p=>search.catalogMatchesQuery(p,search.catalogQuery(q))).map(p=>p.id);
+assert.deepEqual(ids('sony wh1000xm5'),[1,6]);assert.deepEqual(ids('SONY WH-1000XM5'),[1,6]);assert.deepEqual(ids('fohn'),[3]);assert.deepEqual(ids('S25+'),[4]);assert.deepEqual(ids('WH-1000XM6'),[2]);assert.equal(search.catalogSearchKey(products[0]),search.catalogSearchKey(products[0]));assert.equal(products[0].name,'Sony WH-1000XM5');
+// Featured queue optimisation must preserve the existing order including non-featured categories.
+const sample=Array.from({length:220},(_,i)=>({id:i,name:'Model '+(220-i),cat:['Audio','Smartphones','Laptops','Televisies','Keukenapparatuur','Accessoires'][i%6],brand:['Sony','LG','Acer','Unknown','ASUS','Asus'][i%6],imageIsFeed:i%4!==0}));
+function reference(items){const categories=['Smartphones','Laptops','Televisies','Audio','Keukenapparatuur'],brands=['Samsung','Apple','Google','Motorola','OnePlus','Acer','Lenovo','HP','Asus','ASUS','LG','Philips','Sony','JBL','Bose','Sennheiser'];const rank=p=>{const i=brands.findIndex(b=>b.toLowerCase()===p.brand.toLowerCase());return i<0?brands.length:i};const sorted=items.slice().sort((a,b)=>Number(!a.imageIsFeed)-Number(!b.imageIsFeed)||rank(a)-rank(b)||a.name.localeCompare(b.name,'nl'));const queues=categories.map(cat=>{const groups=new Map();for(const p of sorted)if(p.cat===cat){if(!groups.has(p.brand))groups.set(p.brand,[]);groups.get(p.brand).push(p)}const q=[];let remains=true;while(remains){remains=false;for(const g of groups.values())if(g.length){q.push(g.shift());remains=true}}return q});const selected=[];let remains=true;while(remains&&selected.length<48){remains=false;for(const q of queues)if(q.length&&selected.length<48){selected.push(q.shift());remains=true}}const ids=new Set(selected.map(p=>p.id));return selected.concat(items.filter(p=>!ids.has(p.id)))}
+assert.deepEqual(Array.from(search.orderFeaturedProducts(sample),p=>p.id),reference(sample).map(p=>p.id));
+assert.doesNotMatch(html,/p\.name\s*=\s*catalogSearchText/);
+console.log('Catalog search: accent/hyphen tolerant, exact model variants, reused cached keys, original titles and existing featured order verified.');
