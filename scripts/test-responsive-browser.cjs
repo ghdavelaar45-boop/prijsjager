@@ -354,6 +354,19 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     assert(results.every(v=>v.width>0&&v.width<=321&&v.muted),'compact section clips '+route);
     await evaluate(cdp,route=>document.querySelector('#sectionBody #'+route+' video').scrollIntoView({block:'center'}),route);
     await until(()=>evaluate(cdp,route=>{const v=document.querySelector('#sectionBody #'+route+' video');return v.videoWidth===640&&!v.paused&&!v.error;},route),'route clip playback '+route,20000);
+    if(route==='keuzehulp'){
+      await until(()=>evaluate(cdp,()=>document.querySelector('#guideType').options.length>12&&!document.querySelector('#guideTypeSearch').disabled&&!document.querySelector('#guideNeedSearch').disabled),'searchable choice lists');
+      fits(await evaluate(cdp,layout,['#guideTypeSearch','#guideType','#guideNeedSearch','#guideNeed']),width,'choice search controls');
+      const filter=await evaluate(cdp,()=>{const input=document.querySelector('#guideTypeSearch'),type=document.querySelector('#guideType'),before=type.options.length;input.value='televisie';input.dispatchEvent(new Event('input',{bubbles:true}));return {before,after:type.options.length,values:[...type.options].map(o=>o.value),valid:input.validity.valid,hint:document.querySelector('#guideTypeSearchHint').innerText}});
+      assert(filter.after<filter.before&&filter.values.includes('Televisies')&&!filter.valid&&/gevonden/.test(filter.hint),'choice type search narrows options without silently applying');
+      const selected=await evaluate(cdp,()=>{const type=document.querySelector('#guideType'),input=document.querySelector('#guideTypeSearch');type.value='Televisies';type.dispatchEvent(new Event('change',{bubbles:true}));return {type:type.value,search:input.value,valid:input.validity.valid}});
+      assert.deepEqual(selected,{type:'Televisies',search:'',valid:true},'select exact category and reset search');
+      const brands=await evaluate(cdp,()=>{const input=document.querySelector('#guideNeedSearch'),brand=document.querySelector('#guideNeed');if(input.disabled)return {small:true};input.value='sam';input.dispatchEvent(new Event('input',{bubbles:true}));const values=[...brand.options].map(o=>o.value);const samsung=values.find(v=>v.toLowerCase()==='samsung');if(samsung){brand.value=samsung;brand.dispatchEvent(new Event('change',{bubbles:true}));}return {small:false,values,selected:brand.value,search:input.value,valid:input.validity.valid}});
+      if(!brands.small)assert(brands.values.some(v=>v.toLowerCase()==='samsung')&&brands.selected.toLowerCase()==='samsung'&&brands.search===''&&brands.valid,'brand search uses actual available brands');
+      const reset=await evaluate(cdp,()=>{const source=document.querySelector('#guideCatalogSource');source.value='curated';source.dispatchEvent(new Event('change',{bubbles:true}));return ['guideType','guideNeed'].every(id=>document.querySelector('#'+id+'Search').disabled&&document.querySelector('#'+id+'SearchWrap').classList.contains('hidden'))});
+      assert(reset,'curated choice mode retains original controls');
+    }
+
   }
   for(const [path,heading,detail] of [['/contact-privacy.html','Contact en informatie','#privacy'],['/auteursrecht.html','Auteursrecht en gebruiksrechten','main .kh-image-rights']]) {
     await cdp.send('Page.navigate',{url:origin+'/laptops-vergelijken.html'});

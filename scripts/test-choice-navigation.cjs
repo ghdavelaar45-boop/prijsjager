@@ -28,3 +28,30 @@ assert.equal(vm.runInContext("curatedGuideCategory('drones')",context),'Drones')
 assert.equal(vm.runInContext("curatedGuideCategory('camera')",context),'Camera’s');
 assert.equal(vm.runInContext("curatedGuideCategory('headphones')",context),'Audio');
 console.log('Choice guide: full-catalog submission, source labels, category routes, exact model details and comparisons verified.');
+
+// Searchable native select lists: use the same production functions, and only
+// actual option values. Typing in the helper must never silently change a filter.
+const listNodes=new Map();
+function listNode(id){if(!listNodes.has(id))listNodes.set(id,{value:'',children:[],textContent:'',disabled:false,validity:'',listeners:{},classList:{hidden:true,add(){this.hidden=true},toggle(_,v){this.hidden=v}},replaceChildren(...args){this.children=args;this.value=args[0]?.value??''},append(v){this.children.push(v)},setCustomValidity(v){this.validity=v},addEventListener(k,fn){this.listeners[k]=fn},focus(){this.focused=true}});return listNodes.get(id)}
+function Option(text,value){this.text=text;this.value=value;}
+const listSource={value:'both'},listContext=vm.createContext({$:listNode,source:listSource,Option,normalize:s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()});
+const listCode=html.slice(html.indexOf('const guideListEntries=new Map();'),html.indexOf('function clear(){ $(\'guideResults\')'));
+vm.runInContext(listCode,listContext);
+const types=['Televisies','Televisiebeugels','Laptops','3D printers','Één test',...Array.from({length:20},(_,i)=>'Type '+i)];
+listContext.types=types;
+vm.runInContext("fill('guideType',types,'Alle productsoorten')",listContext);
+const type=listNode('guideType'),typeSearch=listNode('guideTypeSearch'),typeHint=listNode('guideTypeSearchHint');
+assert.equal(type.children.length,types.length+1);assert.equal(typeSearch.disabled,false);
+typeSearch.value='TELEVISIE';typeSearch.listeners.input();assert.deepEqual(type.children.map(o=>o.value),['','Televisies','Televisiebeugels']);assert(typeSearch.validity);assert.match(typeHint.textContent,/2 mogelijkheden/);assert.equal(type.value,'');
+type.value='Televisies';type.listeners.change();assert.equal(type.value,'Televisies');assert.equal(typeSearch.value,'');assert.equal(typeSearch.validity,'');assert.equal(type.children.length,types.length+1);
+typeSearch.value='een test';typeSearch.listeners.input();assert(type.children.some(o=>o.value==='Één test'));assert.equal(type.value,'Televisies');assert(typeSearch.validity);
+typeSearch.value='geen-bestaand-type';typeSearch.listeners.input();assert.match(typeHint.textContent,/Geen mogelijkheden/);assert.equal(type.value,'Televisies');
+typeSearch.value='';typeSearch.listeners.input();assert.equal(type.children.length,types.length+1);assert.equal(typeSearch.validity,'');
+let prevented=false;typeSearch.listeners.keydown({key:'Enter',preventDefault(){prevented=true}});assert(prevented&&type.focused);
+listContext.brands=['Samsung','Sony',...Array.from({length:14},(_,i)=>'Merk '+i)];vm.runInContext("fill('guideNeed',brands,'Geen merkvoorkeur')",listContext);
+const brand=listNode('guideNeed'),brandSearch=listNode('guideNeedSearch');brandSearch.value='sam';brandSearch.listeners.input();assert.deepEqual(brand.children.map(o=>o.value),['','Samsung']);assert(brandSearch.validity);
+brand.value='Samsung';brand.listeners.change();assert.equal(brand.value,'Samsung');assert.equal(brandSearch.validity,'');
+vm.runInContext("fill('guideNeed',['Sony'],'Geen merkvoorkeur')",listContext);assert.equal(brand.value,'');assert(brandSearch.disabled);assert(listNode('guideNeedSearchWrap').classList.hidden);
+vm.runInContext('guideListsEnabled(false)',listContext);assert(typeSearch.disabled&&brandSearch.disabled);assert.equal(typeSearch.validity,'');assert(listNode('guideTypeSearchWrap').classList.hidden);
+listSource.value='curated';vm.runInContext("fill('guideType',types,'')",listContext);assert(typeSearch.disabled);assert(listNode('guideTypeSearchWrap').classList.hidden);
+console.log('Choice guide option search: case/accent-insensitive, exact choices, no hidden filter changes, zero matches, keyboard, category/brand reset, curated mode verified.');
