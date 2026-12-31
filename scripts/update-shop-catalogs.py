@@ -175,15 +175,19 @@ def read_rows(raw):
  return rows
 
 def build(raw,shop,stamp=None):
- cfg=SHOPS[shop];rows=read_rows(raw) if isinstance(raw,bytes) else raw;items=[];seen=set()
+ cfg=SHOPS[shop];rows=read_rows(raw) if isinstance(raw,bytes) else raw;items=[];seen={}
  for r in rows:
   if r['merchant_id']!=cfg['mid']:raise ValueError('Unexpected merchant')
   if shop=='mobielnl' and not mobiel_phone(r):continue
   u=urlsplit(r['aw_deep_link']);q=parse_qs(u.query)
   if u.scheme!='https' or u.netloc!='www.awin1.com' or u.path!='/pclick.php' or q.get('a')!=['3124230'] or q.get('m')!=[cfg['mid']] or not re.fullmatch(r'\d+',q.get('p',[''])[0]):raise ValueError('Unexpected affiliate link')
   pid=q['p'][0]
-  if pid in seen:continue
-  seen.add(pid);image=''
+  identity=(r['product_name'].strip().casefold(),(r.get('brand_name') or '').strip().casefold())
+  if not identity[0]:raise ValueError('Missing product name')
+  if pid in seen:
+   if seen[pid]!=identity:raise ValueError('Conflicting product identity for the same Awin ID')
+   continue
+  seen[pid]=identity;image=''
   for key in ['merchant_image_url','large_image','alternate_image','merchant_thumb_url']:
    candidate=(r.get(key) or '').strip();v=urlsplit(candidate)
    if v.scheme=='https' and v.hostname in cfg['hosts'] and not v.username and not v.password and v.port in (None,443) and (shop!='dutchplaza' or v.path.startswith('/shops/328120/files/')):image=candidate;break

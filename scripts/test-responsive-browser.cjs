@@ -186,6 +186,20 @@ async function check(cdp, origin, width, height) {
   await until(()=>evaluate(cdp,()=>[...document.querySelectorAll('#grid .product h3')].some(h=>/wh[- ]?1000xm5/i.test(h.innerText))),'hyphen-tolerant model search');
   fits(await evaluate(cdp,layout,['#catalogSearch','#grid .product h3']),width,'model search results');
 
+  // Explicit category features: choose 5G from phone source titles, then verify every result.
+  await evaluate(cdp,()=>{document.querySelector('#resetFilters').click();[...document.querySelectorAll('#categories button')].find(e=>e.innerText==='Smartphones').click();});
+  await until(()=>evaluate(cdp,()=>[...document.querySelector('#catalogFeature').options].some(o=>o.value==='Mobiel netwerk: 5G')),'5G feature available');
+  const feature=await evaluate(cdp,()=>{const f=document.querySelector('#catalogFeature');f.value='Mobiel netwerk: 5G';f.dispatchEvent(new Event('change',{bubbles:true}));return {state:document.querySelector('#activeCatalogFilters').innerText,names:[...document.querySelectorAll('#grid .product h3')].map(e=>e.innerText)};});
+  assert(feature.state.includes('5G') && feature.names.length>0 && feature.names.every(name=>/\b5G\b(?!\s*Hz)/i.test(name)),'5G matches confirmed source titles only');
+  fits(await evaluate(cdp,layout,['#catalogFeature','#grid .product .catalogTotal']),width,'feature filter and price');
+  const totals=await evaluate(cdp,()=>{const sort=document.querySelector('#sort');sort.value='total';sort.dispatchEvent(new Event('change',{bubbles:true}));return [...document.querySelectorAll('#grid .product .catalogTotal')].map(e=>e.dataset.total===undefined?null:Number(e.dataset.total));});
+  assert(totals.length>0 && totals.every((value,i)=>!i||(totals[i-1]??Infinity)<=(value??Infinity)),'known totals first, ascending');
+  fits(await evaluate(cdp,layout,['#sort','#catalogOrderNote','#grid .product .catalogTotal']),width,'total price control');
+  await evaluate(cdp,()=>{document.querySelector('#resetFilters').click();const shop=document.querySelector('#mainCatalogShop');shop.value='mobielnl';shop.dispatchEvent(new Event('change',{bubbles:true}));});
+  const mobileOffers=await evaluate(cdp,()=>[...document.querySelectorAll('#grid .product')].map(e=>e.querySelector('h3').innerText+'|'+e.querySelector('.price').innerText+'|'+e.querySelector('.catalogTotal').innerText));
+  if(mobileOffers.length)assert(new Set(mobileOffers).size===mobileOffers.length,'duplicate identical Mobiel.nl listings condensed');
+  await evaluate(cdp,()=>document.querySelector('#resetFilters').click());
+
   // Verify a standalone shop page in the same real mobile/desktop viewport,
   // including its direct product details route and existing merchant link.
   await cdp.send('Page.navigate', { url: origin + '/lg.html' });

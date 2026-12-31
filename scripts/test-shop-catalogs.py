@@ -8,6 +8,14 @@ def feed(row):
  return gzip.compress(s.getvalue().encode())
 def rows(result):return json.loads(gzip.decompress(result['catalog-00.json.gz']))
 class CatalogTests(unittest.TestCase):
+ def test_conflicting_duplicate_ids_are_rejected(self):
+  products=[{**ROW,'aw_deep_link':ROW['aw_deep_link'].replace('p=123','p='+str(i))} for i in range(100)]
+  self.assertEqual(len(rows(shops.build(products+[products[0]],'smartphonehoesjes'))),100)
+  for change in [{'product_name':'Different phone model'},{'brand_name':'Different brand'}]:
+   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'Conflicting product identity'):
+    shops.build(products+[{**products[0],**change}],'smartphonehoesjes')
+  with self.assertRaisesRegex(ValueError,'Missing product name'):
+   shops.build([{**products[0],'product_name':' '}]+products[1:],'smartphonehoesjes')
  def test_price_and_official_photo(self):
   result=shops.build(feed(ROW),'smartphonehoesjes','2026-10-22T10:00:00+00:00');r=rows(result);self.assertEqual(r[0][5],12.5);self.assertEqual(r[0][6],0);self.assertTrue(r[0][7]);self.assertEqual(json.loads(result['manifest.json'])['schema'],2)
  def test_unsafe_images_removed(self):
