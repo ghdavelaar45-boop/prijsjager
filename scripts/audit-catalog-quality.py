@@ -87,5 +87,5 @@ if __name__ == "__main__":
     report = audit()
     print("Catalogue structure, source hosts and affiliate link syntax verified; not a visual or live merchant check.")
     for shop, row in report.items():
-        print(f"{shop}: {row['listings']} listings, {row['missing_photo']} missing photos, {row['missing_price']} missing prices, {row['quarantined']} verified unavailable destinations held, {row['unreferenced_parts']} unreferenced parts; {row['fetched_at']}")
+        print(f"{shop}: {row['listings']} listings, {row['missing_photo']} missing photos, {row['missing_price']} missing prices, {row['quarantined']} quality holds, {row['unreferenced_parts']} unreferenced parts; {row['fetched_at']}")
     print("TOTAL:", {k: sum(row[k] for row in report.values()) for k in ("listings", "missing_photo", "missing_price", "quarantined")})

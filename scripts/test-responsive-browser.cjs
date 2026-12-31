@@ -202,6 +202,26 @@ async function check(cdp, origin, width, height) {
     back: 'ok', reset: 'ok', overflow: false }));
 }
 
+async function checkAudioshop(cdp,origin,width,height) {
+  await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
+  await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
+  fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
+  await evaluate(cdp,()=>document.querySelector('#winkeloverzicht a[href="/audioshop.html"]').click());
+  await until(()=>evaluate(cdp,()=>document.body.dataset.shop==='audioshop'&&!document.querySelector('#accessoryQuery')?.disabled&&!!document.querySelector('#accessoryCatalog .card a.primary')),'Audioshop catalogue');
+  fits(await evaluate(cdp,layout,['#accessoryQuery','#accessoryType','#accessorySort','#accessoryCatalog .card h2','#accessoryCatalog .card a.primary']),width,'Audioshop catalogue');
+  const sample=await evaluate(cdp,()=>{
+    const card=document.querySelector('#accessoryCatalog .card'),link=card.querySelector('a.primary'),detail=card.querySelector('a[href^="/?product="]');
+    return {name:card.querySelector('h2').innerText,url:link.href,rel:link.rel,detail:detail?.getAttribute('href')};
+  });
+  const url=new URL(sample.url);assert.equal(url.host,'www.audioshop.nl');assert.equal(url.pathname,'/website/Includes/TradeTracker/index.php');assert.equal(url.searchParams.get('tt'),'20790_1687778_518245_');assert.equal(new URL(url.searchParams.get('r')).host,'www.audioshop.nl');assert(sample.rel.includes('sponsored'));
+  assert(sample.detail,'Direct product detail required');
+  await cdp.send('Page.navigate',{url:origin+sample.detail});
+  await until(()=>evaluate(cdp,()=>!!document.querySelector('#modalTitle')?.innerText&&!document.getElementById('detailModal').classList.contains('hidden')),'Audioshop product details');
+  const result=await evaluate(cdp,()=>({name:document.querySelector('#modalTitle').innerText,link:[...document.querySelectorAll('#detailModal .kh-detail-offers .shopBtn')].some(a=>a.href.includes('20790_1687778_518245_'))}));
+  assert.equal(result.name,sample.name);assert(result.link);fits(await evaluate(cdp,layout,['#modalTitle','#closeModal','#detailModal .kh-detail-offers']),width,'Audioshop details');
+  console.log('Audioshop viewport '+width+': shop card, catalogue and direct product detail verified');
+}
+
 // Coverage missed in the previous release checks: the standalone accessory
 // catalogue, guide shortcuts and published promotions on both screen sizes.
 async function checkVideos(cdp,slug,expected,mobile) {
@@ -460,6 +480,7 @@ async function main() {
     for (const [width, height] of [[390, 844], [1366, 900]]) {
       if (!gapsOnly) await check(cdp, origin, width, height);
       await checkCoverageGaps(cdp, origin, width, height);
+      await checkAudioshop(cdp,origin,width,height);
     }
     for(const [width,height] of [[320,740],[360,800],[390,844],[430,932],[700,900],[1366,900]]) await checkGuideAlignment(cdp,origin,width,height);
     console.log('Real Chrome viewport checks passed (simulated smartphone and desktop).');

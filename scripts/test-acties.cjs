@@ -51,7 +51,7 @@ for(const shop of ['dutchplaza','mobielnl'])assert(blackFridayPage.includes(shop
 for(const code of ['BF3','SAVE10','GPU10'])assert(data.promotions.some(p=>p.code===code),'Expected already-announced Acer promotion '+code);
 console.log('Promotion tests passed: central and legacy shop policies, source checks, exact start and expiry, safe fallback.');
 
-assert.equal(Object.keys(renderer.shops).length,11);
+assert.equal(Object.keys(renderer.shops).length,12);
 const now=Date.parse('2026-12-28T12:00:00+01:00');
 assert(data.publicOffers.length>=7);
 for(const offer of data.publicOffers){

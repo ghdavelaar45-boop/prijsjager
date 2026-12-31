@@ -8,7 +8,7 @@ from urllib.request import urlopen
 from feed_retry import retry_download
 ROOT=Path(__file__).resolve().parents[1]
 MAX_FEED_BYTES=250_000_000
-SHOPS={'hobo':('37535','2232033','www.hobo.nl','/tradetracker-redirect/'),'yorcom':('4837','253916','www.yorcom.nl','/shopping/'),'ep':('16964', '1944992', 'www.ep.nl', '/trade/'),'expert':('5515', '254727', 'www.expert.nl', '/tt/'),'bax':('1687', '2090520', 'www.bax-shop.nl', '/tradetracker/')}
+SHOPS={'audioshop':('20790','1687778','www.audioshop.nl','/website/Includes/TradeTracker/index.php'),'hobo':('37535','2232033','www.hobo.nl','/tradetracker-redirect/'),'yorcom':('4837','253916','www.yorcom.nl','/shopping/'),'ep':('16964', '1944992', 'www.ep.nl', '/trade/'),'expert':('5515', '254727', 'www.expert.nl', '/tt/'),'bax':('1687', '2090520', 'www.bax-shop.nl', '/tradetracker/')}
 IMAGE_HOSTS={'ep': 'cdn.electronicpartner.io', 'expert': 'www.expert.nl', 'bax': 'static.bax-shop.nl'}
 TARGET_HOSTS={'ep':{'www.ep.nl','ep.nl'}}
 # These exact HOBO destination URLs were checked individually on 2026-12-29.
@@ -58,8 +58,9 @@ HOBO_UNAVAILABLE_PATHS=frozenset({
  "/paradigm-persona-sub-zwart-hoogglans-subwoofer.html",
 })
 def unavailable_destination(shop,url):
- if shop!='hobo':return False
+ if shop not in {'hobo','audioshop'}:return False
  target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
+ if shop=='audioshop':return target.scheme=='https' and target.netloc=='www.audioshop.nl' and target.path in {'/philips-she3705wt-00','/nedis-wafelijzer-750-w-zwart'}
  return target.scheme=='https' and target.netloc=='www.hobo.nl' and target.path in HOBO_UNAVAILABLE_PATHS
 
 SPECIAL_STOCK=re.compile(
@@ -78,6 +79,29 @@ def valid_link(url,shop):
  if u.scheme!='https' or u.netloc!=host or u.path!=path or q.get('tt')!=[campaign+'_'+fid+'_518245_'] or len(q.get('r',[]))!=1:return False
  target=urlsplit(q.get('r',[''])[0])
  return target.scheme=='https' and target.netloc in TARGET_HOSTS.get(shop,{host}) and not target.username and not target.password
+def audioshop_stock(p):
+ stock=prop(p,'stock')
+ return bool(re.fullmatch(r'\d+',stock) and int(stock)>0)
+def audioshop_hold(p):
+ # Hold incomplete identities and special stock from every view.
+ # Two Audioshop destinations are held after repeated 503 responses, until rechecked.
+ labels=[p['name'],prop(p,'categoryPath'),prop(p,'condition')]
+ ean=prop(p,'EAN')
+ return (not re.fullmatch(r'\d{8}|\d{12,14}',ean) or not any(ean) or sum(int(d)*(3 if i%2 else 1) for i,d in enumerate(reversed(ean)))%10
+         or not prop(p,'brand') or not prop(p,'MPN')
+         or any(SPECIAL_STOCK.search(label) or re.search(r'\b2e\s*kans\b',label,re.I) for label in labels)
+         or (prop(p,'condition').lower() not in {'','new','nieuw','neu'}))
+def audioshop_category(p,category):
+ t=prop(p,'type').lower()
+ name=p['name'].lower()
+ if 'kabels/stekkers/converters'==t:return 'Audiokabels en adapters'
+ if t=='losse speaker':return 'Luidsprekeronderdelen'
+ if any(s in t for s in ('accessoires','spike','onderhoudsmiddelen','bescherming','batterij')):return 'Audioaccessoires'
+ if 'switcher' in name or 'uitbreidings' in name:return 'Audioaccessoires'
+ if category=='Accessoires':return 'Audioaccessoires'
+ if category=='Versterkers & Receivers':return 'Versterkers'
+ if category=='HiFi' and 'platenspeler' in name:return 'Platenspelers'
+ return category
 def catalog_id(shop,product_id):
  return str(1000000000000000+int(hashlib.sha256((shop+':'+str(product_id)).encode()).hexdigest()[:12],16))
 
@@ -86,6 +110,7 @@ def match_rows(data,shop):
   ean=prop(p,'EAN')
   brand=prop(p,'brand')
   if not ean or not brand:continue
+  if shop=='audioshop' and (audioshop_hold(p) or not audioshop_stock(p)):continue
   url=p['URL']
   if unavailable_destination(shop,url):continue
   target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
@@ -109,7 +134,7 @@ def build(data,shop,stamp=None):
   pid=catalog_id(shop,p['ID'])
   if pid in seen:raise ValueError('Duplicate product identity')
   seen.add(pid)
-  if unavailable_destination(shop,p['URL']):
+  if unavailable_destination(shop,p['URL']) or (shop=='audioshop' and audioshop_hold(p)):
    held+=1;continue
   image=''
   for candidate in p.get('images',[])+[prop(p,'imageURL_large')]:
@@ -121,6 +146,8 @@ def build(data,shop,stamp=None):
   # Merchant category paths retain actual product types rather than guessed specifications.
   category=next((part.strip() for part in reversed(re.split(r'\s*[>|/]\s*',category)) if part.strip()),'Overige producten')
   stock=prop(p,'stock').lower() in {'ja','yes','1','in stock','op voorraad','true'}
+  if shop=='audioshop':
+   stock=audioshop_stock(p);category=audioshop_category(p,category)
   items.append([str(p.get('name','')).strip(),prop(p,'brand','Overige merken'),category,image,pid,price,money(prop(p,'deliveryCosts_NL') or prop(p,'deliveryCosts')),stock,p['URL']])
  if any(not p[0] for p in items):raise ValueError('Missing product name')
  items.sort(key=lambda p:p[0].casefold());out={};files=[]
@@ -159,6 +186,6 @@ def main():
   for name,raw in outputs.items():(target/name).write_bytes(raw)
   for p in target.glob('catalog-*.json.gz'):
    if p.name not in outputs:p.unlink()
-  m=json.loads(outputs['manifest.json']);print(shop+': '+str(m['count'])+' products, '+str(m['withPrices'])+' prices, '+str(m['withImages'])+' photos'+('; '+str(m.get('quarantinedCount',0))+' held (verified non-product destination)' if m.get('quarantinedCount') else ''))
+  m=json.loads(outputs['manifest.json']);print(shop+': '+str(m['count'])+' products, '+str(m['withPrices'])+' prices, '+str(m['withImages'])+' photos'+('; '+str(m.get('quarantinedCount',0))+' held (quality validation)' if m.get('quarantinedCount') else ''))
  if a.match_file:Path(a.match_file).write_text(json.dumps(matches))
 if __name__=='__main__':main()

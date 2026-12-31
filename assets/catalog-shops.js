@@ -9,6 +9,7 @@ const shops={
  hobo:{dir:'hobo',name:'Hobo.nl',merchant:'37535',publisher:'518245',network:'tradetracker',host:'www.hobo.nl',path:'/tradetracker-redirect/',feed:'2232033',images:['www.hobo.nl']},
  ep:{"dir":"ep","name":"EP.nl","merchant":"16964","publisher":"518245","network":"tradetracker","host":"www.ep.nl","path":"/trade/","feed":"1944992","images":["cdn.electronicpartner.io"],"targets":["www.ep.nl","ep.nl"]},
  expert:{"dir":"expert","name":"Expert.nl","merchant":"5515","publisher":"518245","network":"tradetracker","host":"www.expert.nl","path":"/tt/","feed":"254727","images":["www.expert.nl"],"targets":["www.expert.nl","www.expert.nl"]},
+ audioshop:{dir:"audioshop",name:"Audioshop.nl",merchant:"20790",publisher:"518245",network:"tradetracker",host:"www.audioshop.nl",path:"/website/Includes/TradeTracker/index.php",feed:"1687778",images:["www.audioshop.nl"]},
  bax:{"dir":"bax","name":"Bax Music","merchant":"1687","publisher":"518245","network":"tradetracker","host":"www.bax-shop.nl","path":"/tradetracker/","feed":"2090520","images":["static.bax-shop.nl"],"targets":["www.bax-shop.nl","www.bax-shop.nl"]},
  yorcom:{dir:'yorcom',name:'Yorcom.nl',merchant:'4837',publisher:'518245',network:'tradetracker',host:'www.yorcom.nl',path:'/shopping/',feed:'253916',images:['www.yorcom.nl']}
 };

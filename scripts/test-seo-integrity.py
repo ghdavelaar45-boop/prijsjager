@@ -84,7 +84,7 @@ def main():
     assert 'affiliate-productfeed' not in (ROOT/'assets/accessoires-catalog.js').read_text()
     assert 'Nederlandse affiliate-assortiment' not in (ROOT/'index.html').read_text()
     for name in ('index.html', 'black-friday.html', 'pastcheck-exact.html',
-                 'accessoires.html', 'acer.html', 'bax.html', 'coolblue.html', 'ep.html',
+                 'accessoires.html', 'acer.html', 'audioshop.html', 'bax.html', 'coolblue.html', 'ep.html',
                  'expert.html', 'hobo.html', 'lg.html', 'yorcom.html'):
         source = (ROOT/name).read_text()
         footer = re.search(r'<footer\b.*?</footer>', source, re.S | re.I)

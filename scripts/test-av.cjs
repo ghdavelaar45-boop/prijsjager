@@ -9,12 +9,12 @@ assert.equal(context.classify('TV meubels','Vogel&apos;S EPC6545 TV meubel'),'')
 assert.equal(context.classify('Televisies','LG OLED C5 55 inch'),'Televisies');
 const labels=Array.from(context.types,t=>context.labels[t]);assert.deepEqual(labels,labels.slice().sort((a,b)=>a.localeCompare(b,'nl')));
 const counts=Object.fromEntries(context.types.map(t=>[t,0])),images={...counts},shops={};
-for(const shop of ['coolblue','ep','expert','yorcom','dutchplaza','hobo','bax']){
+for(const shop of ['coolblue','ep','expert','yorcom','dutchplaza','hobo','bax','audioshop']){
  const dir='data/'+shop;if(!fs.existsSync(dir+'/manifest.json'))continue;
  const m=JSON.parse(fs.readFileSync(dir+'/manifest.json'));shops[shop]=0;
  for(const part of m.files){
   const rows=JSON.parse(zlib.gunzipSync(fs.readFileSync(dir+'/'+part.file)));
-  for(const row of rows){const type=(['coolblue','ep','expert','yorcom','dutchplaza'].includes(shop)&&context.kitchen(row[2],row[0]))?'':context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;if(row[3])images[type]++;}}
+  for(const row of rows){const type=(shop==='audioshop'&&/(?:accessoire|onderdelen|kabel)/i.test(row[2]))?'':(['coolblue','ep','expert','yorcom','dutchplaza'].includes(shop)&&context.kitchen(row[2],row[0]))?'':context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;if(row[3])images[type]++;}}
  }
 }
 assert.ok(Object.values(counts).filter(v=>v>0).length>=5,'At least five actual categories expected');
@@ -39,15 +39,15 @@ for(const id of ['avDiscovery','kitchenDiscovery']){const section=html.match(new
 console.log('AV parity: same action classes, real aggregate product filter and AV guide verified.');
 
 const shopNav=html.match(/<nav class="shopBrowse"[\s\S]*?<\/nav>/)[0];
-assert.equal([...shopNav.matchAll(/<img\b/g)].length,11);
-assert.equal([...shopNav.matchAll(/<a\b/g)].length,11);
+assert.equal([...shopNav.matchAll(/<img\b/g)].length,12);
+assert.equal([...shopNav.matchAll(/<a\b/g)].length,12);
 assert.ok(html.indexOf('id="winkeloverzicht"')>html.indexOf('id="sectionOverlay"'));
 assert.ok(html.indexOf('id="winkeloverzicht"')<html.indexOf('id="footer"'));
 assert.ok(html.indexOf('id="grid"')<html.indexOf('id="winkeloverzicht"'));
 assert.ok(html.includes('href="#winkeloverzicht"'));
 assert.ok(html.includes("revealInPanel($('winkeloverzicht'))"));
 assert.ok(html.includes('#winkeloverzicht .shopBrowse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));
-console.log('Retailer layout: eleven cards after catalog and before footer, with jump link.');
+console.log('Retailer layout: twelve cards after catalog and before footer, with jump link.');
 
 assert.ok(html.indexOf('id="khOffersTitle"')<html.indexOf('id="eliteDiscover"'));
 assert.ok(html.includes('id="hoofdmenu"><a href="/?pagina=producten">Producten</a>'));
@@ -73,7 +73,7 @@ assert.equal([...html.matchAll(/id="searchForm"/g)].length,1);
 assert.ok(html.includes('#homeContent .kh-start-grid{grid-template-columns:minmax(0,1fr)'));
 console.log('Compact start navigation: eight routes plus sharing, product categories retained, desktop/mobile layout verified.');
 
-const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','lg.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
+const compactPages=['black-friday.html','coolblue.html','accessoires.html','acer.html','lg.html','hobo.html','yorcom.html','ep.html','expert.html','bax.html','audioshop.html','pastcheck-exact.html','koptelefoon-kiezen.html','laptops-vergelijken.html','smartphones-vergelijken.html','televisies-vergelijken.html','audio-vergelijken.html'];
 for(const page of compactPages){
  const pageHtml=fs.readFileSync(page,'utf8');
  assert.ok(/\/assets\/kh-compact-pages\.css\?v=\d+/.test(pageHtml),page+' compact style missing');

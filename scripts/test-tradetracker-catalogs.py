@@ -3,7 +3,7 @@ from pathlib import Path
 spec=importlib.util.spec_from_file_location('tt',Path(__file__).with_name('update-tradetracker-catalogs.py'));tt=importlib.util.module_from_spec(spec);spec.loader.exec_module(tt)
 def feed(shop):
  campaign,fid,host,path=tt.SHOPS[shop]
- return {'products':[{'ID':str(i),'campaignID':int(campaign),'name':'Test '+str(i),'price':{'currency':'EUR','amount':99.5},'URL':'https://'+host+path+'?tt='+campaign+'_'+fid+'_518245_&r=https%3A%2F%2F'+host+'%2Fproduct%2F'+str(i),'images':['https://'+host+'/photo.jpg'],'properties':{'brand':['Test'],'stock':['ja'],'deliveryCosts':['0'],'categoryPath':['Computers > Laptops']}} for i in range(100)]}
+ return {'products':[{'ID':str(i),'campaignID':int(campaign),'name':'Test '+str(i),'price':{'currency':'EUR','amount':99.5},'URL':'https://'+host+path+'?tt='+campaign+'_'+fid+'_518245_&r=https%3A%2F%2F'+host+'%2Fproduct%2F'+str(i),'images':['https://'+host+'/photo.jpg'],'properties':{'brand':['Test'],'stock':['2'] if shop=='audioshop' else ['ja'],'EAN':['4006381333931'] if shop=='audioshop' else [],'MPN':['TEST-'+str(i)] if shop=='audioshop' else [],'deliveryCosts':['0'],'categoryPath':['Computers > Laptops']}} for i in range(100)]}
 class FeedTests(unittest.TestCase):
  def test_tracking_prices_images_and_safe_stable_ids(self):
   ids=set()
@@ -55,6 +55,7 @@ class FeedTests(unittest.TestCase):
  def test_comparisons_include_regular_assortment_and_exclude_special_stock(self):
   for shop in tt.SHOPS:
    data=feed(shop)
+   for p in data['products']:p['properties']['EAN']=[]
    regular,outlet,demo,used,uncategorized=[data['products'][i] for i in range(5)]
    for p in (regular,outlet,demo,used,uncategorized):
     p['properties']['EAN']=['4006381333931']
@@ -66,4 +67,7 @@ class FeedTests(unittest.TestCase):
    with self.subTest(shop=shop):
     rows=list(tt.match_rows(data,shop))
     self.assertEqual([row['catalog_id'] for row in rows],[tt.catalog_id(shop,regular['ID'])])
+ def test_audioshop_quantity_and_quarantine(self):
+  data=feed('audioshop');p=data['products'];p[0]['properties']['stock']=['21'];p[1]['properties']['stock']=['0'];p[2]['name']='Test 2ekans';p[3]['properties']['MPN']=[]
+  out=tt.build(data,'audioshop');rows={r[4]:r for r in json.loads(gzip.decompress(out['catalog-00.json.gz']))};self.assertEqual(len(rows),98);self.assertTrue(rows[tt.catalog_id('audioshop',p[0]['ID'])][7]);self.assertFalse(rows[tt.catalog_id('audioshop',p[1]['ID'])][7]);self.assertNotIn(tt.catalog_id('audioshop',p[2]['ID']),rows);self.assertNotIn(tt.catalog_id('audioshop',p[3]['ID']),rows);self.assertEqual(len(list(tt.match_rows(data,'audioshop'))),97)
 if __name__=='__main__':unittest.main()

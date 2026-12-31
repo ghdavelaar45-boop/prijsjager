@@ -13,6 +13,7 @@ const shops={
  mobielnl:{name:'Mobiel.nl',href:'/?winkel=mobielnl&pagina=producten',host:'www.mobiel.nl'},
  lg:{name:'LG',href:'/lg.html',host:'www.lg.com'},
  ep:{name:'EP.nl',href:'/ep.html',host:'www.ep.nl'},
+ audioshop:{name:'Audioshop.nl',href:'/audioshop.html',host:'www.audioshop.nl'},
  bax:{name:'Bax Music',href:'/bax.html',host:'www.bax-shop.nl'}
 };
 const owned=x=>x&&Object.prototype.hasOwnProperty.call(shops,x.shop);

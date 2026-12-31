@@ -9,15 +9,15 @@ def snap(date,price):
 a=snap('2026-12-28T00:00:00+00:00',10000)
 b=snap('2026-12-28T06:00:00+00:00',8000)
 result=m.calculate(a,b,{},now)
-assert len(result['drops'])==11
+assert len(result['drops'])==len(m.SHOPS)
 assert {x['shop'] for x in result['drops']}==set(m.SHOPS)
 assert not m.calculate(a,a,{},now)['drops']
 assert not m.calculate(b,a,{},now)['drops']
 c=snap('2026-12-28T12:00:00+00:00',8000)
-assert len(m.calculate(b,c,result,now)['drops'])==11
+assert len(m.calculate(b,c,result,now)['drops'])==len(m.SHOPS)
 c['expert']['rows']['123'][0]='Andere variant'
 c['hobo']['rows'].clear()
-assert len(m.calculate(b,c,result,now)['drops'])==9
+assert len(m.calculate(b,c,result,now)['drops'])==len(m.SHOPS)-2
 assert not m.calculate(a,b,{},datetime(2027,1,1,tzinfo=timezone.utc))['drops']
-assert len(m.snapshot(m.ROOT/'data'))==11
-print('Price-drop checks passed for all 11 shops, exact identity, expiry and unavailable products')
+assert len(m.snapshot(m.ROOT/'data'))==len(m.SHOPS)
+print('Price-drop checks passed for all configured shops, exact identity, expiry and unavailable products')

@@ -17,7 +17,7 @@ for(const shop of Object.values(P.shops)){
  }
  for(const url of ['javascript:alert(1)','https://user@'+shop.images[0]+'/a','https://'+shop.images[0]+'.evil.test/a','https://'+shop.images[0]+':444/a'])assert.equal(P.imageURL(url,shop),'');
 }
-for(const key of ['hobo','yorcom']){
+for(const key of ['hobo','yorcom','audioshop']){
  const c=P.shops[key],good='https://'+c.host+c.path+'?tt='+c.merchant+'_'+c.feed+'_'+c.publisher+'_&r='+encodeURIComponent('https://'+c.host+'/artikel/test');assert(P.validTracking(good,c));
  for(const bad of [good.replace(c.publisher,'1'),good.replace(c.feed,'1'),good.replace('https://','http://'),good.replace(c.host,c.host+'.evil.test'),good+'&tt=1',good+'&r='+encodeURIComponent('https://evil.test'),good.replace(encodeURIComponent('https://'+c.host+'/artikel/test'),encodeURIComponent('javascript:alert(1)')),good.replace(encodeURIComponent('https://'+c.host+'/artikel/test'),encodeURIComponent('https://user@'+c.host+'/x'))]){
   assert(!P.validTracking(bad,c));assert.equal(P.productLink({url:bad},c,norm),'');

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOPS = ('acer','bax','coolblue','dutchplaza','ep','expert','hobo','lg','mobielnl','smartphonehoesjes','yorcom')
+SHOPS = ('acer','audioshop','bax','coolblue','dutchplaza','ep','expert','hobo','lg','mobielnl','smartphonehoesjes','yorcom')
 SPECIAL = re.compile(r'\b(?:buitenkans|outlet|refurbished|tweedehands|open.box|demomodel|showroommodel|used|second.hand|b.stock|retourproduct)\b', re.I)
 
 def stamp(s):
