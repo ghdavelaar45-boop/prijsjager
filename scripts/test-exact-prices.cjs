@@ -67,3 +67,19 @@ assert.equal(api.values(tablet,checkAt).fee,3.39);assert.equal(api.values(tablet
 assert.equal(api.values({...tablet,priceFetchedAt:new Date(checkAt+48*3600000).toISOString()},checkAt+48*3600000).total,null);
 assert.equal(api.values({...tablet,url:expert.url},checkAt).total,188);
 console.log('Exact-price checks passed: LG, mixed networks, sponsored links, stale prices and stock, merchant identity, conflicting variants and three-shop matches.');
+
+vm.runInContext(html.slice(html.indexOf('function catalogCardQuote('),html.indexOf('function updateActiveCatalogFilters(')),context);
+const shop1={...item('coolblue',100,99,null),shop:'Coolblue',source:'coolblue'};
+const shop2={...item('acer',101,105,4.95),shop:'Acer',source:'acer'};
+const shop3={...item('lg',102,101,0),shop:'LG',source:'lg'};
+const group={offers:[shop1,shop2,shop3]};
+const quote=(p,shop,total)=>context.catalogCardQuote(p,shop,total);
+assert.equal(quote(group,'',true).offer.shop,'LG');assert.equal(quote(group,'',true).values.total,101);
+assert.equal(quote(group,'coolblue',true).values.total,null);
+assert.equal(quote(group,'acer',true).values.total,109.95);
+assert.equal(quote(group,'acer',false).values.price,105);
+assert.equal(quote({offers:[{...shop3,priceFetchedAt:'2020-01-01'}]},'',true).values.total,null);
+const sorted=[quote(group,'coolblue',true),quote(group,'acer',true),quote(group,'lg',true)].sort((a,b)=>context.catalogPriceOrder(a,b,'total'));
+assert.deepEqual(sorted.map(q=>q.values.total),[101,109.95,null]);
+assert.equal(context.catalogPriceOrder({values:{price:null}},{values:{price:10}},'desc'),1);
+console.log('Catalog card total sorting: same retailer and price, known shipping only, stale prices and unknown totals last.');

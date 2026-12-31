@@ -24,7 +24,7 @@ const state=vm.createContext({$:id=>stateNodes[id],productCatalogState:'loading'
 vm.runInContext(html.slice(html.indexOf('function catalogResultsReady('),html.indexOf('function render(){')),state);
 for(const status of ['loading','failed']){state.productCatalogState=status;assert.equal(state.catalogResultsReady(),false);assert(stateNodes.grid.classList.contains('hidden'));assert(stateNodes.empty.classList.contains('hidden'));assert(stateNodes.loadMore.classList.contains('hidden'));assert.equal(stateNodes.grid.attrs['aria-busy'],String(status==='loading'));assert(!stateNodes.count.textContent.includes('0 producten'));}
 state.productCatalogState='ready';assert.equal(state.catalogResultsReady(),true);assert(!stateNodes.grid.classList.contains('hidden'));assert.equal(stateNodes.grid.attrs['aria-busy'],'false');
-assert(html.includes('if(!catalogResultsReady())return 0;'));
+assert(html.includes('if(!catalogResultsReady()){updateActiveCatalogFilters();return 0;}'));
 assert(html.indexOf("let productCatalogState='loading'")<html.indexOf('function render(){'));
 assert(html.includes("productCatalogState='ready';renderCats();render();"));
 const failedPhoto=node(),photoNote=node();photoNote.textContent='Productfoto uit de officiële feed';state.catalogCardPhotoUnavailable(failedPhoto,photoNote,'📦');assert(failedPhoto.cleared);assert(failedPhoto.classList.contains('photoUnavailable'));assert.match(photoNote.textContent,/tijdelijk niet beschikbaar/);assert(!photoNote.textContent.includes('officiële feed'));
@@ -67,3 +67,20 @@ function reference(items){const categories=['Smartphones','Laptops','Televisies'
 assert.deepEqual(Array.from(search.orderFeaturedProducts(sample),p=>p.id),reference(sample).map(p=>p.id));
 assert.doesNotMatch(html,/p\.name\s*=\s*catalogSearchText/);
 console.log('Catalog search: accent/hyphen tolerant, exact model variants, reused cached keys, original titles and existing featured order verified.');
+
+// Category-specific filters only use explicit title facts; private variants remain separate.
+const facts=vm.createContext({window:{},fav:[],compare:[]});
+vm.runInContext(html.slice(html.indexOf('function titleSpecRows('),html.indexOf('function specRows(')),facts);
+vm.runInContext(html.slice(html.indexOf('const catalogFeatureLabels='),html.indexOf('function updateActiveCatalogFilters(')),facts);
+function model(name,cat){return {name,cat,feedDescription:true};}
+assert.deepEqual(Array.from(facts.catalogFeatureKeys(model('Phone 5G OLED','Smartphones'))),['Mobiel netwerk: 5G','Schermtechniek: OLED']);
+assert(!facts.catalogFeatureKeys(model('Phone 5GHz','Smartphones')).includes('Mobiel netwerk: 5G'));
+assert(!facts.catalogFeatureKeys(model('Laptop 512 GB SSD 16 GB RAM','Laptops')).includes('Werkgeheugen: 512 GB'));
+assert(facts.catalogFeatureKeys(model('Laptop 512 GB SSD 16 GB RAM','Laptops')).includes('SSD: 512 GB'));
+assert.equal(facts.catalogFeatureKeys(model('OLED TV','Accessoires')).length,0);
+const mobile={id:1,name:'Apple iPhone 15 128GB Black',brand:'Apple',feedType:'Smartphones',fullFeedSource:'mobielnl',feedDescription:true,imageIsFeed:true,image:'https://example.test/x',rawFeedPrice:735,deliveryCost:null,inStock:true,priceFetchedAt:'2026-12-31'};
+const dup={...mobile,id:2},different={...mobile,id:3,name:'Apple iPhone 15 128GB Blue'},otherPrice={...mobile,id:4,rawFeedPrice:740},otherShop={...mobile,id:5,fullFeedSource:'coolblue'};
+assert.deepEqual(Array.from(facts.catalogUniqueOffers([mobile,dup,different,otherPrice,otherShop]),p=>p.id),[1,3,4,5]);
+facts.fav.push(2);assert.deepEqual(Array.from(facts.catalogUniqueOffers([mobile,dup]),p=>p.id),[2]);
+assert.deepEqual(Array.from(facts.catalogUniqueOffers([{...mobile,imageIsFeed:false},{...dup,imageIsFeed:false}]),p=>p.id),[1,2]);
+console.log('Catalog feature evidence and exact Mobiel.nl duplicate presentation passed; distinct variants, prices, shops and saved IDs retained.');
