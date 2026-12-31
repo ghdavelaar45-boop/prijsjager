@@ -40,15 +40,39 @@
     clearTimeout(pending);const resultaat=e.detail?.resultaat;
     pending=setTimeout(()=>measure('winkelcatalogus',location.pathname==='/accessoires.html'?'Accessoires':'Alles',resultaat),1500);
   });
-  // Eigen testklikken blijven in Awin herkenbaar, maar kunnen daar niet uit de totale klikken worden verwijderd.
-  document.addEventListener('click',event=>{
+  // Only the owner's opted-out browser tags its own links; normal visitor links never change here.
+  // TradeTracker's official link generator places the reference in the fourth tt segment.
+  const ttRoutes={
+    'www.expert.nl':['/tt/','5515'],
+    'www.ep.nl':['/trade/','16964','ep.nl'],
+    'www.hobo.nl':['/tradetracker-redirect/','37535'],
+    'www.yorcom.nl':['/shopping/','4837'],
+    'www.bax-shop.nl':['/tradetracker/','1687'],
+    'www.audioshop.nl':['/website/Includes/TradeTracker/index.php','20790']
+  };
+  function ownTradeTracker(u){
+    const route=ttRoutes[u.hostname],q=u.searchParams;
+    if(!route||u.port||u.pathname!==route[0]||q.getAll('tt').length!==1||q.getAll('r').length!==1)return false;
+    const parts=q.get('tt').match(/^(\d+)_(\d+)_518245_[A-Za-z0-9._-]*$/);
+    if(!parts||parts[1]!==route[1])return false;
+    try{
+      const target=new URL(q.get('r'),u.origin);
+      if(target.protocol!=='https:'||target.username||target.password||target.port||![u.hostname,...route.slice(2)].includes(target.hostname))return false;
+    }catch{return false}
+    q.set('tt',parts[1]+'_'+parts[2]+'_518245_kheigentest');
+    return true;
+  }
+  // Eigen testklikken blijven in beide netwerken herkenbaar; ruwe totalen worden niet gewijzigd.
+  function markOwnClick(event){
     if(!eigenBezoek())return;
     const target=event.target;
     const link=target instanceof Element?target.closest('a[href]'):null;
     if(!link)return;
     let u;try{u=new URL(link.href)}catch{return}
     if(u.protocol!=='https:'||u.username||u.password)return;
-    if(u.hostname==='www.awin1.com'&&['/pclick.php','/cread.php'].includes(u.pathname)&&(u.searchParams.get('a')==='3124230'||u.searchParams.get('awinaffid')==='3124230')){
+    if(ownTradeTracker(u)){
+      link.href=u.href;
+    }else if(u.hostname==='www.awin1.com'&&['/pclick.php','/cread.php'].includes(u.pathname)&&(u.searchParams.get('a')==='3124230'||u.searchParams.get('awinaffid')==='3124230')){
       u.searchParams.set('clickref','kh_eigen_test');link.href=u.href;
     }else if(['coolblue.nl','www.coolblue.nl'].includes(u.hostname)){
       const a=new URL('https://www.awin1.com/cread.php');
@@ -59,5 +83,6 @@
       link.href=a.href;
       link.rel='sponsored noopener noreferrer';
     }
-  },true);
+  }
+  for(const name of ['click','auxclick','contextmenu'])document.addEventListener(name,markOwnClick,true);
 })();
