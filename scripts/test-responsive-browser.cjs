@@ -237,10 +237,8 @@ async function check(cdp, origin, width, height) {
 }
 
 async function checkAudioshop(cdp,origin,width,height) {
-  await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
-  await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
-  fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
-  await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&typeof window.KHOfferPolicy?.loadData==='function'),'homepage shared offer policy is loaded');
+  await cdp.send('Page.navigate',{url:origin+'/'});
+  await until(()=>evaluate(cdp,()=>location.pathname==='/'&&!location.search&&!location.hash&&document.readyState==='complete'&&typeof window.KHOfferPolicy?.loadData==='function'&&document.querySelector('#homeContent')?.getBoundingClientRect().width>0),'visible homepage shared offer policy is loaded');
   const expected=await evaluate(cdp,async()=>{
     const policy=window.KHOfferPolicy;
     if(!policy)throw Error('Missing shared homepage offer policy');
@@ -253,6 +251,9 @@ async function checkAudioshop(cdp,origin,width,height) {
   },expected),'actual homepage actions match overview eligibility');
   if(expected.length)fits(await evaluate(cdp,layout,['#kh-acties h2','#kh-acties .khDeal','#kh-acties .khDeal a']),width,'homepage offer cards');
 
+  await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
+  await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
+  fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
   await evaluate(cdp,()=>document.querySelector('#winkeloverzicht a[href="/audioshop.html"]').click());
   await until(()=>evaluate(cdp,()=>document.body.dataset.shop==='audioshop'&&!document.querySelector('#accessoryQuery')?.disabled&&!!document.querySelector('#accessoryCatalog .card a.primary')),'Audioshop catalogue');
   fits(await evaluate(cdp,layout,['#accessoryQuery','#accessoryType','#accessorySort','#accessoryCatalog .card h2','#accessoryCatalog .card a.primary']),width,'Audioshop catalogue');
