@@ -240,6 +240,7 @@ async function checkAudioshop(cdp,origin,width,height) {
   await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
   await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
   fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
+  await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&typeof window.KHOfferPolicy?.loadData==='function'),'homepage shared offer policy is loaded');
   const expected=await evaluate(cdp,async()=>{
     const policy=window.KHOfferPolicy;
     if(!policy)throw Error('Missing shared homepage offer policy');
