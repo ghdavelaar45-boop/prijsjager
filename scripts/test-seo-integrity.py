@@ -75,6 +75,7 @@ def main():
         routes = re.findall(r'<(?:a href|span aria-current="page" data-route)="([^"]+)"', nav.group())
         assert routes == ['/?pagina=koopgids', *expected_routes], (path, routes)
         assert '/assets/kh-guide-layout.css?' in content, path
+        assert "style-src 'self'" in content, (path, 'local guide stylesheet must be allowed by CSP')
     assert '/assets/sfeerbeelden/tv.jpg' in (ROOT/'televisies-vergelijken.html').read_text()
     assert '/assets/sfeerbeelden/phone-mixkit.jpg' in (ROOT/'smartphones-vergelijken.html').read_text()
     # Commission disclosures must be in footers only, never on product cards or in the body.
