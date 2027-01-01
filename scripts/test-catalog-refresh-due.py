@@ -59,6 +59,16 @@ class RefreshDueTests(unittest.TestCase):
         trade = runpy.run_path(str(Path(__file__).with_name('update-tradetracker-catalogs.py')))['SHOPS']
         self.assertEqual(set(module['REQUIRED_SHOPS']), set(awin) | set(trade))
 
+    def test_publish_removes_only_unreferenced_generated_segments(self):
+        publish = runpy.run_path(str(Path(__file__).with_name('publish-shop-catalogs.py')))
+        tracked = ['data/coolblue/catalog-00.json.gz', 'data/coolblue/catalog-17.json.gz',
+                   'data/expert/catalog-09.json.gz', 'data/expert/manifest.json',
+                   'data/unknown/catalog-03.json.gz', 'data/expert/catalog-backup.json.gz',
+                   'assets/logo.svg']
+        expected = ['data/coolblue/catalog-00.json.gz', 'data/expert/manifest.json']
+        self.assertEqual(publish['obsolete_parts'](tracked, expected),
+                         ['data/coolblue/catalog-17.json.gz', 'data/expert/catalog-09.json.gz'])
+
     def test_partial_refresh_is_detected(self):
         check = module['incomplete_refreshes']
         for shop in module['REQUIRED_SHOPS']:

@@ -184,13 +184,18 @@ def build(raw,shop,stamp=None):
   pid=q['p'][0]
   identity=(r['product_name'].strip().casefold(),(r.get('brand_name') or '').strip().casefold())
   if not identity[0]:raise ValueError('Missing product name')
-  if pid in seen:
-   if seen[pid]!=identity:raise ValueError('Conflicting product identity for the same Awin ID')
-   continue
-  seen[pid]=identity;image=''
+  image=''
   for key in ['merchant_image_url','large_image','alternate_image','merchant_thumb_url']:
    candidate=(r.get(key) or '').strip();v=urlsplit(candidate)
    if v.scheme=='https' and v.hostname in cfg['hosts'] and not v.username and not v.password and v.port in (None,443) and (shop!='dutchplaza' or v.path.startswith('/shops/328120/files/')):image=candidate;break
+  if pid in seen:
+   prior_identity,idx=seen[pid]
+   if prior_identity!=identity:raise ValueError('Conflicting product identity for the same Awin ID')
+   # An additional row for the same verified affiliate product can supply a missing
+   # approved photo, but never override other offer data or an existing image.
+   if not items[idx][3] and image:items[idx][3]=image
+   continue
+  seen[pid]=(identity,len(items))
   price=cb.money(r.get('search_price'));delivery=cb.money(r.get('delivery_cost'))
   if r.get('currency')!='EUR' or price is None or price<=0:price=None
   stock=r.get('in_stock')=='1'
