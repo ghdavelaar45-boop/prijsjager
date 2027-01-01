@@ -79,3 +79,22 @@ jobs:
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.verify_live)
         run: node scripts/test-responsive-browser.cjs --live
 
+
+  visual-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Capture actual desktop and smartphone layouts
+        run: node scripts/test-responsive-browser.cjs --visual-audit
+      - name: Store screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: koophelder-visual-review
+          path: qa-screenshots/
+          retention-days: 7
+          if-no-files-found: error

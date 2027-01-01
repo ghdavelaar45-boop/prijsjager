@@ -12,6 +12,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const root = path.resolve(__dirname, '..');
 const live = process.argv.includes('--live');
 const gapsOnly = process.argv.includes('--coverage-gaps');
+const visualAudit = process.argv.includes('--visual-audit');
 const liveOrigin = 'https://www.mijnkoophelder.nl';
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -32,8 +33,9 @@ function serve() {
     try {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = name === '/' ? '/index.html' : name;
+      const auditPage = visualAudit && /^\/(?:acer|bax|coolblue|ep|expert|hobo|yorcom|reels|panasonic-sd-r2530kxe|index-1)\.html$/.test(relative);
       // Expose only the static website, never repository configuration or credentials.
-      if (!/^\/(?:index\.html|lg\.html|audioshop\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|contact-privacy\.html|auteursrecht\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative)
+      if ((!auditPage && !/^\/(?:index\.html|lg\.html|audioshop\.html|accessoires\.html|black-friday\.html|pastcheck-exact\.html|contact-privacy\.html|auteursrecht\.html|koptelefoon-kiezen\.html|[a-z]+-vergelijken\.html|coolblue-prices\.json|(?:assets|data)\/)/.test(relative))
           || relative.split('/').some(s => s === '..' || s.startsWith('.'))) {
         res.writeHead(404).end(); return;
       }
@@ -485,6 +487,46 @@ async function checkCoverageGaps(cdp, origin, width, height) {
       if(!brands.small)assert(brands.values.some(v=>v.toLowerCase()==='samsung')&&brands.selected.toLowerCase()==='samsung'&&brands.search===''&&brands.valid,'brand search uses actual available brands');
       const reset=await evaluate(cdp,()=>{const source=document.querySelector('#guideCatalogSource');source.value='curated';source.dispatchEvent(new Event('change',{bubbles:true}));return ['guideType','guideNeed'].every(id=>document.querySelector('#'+id+'Search').disabled&&document.querySelector('#'+id+'SearchWrap').classList.contains('hidden'))});
       assert(reset,'curated choice mode retains original controls');
+    }else{
+      const controls=['#pastStep1','#pastStep2','#pastStep3','#pastType','#pastFields','#pastEvidence'];
+      const layoutResult=await evaluate(cdp,layout,controls);
+      fits(layoutResult,width,'PastCheck steps and inputs');
+      assert(layoutResult.elements.slice(0,3).every(e=>e.height>=44),'PastCheck touch targets');
+      assert(await evaluate(cdp,()=>{document.querySelector('#pastStep1').click();return document.activeElement.id==='pastType';}),'PastCheck step 1 focuses combination');
+      const cases=[
+        ['monitor',{output:'hdmi',input:'hdmi',cable:'yes',performance:'yes'},'De gekozen poorten bieden dezelfde videoroute'],
+        ['monitor',{output:'data',input:'hdmi',cable:'yes',performance:'yes'},'Deze USB-C-poort levert geen direct videosignaal'],
+        ['sound',{tv:'earc',bar:'arc',cable:'yes',format:'yes'},'Beide gekozen poorten ondersteunen ARC'],
+        ['power',{device:'yes',charger:'yes',profiles:'yes',cable:'yes',required:'65',available:'100',cablewatts:'100'},'De wattages halen de ingevulde richtwaarde'],
+        ['power',{device:'yes',charger:'yes',profiles:'yes',cable:'yes',required:'65',available:'45',cablewatts:'100'},'Het opgegeven vermogen blijft onder je richtwaarde']
+      ];
+      for(const [type,values,expected] of cases){
+        const result=await evaluate(cdp,({type,values})=>{
+          const el=id=>document.getElementById(id);
+          el('pastType').value=type;el('pastType').dispatchEvent(new Event('change',{bubbles:true}));
+          el('pastStep2').click();
+          const focused=document.activeElement===el('pastFields').querySelector('select,input');
+          for(const [key,value] of Object.entries(values)){el('past-'+key).value=value;el('past-'+key).dispatchEvent(new Event('input',{bubbles:true}));}
+          el('pastEvidence').value='yes';
+          el('pastStep3').click();
+          return {focused,visible:!el('pastResults').classList.contains('hidden'),title:el('pastResultTitle').textContent};
+        },{type,values});
+        assert(result.focused&&result.visible&&result.title===expected,'PastCheck step 2/3 '+type+' '+JSON.stringify(result));
+        fits(await evaluate(cdp,layout,['#pastResults','#pastVerdict']),width,'PastCheck result '+type);
+      }
+      const invalid=await evaluate(cdp,()=>{const f=document.querySelector('#past-required');f.value='241';f.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#pastStep3').click();return !f.validity.valid&&document.querySelector('#pastResults').classList.contains('hidden');});
+      assert(invalid,'invalid wattage must not produce a stale result');
+      const reset=await evaluate(cdp,()=>{
+        const el=id=>document.getElementById(id);
+        el('pastModelA').value='Testmodel A';el('pastModelB').value='Testmodel B';
+        el('pastModelA').closest('details').open=true;
+        el('pastForm').querySelector('button[type=reset]').click();
+        return {type:el('pastType').value,fields:[...el('pastFields').querySelectorAll('select,input')].map(e=>[e.id,e.value]),evidence:el('pastEvidence').value,names:[el('pastModelA').value,el('pastModelB').value],hidden:el('pastResults').classList.contains('hidden'),focus:document.activeElement.id};
+      });
+      assert.deepEqual(reset,{type:'monitor',fields:[['past-output','unknown'],['past-input','unknown'],['past-cable','unknown'],['past-performance','unknown']],evidence:'unknown',names:['',''],hidden:true,focus:'pastType'},'PastCheck reset restores the matching questions and clears answers');
+      const unknown=await evaluate(cdp,()=>{document.querySelector('#pastStep3').click();return document.querySelector('#pastResultTitle').textContent;});
+      assert.equal(unknown,'Er ontbreken gegevens voor een betrouwbare conclusie','PastCheck unknown data');
+      console.log('PastCheck steps, outcomes, invalid values and reset verified at '+width+'px');
     }
 
   }
@@ -614,6 +656,76 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   console.log('Guide image/CTA alignments and Koopgids border passed: '+(live?'live':'local')+' '+width+'px');
 }
 
+// Actual browser captures for review, not a substitute for functional tests.
+async function captureAudit(cdp,origin,width,height){
+  const mobile=width<700;
+  const dir=path.resolve(process.env.KH_SCREENSHOTS||'qa-screenshots',String(width));
+  await fs.mkdir(dir,{recursive:true});
+  await cdp.send('Page.navigate',{url:'about:blank'});
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:height});
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:mobile});
+  const pages=[
+    ['home','/'],...['producten','keuzehulp','pastcheck','accessoires','koopgids','werkwijze','over','contact','favorieten'].map(x=>['route-'+x,'/?pagina='+x]),
+    ...['accessoires','acer','audio-vergelijken','audioshop','auteursrecht','bax','black-friday','cameras-vergelijken','contact-privacy','coolblue','drones-vergelijken','ep','expert','hobo','index-1','keukenapparatuur-vergelijken','koptelefoon-kiezen','laptops-vergelijken','lg','monitoren-vergelijken','panasonic-sd-r2530kxe','pastcheck-exact','reels','smartphones-vergelijken','smartwatches-vergelijken','tablets-vergelijken','televisies-vergelijken','yorcom'].map(x=>[x,'/'+x+'.html'])
+  ];
+  const metrics=[];
+  async function capture(name,selector=null){
+    if(selector)await evaluate(cdp,sel=>document.querySelector(sel)?.scrollIntoView({block:'start',behavior:'instant'}),selector);
+    else await evaluate(cdp,()=>window.scrollTo(0,0));
+    await delay(350);
+    const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await fs.writeFile(path.join(dir,name+'.png'),Buffer.from(shot.data,'base64'));
+  }
+  for(const [name,route] of pages){
+    const target=origin+route;
+    await cdp.send('Page.navigate',{url:target});
+    await until(()=>evaluate(cdp,url=>location.href===url&&document.readyState==='complete',target),'audit page '+route,20000);
+    if(route.includes('?pagina='))await until(()=>evaluate(cdp,()=>!!document.querySelector('#sectionBody > *')&&document.body.classList.contains('sectionPageOpen')),'audit section '+route,20000);
+    if(name==='pastcheck-exact')await until(()=>evaluate(cdp,()=>!document.querySelector('#phoneModel').disabled&&!document.querySelector('#tabletModel').disabled&&!document.querySelector('#printerModel').disabled),'audit exact models',60000);
+    if(name==='route-producten')await until(()=>evaluate(cdp,()=>window.koopHelderSearchReady===true),'audit products',60000);
+    await capture(name);
+    if(!name.startsWith('route-')&&name!=='home'){
+      const menu=await evaluate(cdp,()=>{
+        const header=document.querySelector('.kh-site-header'), desktop=header?.querySelector('.kh-site-desktop-nav'), details=header?.querySelector('.kh-site-mobile-menu');
+        if(!header||!desktop||!details)return null;
+        const summary=details.querySelector('summary'),nav=details.querySelector('nav');
+        const hrefs=n=>[...n.querySelectorAll('a')].map(a=>a.getAttribute('href'));
+        const box=header.getBoundingClientRect(),show=n=>n.getBoundingClientRect().height>0;
+        const initial={height:box.height,desktop:show(desktop),mobile:show(summary),nav:show(nav),hrefs:hrefs(desktop),mobileHrefs:hrefs(nav)};
+        if(initial.mobile){summary.click();initial.open=details.open&&show(nav);initial.touch=[...nav.querySelectorAll('a')].every(a=>a.getBoundingClientRect().height>=44);summary.click();initial.closed=!details.open&&!show(nav);}
+        return initial;
+      });
+      const links=['producten','keuzehulp','pastcheck','accessoires','koopgids','werkwijze','favorieten'].map(x=>'/?pagina='+x);
+      assert(menu&&menu.height<=(mobile?86:96),'consistent standalone header height '+name+' '+JSON.stringify(menu));
+      assert.deepEqual(menu.hrefs,links,'desktop header destinations '+name);
+      assert.deepEqual(menu.mobileHrefs,links,'mobile header destinations '+name);
+      assert(mobile?(!menu.desktop&&menu.mobile&&!menu.nav&&menu.open&&menu.touch&&menu.closed):(menu.desktop&&!menu.mobile&&!menu.nav),'visible header navigation and mobile toggle '+name+' '+JSON.stringify(menu));
+      if(name==='pastcheck-exact'&&mobile){await evaluate(cdp,()=>document.querySelector('.kh-site-mobile-menu summary').click());await capture(name+'-menu');await evaluate(cdp,()=>document.querySelector('.kh-site-mobile-menu summary').click());}
+    }
+    const m=await evaluate(cdp,()=>({title:document.title,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,heading:document.querySelector('h1')?.innerText||'',buttons:[...document.querySelectorAll('button,a')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length}));
+    metrics.push({name,route,...m});
+    if(name==='route-pastcheck'){
+      await capture(name+'-fields','#pastFields');
+      await evaluate(cdp,()=>document.getElementById('pastStep3').click());
+      await capture(name+'-result','#pastResults');
+    }
+    if(name==='pastcheck-exact')for(const section of ['telefoon','tablet','printer'])await capture(name+'-'+section,'#'+section);
+    if(await evaluate(cdp,()=>!!document.querySelector('footer')))await capture(name+'-footer','footer');
+  }
+  await fs.writeFile(path.join(dir,'metrics.json'),JSON.stringify(metrics,null,2));
+  // Exercise actual destinations via the shared navigation, not just href attributes.
+  for(const route of ['producten','keuzehulp','pastcheck','accessoires','koopgids','werkwijze','favorieten']){
+    await cdp.send('Page.navigate',{url:origin+'/laptops-vergelijken.html'});
+    await until(()=>evaluate(cdp,()=>location.pathname==='/laptops-vergelijken.html'&&document.readyState==='complete'),'header route source');
+    await evaluate(cdp,({route,mobile})=>{
+      const h=document.querySelector('.kh-site-header');
+      if(mobile)h.querySelector('summary').click();
+      h.querySelector((mobile?'.kh-site-mobile-menu':'.kh-site-desktop-nav')+' a[href="/?pagina='+route+'"]').click();
+    },{route,mobile});
+    await until(()=>evaluate(cdp,route=>new URL(location.href).searchParams.get('pagina')===route&&!!document.querySelector('#sectionBody > *')&&document.body.classList.contains('sectionPageOpen'),route),'shared header actual destination '+route);
+  }
+  console.log('Visual audit captured '+pages.length+' public routes at '+width+'px; shared header navigation tested');
+}
 async function main() {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kh-chrome-'));
   let server, chrome, cdp;
@@ -642,6 +754,7 @@ async function main() {
     await cdp.send('Network.enable');
     await cdp.send('Network.setBlockedURLs', { urls: live
       ? ['*cloudflareinsights.com*', '*koophelder-zoekmeting*'] : ['https://*'] });
+    if(visualAudit){for(const [width,height] of [[390,844],[1366,900]]) await captureAudit(cdp,origin,width,height);return;}
     for (const [width, height] of [[390, 844], [1366, 900]]) {
       if (!gapsOnly) await check(cdp, origin, width, height);
       await checkCoverageGaps(cdp, origin, width, height);

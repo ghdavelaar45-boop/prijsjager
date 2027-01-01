@@ -78,6 +78,14 @@ def main():
         assert "style-src 'self'" in content, (path, 'local guide stylesheet must be allowed by CSP')
     assert '/assets/sfeerbeelden/tv.jpg' in (ROOT/'televisies-vergelijken.html').read_text()
     assert '/assets/sfeerbeelden/phone-mixkit.jpg' in (ROOT/'smartphones-vergelijken.html').read_text()
+    # One shared, responsive header on every public standalone page.
+    header_pattern=r'<header class="kh-site-header">.*?</header>'
+    shared=re.search(header_pattern,(ROOT/'laptops-vergelijken.html').read_text(),re.S).group()
+    for path in ROOT.glob('*.html'):
+        if path.name in ('index.html','beheer-statistieken.html'): continue
+        content=path.read_text()
+        assert re.search(header_pattern,content,re.S).group()==shared, (path,'standalone header drift')
+        assert '/assets/kh-site-header.css?v=20270102' in content, path
     # Commission disclosures must be in footers only, never on product cards or in the body.
     for path in ROOT.glob('*.html'):
         source = path.read_text()
