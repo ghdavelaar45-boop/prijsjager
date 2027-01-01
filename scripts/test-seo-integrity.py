@@ -55,6 +55,17 @@ def main():
         description=page.meta['description']
         assert 70 <= len(description) <= 160 and 'productfeed' not in description.lower(), name
         assert page.meta['og:description'] == description, name+' share description mismatch'
+    # Category guides use one neutral category CTA, not a preferential merchant shortcut.
+    for path in ROOT.glob('*-vergelijken.html'):
+        source = path.read_text()
+        intro = re.search(r'<section class="kh-guide-visual"[^>]*>.*?</section>', source, re.S)
+        assert intro, path
+        links = re.findall(r'<a\b[^>]*href="([^"]+)"', intro.group())
+        assert len(links) == 1 and links[0].startswith('/?pagina=producten&amp;categorie='), (path, links)
+    photo = ROOT/'assets/sfeerbeelden/laptop-thuiswerken.jpg'
+    assert photo.is_file() and photo.stat().st_size > 10000
+    assert '/assets/sfeerbeelden/laptop-thuiswerken.jpg' in (ROOT/'laptops-vergelijken.html').read_text()
+    assert 'laptop-thuiswerken.jpg — https://www.pexels.com/photo/a-person-using-laptop-6889204/' in (ROOT/'assets/sfeerbeelden/BRONNEN.txt').read_text()
     # Commission disclosures must be in footers only, never on product cards or in the body.
     for path in ROOT.glob('*.html'):
         source = path.read_text()
