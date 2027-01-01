@@ -3,29 +3,20 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # Only feed-producing code requires an immediate new download. UI, tests
+    # and workflow-only edits still run Security checks; the hourly freshness
+    # gate and manual dispatch remain available for operational changes.
     paths:
       - scripts/update-tradetracker-catalogs.py
       - scripts/feed_retry.py
-      - scripts/test-feed-retry.py
-      - assets/black-friday-acties.js
-      - scripts/update-security-policy.py
-      - scripts/test-security.py
-      - assets/awin-clickref.js
-      - assets/kh-bezoekers.js
-      - assets/acties.js
-      - data/acties.json
-      - scripts/test-acties.cjs
       - scripts/update-shop-catalogs.py
-      - lg.html
+      - scripts/update-coolblue-prices.py
       - scripts/match-shop-products.py
       - scripts/price-drops.py
-      - scripts/test-price-drops.py
       - scripts/publish-shop-catalogs.py
       - scripts/audit-catalog-quality.py
       - scripts/catalog_registry.py
       - scripts/catalog-refresh-due.py
-      - scripts/test-catalog-refresh-due.py
-      - .github/workflows/refresh-coolblue.yml
   schedule:
     # Check hourly so a delayed GitHub schedule gets another chance sooner.
     # The freshness gate keeps actual catalog downloads six hours apart.
