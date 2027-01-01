@@ -336,7 +336,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
       assert.equal(visuals.length,1,'guide photo count '+slug);
       assert(visuals.every(v=>v.local&&v.alt),'guide photo locality and alt '+slug);
     }
-    const approved={smartphones:['smartphone','phone2'],laptops:['computer-onderdelen','laptop'],monitoren:['monitor2','gaming-toetsenbord','gaming-pc'],tablets:['tablet'],smartwatches:['watch'],drones:['drone'],cameras:['camera'],televisies:['tv'],audio:['headphones'],keukenapparatuur:['espresso','keuken-vaatwasser','keuken-koffie','witgoed']};
+    const approved={smartphones:['phone2'],laptops:['laptop'],monitoren:['monitor2','gaming-toetsenbord','gaming-pc'],tablets:['tablet'],smartwatches:['watch'],drones:['drone'],cameras:['camera'],televisies:[],audio:['headphones'],keukenapparatuur:['espresso','keuken-vaatwasser','keuken-koffie','witgoed']};
     await checkVideos(cdp,slug,approved[slug],mobile);
 
   }
@@ -445,6 +445,13 @@ async function checkGuideAlignment(cdp,origin,width,height) {
       return {box,photo,button,images,buttonFragments:cta?.getClientRects().length,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
     });
     assert(boxes.scrollWidth<=boxes.viewport+1,'guide page overflow '+slug+' '+width);
+    const categories=await evaluate(cdp,()=>[...document.querySelectorAll('.kh-guide-categories li > a,.kh-guide-categories li > span')].map(e=>({route:e.getAttribute('href')||e.dataset.route,height:e.getBoundingClientRect().height,visible:e.getBoundingClientRect().width>0})));
+    assert.deepEqual(categories.map(e=>e.route),['/smartphones-vergelijken.html','/laptops-vergelijken.html','/televisies-vergelijken.html','/audio-vergelijken.html','/cameras-vergelijken.html','/drones-vergelijken.html','/tablets-vergelijken.html','/smartwatches-vergelijken.html','/monitoren-vergelijken.html','/keukenapparatuur-vergelijken.html','/accessoires.html','/pastcheck-exact.html#printer','/monitoren-vergelijken.html#gaming'],'all guide category links '+slug+' '+width);
+    assert(categories.every(e=>e.visible&&e.height>=44),'guide category hit targets '+slug+' '+width);
+    if(!['accessoires','koptelefoon'].includes(slug)){
+      const alignment=await evaluate(cdp,()=>{const hero=document.querySelector('.kh-guide-visual').getBoundingClientRect(),grid=document.querySelector('main > .grid').getBoundingClientRect();return {left:Math.abs(hero.left-grid.left),right:Math.abs(hero.right-grid.right),inline:document.querySelectorAll('main > .grid .kh-inline-sfeer').length}});
+      assert(alignment.left<=1&&alignment.right<=1&&alignment.inline===0,'aligned guide layout with no media stretching text cards '+slug+' '+width+' '+JSON.stringify(alignment));
+    }
     assert(boxes.images.every(i=>i.width>0&&i.height>0&&i.width<=(mobile?361:321)&&i.height<=(mobile?146:191)),'compact images '+slug+' '+width+' '+JSON.stringify(boxes));
     assert(Math.abs((boxes.photo.left+boxes.photo.right)/2-(boxes.box.left+boxes.box.right)/2)<=1 || !mobile,'photo centered '+slug+' '+width);
     if(boxes.button){

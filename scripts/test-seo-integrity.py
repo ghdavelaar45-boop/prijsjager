@@ -66,6 +66,18 @@ def main():
     assert photo.is_file() and photo.stat().st_size > 10000
     assert '/assets/sfeerbeelden/laptop-thuiswerken.jpg' in (ROOT/'laptops-vergelijken.html').read_text()
     assert 'laptop-thuiswerken.jpg — https://www.pexels.com/photo/a-person-using-laptop-6889204/' in (ROOT/'assets/sfeerbeelden/BRONNEN.txt').read_text()
+    # Each guide uses the same thirteen category destinations, including the current category label.
+    expected_routes = ['/smartphones-vergelijken.html','/laptops-vergelijken.html','/televisies-vergelijken.html','/audio-vergelijken.html','/cameras-vergelijken.html','/drones-vergelijken.html','/tablets-vergelijken.html','/smartwatches-vergelijken.html','/monitoren-vergelijken.html','/keukenapparatuur-vergelijken.html','/accessoires.html','/pastcheck-exact.html#printer','/monitoren-vergelijken.html#gaming']
+    for path in [*ROOT.glob('*-vergelijken.html'), ROOT/'koptelefoon-kiezen.html', ROOT/'accessoires.html', ROOT/'pastcheck-exact.html']:
+        content = path.read_text()
+        nav = re.search(r'<nav class="kh-guide-categories".*?</nav>', content, re.S)
+        assert nav, path
+        routes = re.findall(r'<(?:a href|span aria-current="page" data-route)="([^"]+)"', nav.group())
+        assert routes == ['/?pagina=koopgids', *expected_routes], (path, routes)
+        assert '/assets/kh-guide-layout.css?' in content, path
+        assert "style-src 'self'" in content, (path, 'local guide stylesheet must be allowed by CSP')
+    assert '/assets/sfeerbeelden/tv.jpg' in (ROOT/'televisies-vergelijken.html').read_text()
+    assert '/assets/sfeerbeelden/phone-mixkit.jpg' in (ROOT/'smartphones-vergelijken.html').read_text()
     # Commission disclosures must be in footers only, never on product cards or in the body.
     for path in ROOT.glob('*.html'):
         source = path.read_text()
