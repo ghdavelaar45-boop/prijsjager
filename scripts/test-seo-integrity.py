@@ -45,6 +45,16 @@ def main():
     assert f'Sitemap: {BASE}/sitemap.xml' in (ROOT/'robots.txt').read_text()
     assert (ROOT/'assets/koophelder-social-preview.png').is_file()
     pages = {p.name: Page(p) for p in ROOT.glob('*.html')}
+    # Pages with search impressions but no recorded clicks (1 January baseline):
+    # descriptions must be human-readable and the search/social text must agree.
+    for name, phrase in {'coolblue.html':'Coolblue assortiment', 'acer.html':'Acer assortiment',
+                         'laptops-vergelijken.html':'Laptops vergelijken'}.items():
+        page=pages[name]
+        assert page.title.startswith(phrase) and len(page.title) <= 65, name
+        assert page.meta['og:title'] == page.title, name+' share title mismatch'
+        description=page.meta['description']
+        assert 70 <= len(description) <= 160 and 'productfeed' not in description.lower(), name
+        assert page.meta['og:description'] == description, name+' share description mismatch'
     # Commission disclosures must be in footers only, never on product cards or in the body.
     for path in ROOT.glob('*.html'):
         source = path.read_text()
