@@ -16,6 +16,19 @@ class CatalogTests(unittest.TestCase):
     shops.build(products+[{**products[0],**change}],'smartphonehoesjes')
   with self.assertRaisesRegex(ValueError,'Missing product name'):
    shops.build([{**products[0],'product_name':' '}]+products[1:],'smartphonehoesjes')
+ def test_duplicate_same_id_can_restore_only_missing_approved_photo(self):
+  products=[{**ROW,'aw_deep_link':ROW['aw_deep_link'].replace('p=123','p='+str(i))} for i in range(100)]
+  first={**products[0],'merchant_image_url':''}
+  later={**products[0],'search_price':'99','merchant_image_url':'https://www.smartphonehoesjes.nl/media/recovered.jpg'}
+  result=shops.build([first]+products[1:]+[later],'smartphonehoesjes')
+  row=next(r for r in rows(result) if r[4]=='0')
+  self.assertEqual(row[3],later['merchant_image_url']);self.assertEqual(row[5],12.5)
+  self.assertEqual(json.loads(result['manifest.json'])['withImages'],100)
+  for bad in ['https://evil.example/a.jpg','http://www.smartphonehoesjes.nl/a.jpg']:
+   row=next(r for r in rows(shops.build([first]+products[1:]+[{**later,'merchant_image_url':bad}],'smartphonehoesjes')) if r[4]=='0')
+   self.assertEqual(row[3],'')
+  row=next(r for r in rows(shops.build(products+[later],'smartphonehoesjes')) if r[4]=='0')
+  self.assertEqual(row[3],ROW['merchant_image_url'])
  def test_price_and_official_photo(self):
   result=shops.build(feed(ROW),'smartphonehoesjes','2026-10-22T10:00:00+00:00');r=rows(result);self.assertEqual(r[0][5],12.5);self.assertEqual(r[0][6],0);self.assertTrue(r[0][7]);self.assertEqual(json.loads(result['manifest.json'])['schema'],2)
  def test_unsafe_images_removed(self):
