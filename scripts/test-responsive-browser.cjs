@@ -128,6 +128,11 @@ async function check(cdp, origin, width, height) {
     'kitchen catalogue at ' + width);
   fits(await evaluate(cdp, layout, ['#sectionTitle', '#sectionMenu', '#catalogSearch',
     '#mainCatalogShop', '#mainCatalogType', '#resetFilters', '#grid .product h3']), width, 'catalogue');
+  if(width>900){
+    const group=await evaluate(cdp,()=>{const a=document.querySelector('#brandMenu').getBoundingClientRect(),b=document.querySelector('.fullCatalogFilters').getBoundingClientRect();return {left:a.left,right:a.right,filterLeft:b.left,filterRight:b.right,filterGrid:getComputedStyle(document.querySelector('.kh-filter-panel')).gridTemplateColumns.split(' ').length};});
+    assert(group.right<=group.filterLeft+1&&group.filterGrid===2,'brand and retailer/type filters share desktop row');
+  }
+
   const filtered = await evaluate(cdp, () => {
     const pick = (id, value) => {
       const el = document.getElementById(id);
@@ -281,6 +286,13 @@ async function checkAudioshop(cdp,origin,width,height) {
   await evaluate(cdp,()=>document.querySelector('header .brand').click());
   await until(()=>evaluate(cdp,()=>!location.search&&!document.body.classList.contains('sectionPageOpen')&&!document.querySelector('.hero.kh-start').hidden&&document.querySelector('.kh-home-location').getBoundingClientRect().height>0),'logo returns to recognisable homepage');
 
+
+  await cdp.send('Page.navigate',{url:origin+'/?pagina=favorieten'});
+  await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #favoritePanel .kh-watch-browse a')?.getBoundingClientRect().height>0),'saved-products browse link');
+  const foot=await evaluate(cdp,()=>{const f=document.querySelector('#footer').getBoundingClientRect();return {bottom:f.bottom+scrollY,viewport:innerHeight,height:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};});
+  assert(foot.bottom>=foot.viewport-2&&Math.abs(foot.bottom-foot.height)<=3&&!foot.overflow,'saved-products footer ends at viewport or document bottom '+JSON.stringify(foot));
+  await evaluate(cdp,()=>document.querySelector('#sectionBody #favoritePanel .kh-watch-browse a').click());
+  await until(()=>evaluate(cdp,()=>new URLSearchParams(location.search).get('pagina')==='producten'&&!!document.querySelector('#sectionBody #producten')),'saved products browse opens catalogue');
   await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
   await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
   fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
@@ -460,6 +472,11 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     if(route==='keuzehulp'){
       await until(()=>evaluate(cdp,()=>document.querySelector('#guideType').options.length>12&&!document.querySelector('#guideTypeSearch').disabled&&!document.querySelector('#guideNeedSearch').disabled),'searchable choice lists');
       fits(await evaluate(cdp,layout,['#guideTypeSearch','#guideType','#guideNeedSearch','#guideNeed']),width,'choice search controls');
+    const intro=await evaluate(cdp,()=>{const es=[...document.querySelectorAll('#keuzehulp .choiceIntro > *')],rs=es.map(e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width}});return {boxes:rs,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};});
+    assert.equal(intro.boxes.length,3,'choice intro has distinct copy, clip and information');
+    assert(!intro.overflow&&intro.boxes.every(x=>x.width>0),'choice intro fits');
+    if(width>900)assert(intro.boxes.every((x,i)=>!i||x.left>=intro.boxes[i-1].right-1),'choice intro aligned side by side');
+
       const filter=await evaluate(cdp,()=>{const input=document.querySelector('#guideTypeSearch'),type=document.querySelector('#guideType'),before=type.options.length;input.value='televisie';input.dispatchEvent(new Event('input',{bubbles:true}));return {before,after:type.options.length,values:[...type.options].map(o=>o.value),valid:input.validity.valid,hint:document.querySelector('#guideTypeSearchHint').innerText}});
       assert(filter.after<filter.before&&filter.values.includes('Televisies')&&!filter.valid&&/gevonden/.test(filter.hint),'choice type search narrows options without silently applying');
       const selected=await evaluate(cdp,()=>{const type=document.querySelector('#guideType'),input=document.querySelector('#guideTypeSearch');type.value='Televisies';type.dispatchEvent(new Event('change',{bubbles:true}));return {type:type.value,search:input.value,valid:input.validity.valid}});
@@ -569,6 +586,12 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   assert.deepEqual(tips.map(r=>r.href),['/?pagina=keuzehulp','/?pagina=producten'],'general tips direct destinations '+width);
   assert(tips.every(r=>r.fullCard&&r.style===routes[0].style&&Math.abs(r.width-routes[0].width)<=2),'general tips same full-card styling '+width);
   assert(Math.abs(tips[0].height-tips[1].height)<=2,'general tips exactly equal height '+width);
+  if(width>900){
+    const cards=await evaluate(cdp,()=>[...document.querySelectorAll('#sectionBody #koopgids .kh-guide-card')].map(e=>Math.round(e.getBoundingClientRect().top)));
+    const rows=[...new Set(cards)].map(y=>cards.filter(t=>t===y).length);
+    assert.deepEqual(rows,[3,3,3,3,3],'five balanced rows of guides and general tips');
+  }
+
   if(width===390||width===1366){
     for(const [href,id] of [['/?pagina=keuzehulp','keuzehulp'],['/?pagina=producten','producten']]){
       await evaluate(cdp,href=>document.querySelector('#sectionBody #koopgids .kh-general-grid a[href="'+href+'"]').click(),href);
