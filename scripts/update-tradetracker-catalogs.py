@@ -79,6 +79,16 @@ def valid_link(url,shop):
  if u.scheme!='https' or u.netloc!=host or u.path!=path or q.get('tt')!=[campaign+'_'+fid+'_518245_'] or len(q.get('r',[]))!=1:return False
  target=urlsplit(q.get('r',[''])[0])
  return target.scheme=='https' and target.netloc in TARGET_HOSTS.get(shop,{host}) and not target.username and not target.password
+def yorcom_rental(name,url,*categories):
+ # The Yorcom rental offers use a dedicated RENT article number AND explicit
+ # rental wording. Do not confuse words like conferentietelefoon with RENT.
+ target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
+ sku=target.path.rstrip('/').rsplit('/',1)[-1]
+ return (target.scheme=='https' and target.netloc=='www.yorcom.nl'
+         and bool(re.fullmatch(r'RENT[A-Z0-9]+',sku,re.I))
+         and any(re.search(r'\b(?:huur|huren|verhuur)\b',label,re.I) for label in (name,*categories)))
+def rental_hold(shop,p):
+ return shop=='yorcom' and yorcom_rental(p['name'],p['URL'],prop(p,'categoryPath'),prop(p,'subcategories'))
 def audioshop_stock(p):
  stock=prop(p,'stock')
  return bool(re.fullmatch(r'\d+',stock) and int(stock)>0)
@@ -112,7 +122,7 @@ def match_rows(data,shop):
   if not ean or not brand:continue
   if shop=='audioshop' and (audioshop_hold(p) or not audioshop_stock(p)):continue
   url=p['URL']
-  if unavailable_destination(shop,url):continue
+  if unavailable_destination(shop,url) or rental_hold(shop,p):continue
   target=urlsplit(parse_qs(urlsplit(url).query).get('r',[''])[0])
   category=prop(p,'categoryPath')
   subcategory=prop(p,'subcategories')
@@ -134,7 +144,7 @@ def build(data,shop,stamp=None):
   pid=catalog_id(shop,p['ID'])
   if pid in seen:raise ValueError('Duplicate product identity')
   seen.add(pid)
-  if unavailable_destination(shop,p['URL']) or (shop=='audioshop' and audioshop_hold(p)):
+  if unavailable_destination(shop,p['URL']) or rental_hold(shop,p) or (shop=='audioshop' and audioshop_hold(p)):
    held+=1;continue
   image=''
   for candidate in p.get('images',[])+[prop(p,'imageURL_large')]:
