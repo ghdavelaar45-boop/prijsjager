@@ -5,38 +5,33 @@ const renderer=require('../assets/black-friday-acties.js');
 const data=JSON.parse(fs.readFileSync('data/acties.json','utf8'));
 assert.equal(data.schema,1);
 assert(Array.isArray(data.promotions));
-assert.deepEqual(Object.keys(policy.shops).sort(),['acer','coolblue','hobo','smartphonehoesjes','yorcom'].sort());
+assert.strictEqual(policy,renderer,'Home and the overview must share exactly one eligibility policy.');
+assert.equal(Object.keys(policy.shops).length,12);
 for(const p of data.promotions){
  assert(renderer.valid(p),p.id);
  const start=Date.parse(p.startAt),end=Date.parse(p.endAt);
+ const sample=p.productId?Date.parse(p.checkedAt):start;
  const shown=(offer,now)=>renderer.selectOffers({schema:1,promotions:[offer]},now).active.some(x=>x.id===offer.id);
  assert(!shown(p,start-1));
+ assert(shown(p,sample));
  if(p.productId){
-  const checked=Date.parse(p.checkedAt);assert(shown(p,checked));assert(!shown(p,checked-1));assert(!shown(p,checked+48*3600000));
+  assert(!shown(p,sample-1));assert(!shown(p,sample+48*3600000));
   assert.equal(renderer.actionHref(p),'/?product='+p.productId);assert(!renderer.valid({...p,productId:'bad'}));
- }else{assert(shown(p,start));assert(shown(p,end-1));}
+ }else{assert(shown(p,end-1));}
  assert(!shown(p,end));
  assert(!renderer.valid({...p,approved:false}));
  assert(!renderer.valid({...p,shop:'unknown'}));
  assert(!renderer.valid({...p,endAt:'tomorrow'}));
- if(Object.hasOwn(policy.shops,p.shop)){
-  assert(policy.valid(p),p.id);
-  assert(!policy.active(p,start-1));assert(policy.active(p,start));
-  assert(policy.active(p,end-1));assert(!policy.active(p,end));
-  assert(!policy.valid({...p,approved:false}));
-  assert(!policy.valid({...p,shop:'unknown'}));
-  assert(!policy.valid({...p,endAt:'tomorrow'}));
- }else{
-  // Expert is supported only by the central action overview and only via TradeTracker.
-  assert.equal(p.shop,'expert');assert.equal(p.source,'tradetracker');assert.equal(p.code,undefined);
-  assert(!policy.valid(p));
-  assert(!shown({...p,source:'awin'},p.productId?Date.parse(p.checkedAt):start));
-  assert(!shown({...p,code:'WRONG'},p.productId?Date.parse(p.checkedAt):start));
+ assert.equal(renderer.selectBanners({schema:1,promotions:[p]},sample,p.shop).length,1,p.id);
+ if(p.shop==='expert'){
+  assert.equal(p.source,'tradetracker');assert.equal(p.code,undefined);
+  assert(!shown({...p,source:'awin'},sample));assert(!shown({...p,code:'WRONG'},sample));
  }
 }
-for(const page of ['index.html','acer.html','accessoires.html','coolblue.html','hobo.html','yorcom.html']){
+for(const page of ['index.html','acer.html','accessoires.html','coolblue.html','hobo.html','yorcom.html','lg.html','ep.html','expert.html','bax.html','audioshop.html']){
  const html=fs.readFileSync(page,'utf8');
- assert(html.includes('/assets/acties.js"'),page+' missing promo policy');
+ const central=html.indexOf('/assets/black-friday-acties.js"'),banner=html.indexOf('/assets/acties.js"');
+ assert(central>=0&&banner>central,page+' must load the same reviewed policy before banners');
 }
 const coolblueCampaign = data.promotions.find(p => p.id === 'coolblue-black-friday-2026');
 assert(coolblueCampaign, 'Expected the announced Coolblue Black Friday campaign');
@@ -51,9 +46,9 @@ for(const shop of ['dutchplaza','mobielnl'])assert(blackFridayPage.includes(shop
 for(const code of ['BF3','SAVE10','GPU10'])assert(data.promotions.some(p=>p.code===code),'Expected already-announced Acer promotion '+code);
 const winter = data.promotions.find(p => p.id === 'acer-winter-sale-2027');
 assert(winter && winter.startAt === '2027-01-05T09:00:00+01:00' && winter.endAt === '2027-03-05T11:00:00+01:00');
-assert(!policy.active(winter, Date.parse(winter.startAt)-1));
-assert(policy.active(winter, Date.parse(winter.startAt)));
-assert(!policy.active(winter, Date.parse(winter.endAt)));
+assert(!policy.selectBanners({schema:1,promotions:[winter]},Date.parse(winter.startAt)-1).length);
+assert(policy.selectBanners({schema:1,promotions:[winter]},Date.parse(winter.startAt)).length===1);
+assert(!policy.selectBanners({schema:1,promotions:[winter]},Date.parse(winter.endAt)).length);
 const promoScript=fs.readFileSync('assets/acties.js','utf8');
 assert(promoScript.includes("heading.textContent='Actuele winkelacties'"));
 assert(!promoScript.includes('Actuele Black Friday-acties'));
@@ -73,6 +68,21 @@ for(const offer of data.publicOffers){
  if(offer.productId){assert.equal(renderer.actionHref(offer),'/?product='+offer.productId);assert(!renderer.validPublic({...offer,productId:'bad'}));assert(!renderer.selectOffers(data,Date.parse(offer.checkedAt)+48*3600000).active.some(x=>x.id===offer.id));}
 }
 assert(renderer.selectOffers({...data,publicOffers:[]},now).active.length>=2);
+// Reproduce the observed 1 January discrepancy independently of the current date.
+const incident=Date.parse('2027-01-01T18:00:00+01:00');
+const incidentFixture={schema:1,promotions:[
+ {id:'incident-acer',shop:'acer',source:'awin',approved:true,title:'Confirmed Acer promotion',detail:'Regression fixture only.',startAt:'2027-01-01T15:00:00+01:00',endAt:'2027-01-05T09:00:00+01:00'}
+],publicOffers:['lg','ep','mobielnl','bax'].map(shop=>({id:'incident-'+shop,shop,source:'merchant',reviewed:true,title:'Confirmed merchant campaign',detail:'Regression fixture only.',checkedAt:'2026-12-29T18:25:00+01:00',endAt:'2027-01-04T00:00:00+01:00',sourceUrl:'https://'+renderer.shops[shop].host+'/acties/'}))};
+const incidentShops=new Set(renderer.selectBanners(incidentFixture,incident).map(x=>x.shop));
+for(const shop of ['acer','lg','ep','mobielnl','bax'])assert(incidentShops.has(shop),'Missing from homepage: '+shop);
+for(const time of [now,incident,Date.parse('2027-01-05T09:00:00+01:00')]){
+ const reference=[...renderer.selectOffers(data,time).active,...renderer.selectSales(data,time)];
+ assert.deepEqual(policy.selectBanners(data,time),reference,'Homepage and action overview differ');
+ for(const shop of Object.keys(policy.shops))assert.deepEqual(policy.selectBanners(data,time,shop),reference.filter(x=>x.shop===shop));
+}
+const fixture={schema:1,promotions:Object.keys(policy.shops).map(shop=>({id:'test-'+shop,shop,source:shop==='expert'?'tradetracker':'awin',approved:true,title:'Confirmed action '+shop,detail:'Verified fixture only.',startAt:'2027-01-01T00:00:00+01:00',endAt:'2027-01-02T00:00:00+01:00'}))};
+assert.equal(policy.selectBanners(fixture,incident).length,12,'Every registered shop must be eligible');
+assert.equal(policy.selectBanners(fixture,Date.parse('2027-01-02T00:00:00+01:00')).length,0,'Expired actions must disappear');
 
 const page=fs.readFileSync('black-friday.html','utf8');
 assert.equal((page.match(/commissie/g)||[]).length,0);
