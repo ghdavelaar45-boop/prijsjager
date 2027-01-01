@@ -266,6 +266,16 @@ async function checkAudioshop(cdp,origin,width,height) {
   assert.equal(home.categories,14,'six photo cards, seven additional categories and all products');
   assert.equal(home.colors.length,12,'all twelve store cards retained');
   assert.equal(new Set(home.colors).size,1,'consistent homepage shop buttons');
+  const footerLayout=await evaluate(cdp,()=>({
+    columns:[...document.querySelectorAll('#footer .footerColumn')].map(e=>e.querySelectorAll('a').length),
+    grid:getComputedStyle(document.querySelector('#footer .footerLayout')).gridTemplateColumns.split(' ').length,
+    overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth
+  }));
+  assert.deepEqual(footerLayout.columns,[8,7,7],'all 22 footer links in three balanced groups');
+  assert.equal(footerLayout.grid,width>900?4:width>600?3:width>340?2:1,'responsive footer columns including identity');
+  assert(!footerLayout.overflow,'footer must not overflow page');
+  fits(await evaluate(cdp,layout,['#footer .footerColumn h3','#footer a[href="/monitoren-vergelijken.html"]','#footer a[href="/?pagina=contact#copyrightNotice"]']),width,'compact footer');
+
   await evaluate(cdp,()=>[...document.querySelectorAll('.kh-more-categories a')].find(a=>a.textContent==='Drones').click());
   await until(()=>evaluate(cdp,()=>new URLSearchParams(location.search).get('categorie')==='Drones'&&document.body.classList.contains('sectionPageOpen')&&document.querySelector('.hero.kh-start').hidden),'homepage secondary category opens correct catalog');
   await evaluate(cdp,()=>document.querySelector('header .brand').click());
