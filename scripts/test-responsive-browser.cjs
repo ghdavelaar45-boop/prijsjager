@@ -530,6 +530,25 @@ async function checkGuideAlignment(cdp,origin,width,height) {
   }
   await cdp.send('Page.navigate',{url:origin+'/'});
   await until(()=>evaluate(cdp,()=>document.querySelector('.kh-start-card[href="/?pagina=koopgids"]')?.getBoundingClientRect().height>0),'Koopgids start card '+width);
+  const shops=await evaluate(cdp,()=>{
+    const grid=document.querySelector('#winkeloverzicht .shopBrowse');
+    return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
+      cards:[...grid.querySelectorAll('.shopBrowseCard')].map(card=>{
+        const box=card.getBoundingClientRect(),logo=card.firstElementChild.getBoundingClientRect(),cta=card.querySelector('.shopBrowseAction'),btn=cta.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(cta);
+        const fragments=[...r.getClientRects()].filter(t=>t.width>0&&t.height>0);
+        return {href:card.getAttribute('href'),top:box.top,height:box.height,left:box.left,right:box.right,width:box.width,logoHeight:logo.height,buttonHeight:btn.height,
+          contentInside:fragments.every(t=>t.left>=btn.left-1&&t.right<=btn.right+1&&t.top>=btn.top-1&&t.bottom<=btn.bottom+1)};
+      })};
+  });
+  assert.equal(shops.cards.length,12,'twelve shop cards retained '+width);
+  assert.equal(new Set(shops.cards.map(c=>c.href)).size,12,'distinct shop destinations '+width);
+  assert.equal(shops.columns,width<=760?2:width>=1200?4:3,'responsive merchant grid '+width);
+  assert(shops.scrollWidth<=shops.viewport+1&&shops.cards.every(c=>c.left>=-1&&c.right<=shops.viewport+1&&c.buttonHeight>=44&&c.contentInside),'merchant cards and button text fit '+width+' '+JSON.stringify(shops));
+  if(width<=760){
+    assert(shops.cards.every(c=>c.height<=225&&c.logoHeight<=55),'compact mobile merchant cards '+width+' '+JSON.stringify(shops));
+    for(let i=0;i<shops.cards.length;i+=2)assert(Math.abs(shops.cards[i].top-shops.cards[i+1].top)<=1&&Math.abs(shops.cards[i].height-shops.cards[i+1].height)<=1,'aligned mobile merchant pair '+width);
+  }
+
   await evaluate(cdp,()=>document.querySelector('.kh-start-card[href="/?pagina=koopgids"]').click());
   await until(()=>evaluate(cdp,()=>document.querySelector('#sectionBody #koopgids > p > a.secondary')?.getBoundingClientRect().height>0),'Koopgids link '+width);
   const label=await evaluate(cdp,()=>{
