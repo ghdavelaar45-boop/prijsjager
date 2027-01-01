@@ -69,7 +69,16 @@ function selectDrops(data,now){
   seen.add(key);counts[x.shop]=(counts[x.shop]||0)+1;return true;
  });
 }
-if(typeof module==='object'&&module.exports){module.exports={shops,valid,validPublic,selectOffers,selectDrops,selectSales,actionHref,dropHref};return}
+// Canonical eligibility shared by the homepage, shop banners and action overview.
+function selectBanners(data,now,shop=''){
+ const {active}=selectOffers(data,now),sales=selectSales(data,now);
+ return [...active,...sales].filter(x=>!shop||x.shop===shop);
+}
+const policy=Object.freeze({shops,valid,validPublic,selectOffers,selectDrops,selectSales,selectBanners,actionHref,dropHref});
+if(typeof module==='object'&&module.exports){module.exports=policy;return}
+let actionRequest;
+const loadData=()=>actionRequest||(actionRequest=fetch('/data/acties.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Actiebestand niet bereikbaar');return r.json()}));
+globalThis.KHOfferPolicy=Object.freeze({...policy,loadData});
 const status=document.getElementById('actieStatus'),list=document.getElementById('actieLijst');
 if(!status||!list)return;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -135,8 +144,7 @@ function render(data,dropData){
  status.textContent=active.length+' actuele '+(active.length===1?'actie':'acties')+' · '+upcoming.length+' aangekondigd · '+sales.length+' wisselende sale · '+(dropData?drops.length:'nog niet beschikbare')+' gemeten prijsdalingen. Verlopen acties worden automatisch verborgen.';
 }
 (async()=>{try{
- const res=await fetch('/data/acties.json',{cache:'no-store'});if(!res.ok)throw Error('Actiebestand niet bereikbaar');
- const data=await res.json();
+ const data=await loadData();
  let dropData=null;
  try{const r=await fetch('/data/prijsdalingen.json',{cache:'no-store'});if(r.ok)dropData=await r.json()}catch{}
  render(data,dropData);

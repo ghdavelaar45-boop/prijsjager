@@ -237,6 +237,20 @@ async function check(cdp, origin, width, height) {
 }
 
 async function checkAudioshop(cdp,origin,width,height) {
+  await cdp.send('Page.navigate',{url:origin+'/'});
+  await until(()=>evaluate(cdp,()=>location.pathname==='/'&&!location.search&&!location.hash&&document.readyState==='complete'&&typeof window.KHOfferPolicy?.loadData==='function'&&document.querySelector('#homeContent')?.getBoundingClientRect().width>0),'visible homepage shared offer policy is loaded');
+  const expected=await evaluate(cdp,async()=>{
+    const policy=window.KHOfferPolicy;
+    if(!policy)throw Error('Missing shared homepage offer policy');
+    const data=await policy.loadData();
+    return policy.selectBanners(data,Date.now()).map(x=>({key:x.id||'sale:'+x.shop,href:policy.actionHref(x)}));
+  });
+  await until(()=>evaluate(cdp,expected=>{
+    const rendered=[...document.querySelectorAll('#kh-acties .khDeal')].map(a=>({key:a.dataset.actionKey,href:a.querySelector('a').getAttribute('href')}));
+    return JSON.stringify(rendered)===JSON.stringify(expected);
+  },expected),'actual homepage actions match overview eligibility');
+  if(expected.length)fits(await evaluate(cdp,layout,['#kh-acties h2','#kh-acties .khDeal','#kh-acties .khDeal a']),width,'homepage offer cards');
+
   await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
   await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
   fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
@@ -377,6 +391,12 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     });
   });
   assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
+  const overviewExpected=await evaluate(cdp,async()=>{
+    const policy=window.KHOfferPolicy;
+    return policy.selectBanners(await policy.loadData(),Date.now()).map(x=>x.title).sort();
+  });
+  assert.deepEqual(offers.filter(a=>['Actief','Wisselende sale'].includes(a.state)).map(a=>a.title).sort(),overviewExpected,'rendered central active offers match homepage policy');
+
   await cdp.send('Page.navigate',{url:origin+'/pastcheck-exact.html#printer'});
   await until(()=>evaluate(cdp,()=>document.readyState==='complete'&&!!document.querySelector('#printerSearch')),'printer guide');
   await until(()=>evaluate(cdp,()=>!document.querySelector('#phoneModel').disabled&&!document.querySelector('#tabletModel').disabled&&!document.querySelector('#printerModel').disabled),'exact model lists loaded');
