@@ -251,6 +251,26 @@ async function checkAudioshop(cdp,origin,width,height) {
   },expected),'actual homepage actions match overview eligibility');
   if(expected.length)fits(await evaluate(cdp,layout,['#kh-acties h2','#kh-acties .khDeal','#kh-acties .khDeal a']),width,'homepage offer cards');
 
+  // Homepage-specific identity and balanced groups, without losing any shops.
+  fits(await evaluate(cdp,layout,['.kh-home-location','.hero.kh-start h1','#zoek','#searchForm button','.kh-photo-tile','.kh-more-categories a','#winkeloverzicht .shopBrowseCard']),width,'recognisable homepage');
+  const home=await evaluate(cdp,()=>({
+    label:document.querySelector('.kh-home-location').textContent,
+    hero:getComputedStyle(document.querySelector('.kh-start-head')).backgroundImage,
+    offers:document.querySelector('#kh-acties .khDealGrid')?getComputedStyle(document.querySelector('#kh-acties .khDealGrid')).gridTemplateColumns.split(' ').length:0,
+    categories:document.querySelectorAll('.kh-photo-home nav a').length,
+    colors:[...document.querySelectorAll('#winkeloverzicht .shopBrowseAction')].map(e=>getComputedStyle(e).backgroundColor)
+  }));
+  assert.equal(home.label,'Startpagina');
+  assert(home.hero.includes('gradient'),'recognisable welcome surface');
+  if(expected.length)assert.equal(home.offers,width>900?3:width>600?2:1,'responsive offer columns');
+  assert.equal(home.categories,14,'six photo cards, seven additional categories and all products');
+  assert.equal(home.colors.length,12,'all twelve store cards retained');
+  assert.equal(new Set(home.colors).size,1,'consistent homepage shop buttons');
+  await evaluate(cdp,()=>[...document.querySelectorAll('.kh-more-categories a')].find(a=>a.textContent==='Drones').click());
+  await until(()=>evaluate(cdp,()=>new URLSearchParams(location.search).get('categorie')==='Drones'&&document.body.classList.contains('sectionPageOpen')&&document.querySelector('.hero.kh-start').hidden),'homepage secondary category opens correct catalog');
+  await evaluate(cdp,()=>document.querySelector('header .brand').click());
+  await until(()=>evaluate(cdp,()=>!location.search&&!document.body.classList.contains('sectionPageOpen')&&!document.querySelector('.hero.kh-start').hidden&&document.querySelector('.kh-home-location').getBoundingClientRect().height>0),'logo returns to recognisable homepage');
+
   await cdp.send('Page.navigate',{url:origin+'/#winkeloverzicht'});
   await until(()=>evaluate(cdp,()=>!!document.querySelector('#winkeloverzicht a[href="/audioshop.html"]')), 'Audioshop store card');
   fits(await evaluate(cdp,layout,['#winkeloverzicht a[href="/audioshop.html"]']),width,'Audioshop shop card');
