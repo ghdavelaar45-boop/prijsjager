@@ -382,7 +382,7 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     && !document.querySelector('#actieStatus')?.innerText.includes('controleren…')),'live action page');
   fits(await evaluate(cdp,layout,['main h1','#actieStatus','#actieLijst .shop']),width,'action overview');
   assert(await evaluate(cdp,footer),'action page footer unchanged without extra paragraph');
-  await checkVideos(cdp,'aanbiedingen',['aanbieding-laptop','aanbieding-kijken'],mobile);
+  await checkVideos(cdp,'aanbiedingen',['aanbieding-laptop','keuze-notities'],mobile);
   const offers=await evaluate(cdp,()=>{
     return [...document.querySelectorAll('#actieLijst article.deal')].map(a=>{
       const l=a.querySelector('a.button'),u=l?new URL(l.href):null,rect=l?.getBoundingClientRect();
@@ -391,6 +391,14 @@ async function checkCoverageGaps(cdp, origin, width, height) {
     });
   });
   assert(offers.every(a=>a.title&&a.same&&a.usable&&(!a.code||a.state==='Actief')),'action controls, internal destinations, hidden future codes');
+  const storeCoverage=await evaluate(cdp,()=>{
+    const shops=Object.values(window.KHOfferPolicy.shops);
+    const headings=[...document.querySelectorAll('#actieLijst>.shop:not(.kh-no-current-offers)>h2')].map(e=>e.innerText);
+    const links=[...document.querySelectorAll('#actieLijst .kh-other-shops a')].map(a=>{const r=a.getBoundingClientRect();return {name:a.innerText,href:a.getAttribute('href'),usable:r.height>=44&&r.width>0&&r.left>=-1&&r.right<=innerWidth+1}});
+    return shops.map(s=>({name:s.name,covered:headings.includes(s.name)||links.some(a=>a.name===s.name&&a.href===s.href&&a.usable)}));
+  });
+  assert.equal(storeCoverage.length,12);
+  assert(storeCoverage.every(s=>s.covered),'All registered stores must be visible with correct usable destination: '+JSON.stringify(storeCoverage));
   const overviewExpected=await evaluate(cdp,async()=>{
     const policy=window.KHOfferPolicy;
     return policy.selectBanners(await policy.loadData(),Date.now()).map(x=>x.title).sort();
