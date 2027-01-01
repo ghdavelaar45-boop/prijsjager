@@ -1,0 +1,24 @@
+/* Scoped guide alignment and category navigation. Product/catalogue controls remain unchanged. */
+.kh-guide>main,.kh-guide>header>.wrap,.kh-guide>footer>.wrap{max-width:1200px}
+.kh-guide main>section:not(.box){max-width:none}
+.kh-guide main>section:not(.kh-guide-visual)>p{max-width:108ch}
+.kh-guide .grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.kh-guide .grid>.card{min-width:0}
+.kh-guide .grid>.card>p{margin-bottom:0}
+.kh-guide-header-nav{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;font-weight:600;min-width:0}
+.kh-guide-header-nav a{display:inline-flex;align-items:center;min-height:44px}
+.kh-guide-breadcrumb{font-size:14px}
+.kh-guide-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),320px));gap:12px;justify-content:center;margin:14px 0}
+.kh-guide-media .kh-inline-sfeer{margin:0;width:100%}
+.kh-guide-categories{margin:24px 0 0;padding:16px;background:#fff;border:1px solid #dce1e6;border-radius:8px;color:#17263a}
+.kh-guide-category-heading{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.kh-guide-category-heading h2{margin:0;font-size:20px}
+.kh-guide-category-heading>a{display:inline-flex;align-items:center;min-height:44px;color:#132e50}
+.kh-guide-categories ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;list-style:none;padding:0;margin:6px 0 0}
+.kh-guide-categories li{min-width:0;margin:0;padding:0}
+.kh-guide-categories li>a,.kh-guide-categories li>span{display:flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #dce1e6;border-radius:5px;font-size:14px;line-height:1.35;color:#132e50;text-decoration:none;overflow-wrap:anywhere;box-sizing:border-box;height:100%}
+.kh-guide-categories li>span[aria-current]{background:#132e50;color:#fff;font-weight:700}
+.kh-guide-categories li>a:hover{border-color:#f5a623;text-decoration:underline}
+.kh-guide-categories a:focus-visible,.kh-guide-header-nav a:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+@media(max-width:900px){.kh-guide-header-nav{width:100%;gap:0 12px}.kh-guide-categories ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.kh-guide .grid{grid-template-columns:minmax(0,1fr)}.kh-guide-categories ul{grid-template-columns:repeat(2,minmax(0,1fr))}.kh-guide-categories{padding:10px}.kh-guide-header-nav a{font-size:12px}}
