@@ -67,6 +67,30 @@ class FeedTests(unittest.TestCase):
    with self.subTest(shop=shop):
     rows=list(tt.match_rows(data,shop))
     self.assertEqual([row['catalog_id'] for row in rows],[tt.catalog_id(shop,regular['ID'])])
+ def test_yorcom_rentals_excluded_from_catalog_and_matches(self):
+  from urllib.parse import quote
+  data=feed('yorcom');rows=data['products']
+  for p in rows:p['properties']['EAN']=[]
+  examples=[
+   ('Epson scherm incl. 1 dag huur','RENTBEAMSCR16','Projectiescherm huren',True),
+   ('Yorcom Chromebook incl. 3 dagen','RENTLAPTOP11','Laptop huren',True),
+   ('Infocus beamer + 1 dag huur','RENTBEAMER40','Overige producten',True),
+   ('Polycom IP conferentietelefoon','VOIPPLTC604','Voice over IP',False),
+   ('Test product','PARENT10','Laptops',False),
+   ('Test huurcontract scanner','SCANNER10','Laptops',False),
+   ('Test product','RENTCOMPONENT','Laptops',False)]
+  for i,(name,sku,category,hold) in enumerate(examples):
+   p=rows[i];p['name']=name;p['properties']['categoryPath']=[category];p['properties']['EAN']=['4006381333931']
+   p['URL']=p['URL'].split('&r=')[0]+'&r='+quote('https://www.yorcom.nl/artikel/test/'+sku+'/',safe='')
+   self.assertEqual(tt.rental_hold('yorcom',p),hold)
+   self.assertFalse(tt.rental_hold('expert',p))
+  output=tt.build(data,'yorcom');manifest=json.loads(output['manifest.json'])
+  self.assertEqual((manifest['count'],manifest['sourceCount'],manifest['quarantinedCount']),(97,100,3))
+  included={r[4] for r in json.loads(gzip.decompress(output['catalog-00.json.gz']))}
+  expected={tt.catalog_id('yorcom',p['ID']) for p in rows[3:7]}
+  self.assertTrue(expected.issubset(included))
+  self.assertTrue(included.isdisjoint(tt.catalog_id('yorcom',p['ID']) for p in rows[:3]))
+  self.assertEqual({r['catalog_id'] for r in tt.match_rows(data,'yorcom')},expected)
  def test_audioshop_quantity_and_quarantine(self):
   data=feed('audioshop');p=data['products'];p[0]['properties']['stock']=['21'];p[1]['properties']['stock']=['0'];p[2]['name']='Test 2ekans';p[3]['properties']['MPN']=[]
   out=tt.build(data,'audioshop');rows={r[4]:r for r in json.loads(gzip.decompress(out['catalog-00.json.gz']))};self.assertEqual(len(rows),98);self.assertTrue(rows[tt.catalog_id('audioshop',p[0]['ID'])][7]);self.assertFalse(rows[tt.catalog_id('audioshop',p[1]['ID'])][7]);self.assertNotIn(tt.catalog_id('audioshop',p[2]['ID']),rows);self.assertNotIn(tt.catalog_id('audioshop',p[3]['ID']),rows);self.assertEqual(len(list(tt.match_rows(data,'audioshop'))),97)
