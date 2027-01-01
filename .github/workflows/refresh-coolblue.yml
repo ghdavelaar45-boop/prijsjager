@@ -22,6 +22,7 @@ on:
       - scripts/test-price-drops.py
       - scripts/publish-shop-catalogs.py
       - scripts/audit-catalog-quality.py
+      - scripts/catalog_registry.py
       - scripts/catalog-refresh-due.py
       - scripts/test-catalog-refresh-due.py
       - .github/workflows/refresh-coolblue.yml
@@ -70,12 +71,13 @@ jobs:
         run: |
           python3 scripts/price-drops.py capture "$RUNNER_TEMP/koophelder-previous-prices.json"
           export KOOPHELDER_CATALOG_STAMP="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
+          echo "KOOPHELDER_CATALOG_STAMP=$KOOPHELDER_CATALOG_STAMP" >> "$GITHUB_ENV"
           python3 scripts/update-tradetracker-catalogs.py --match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
           python3 scripts/update-shop-catalogs.py --tradetracker-match-file "$RUNNER_TEMP/koophelder-trade-matches.json"
       - name: Audit every actual catalog row before publication
         if: steps.freshness.outputs.due == 'true'
         run: python3 scripts/audit-catalog-quality.py
-      - name: Compare verified prices across all eleven stores
+      - name: Compare verified prices across all registered stores
         if: steps.freshness.outputs.due == 'true'
         run: python3 scripts/price-drops.py compare "$RUNNER_TEMP/koophelder-previous-prices.json"
       - name: Publish validated catalogs atomically
@@ -83,6 +85,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/publish-shop-catalogs.py
-
-
-
+      - name: Confirm every registered catalog refreshed (partial refresh must not appear fully successful)
+        if: steps.freshness.outputs.due == 'true'
+        run: python3 scripts/catalog-refresh-due.py --check-refresh-stamp

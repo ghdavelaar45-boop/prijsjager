@@ -49,6 +49,14 @@ assert(blackFridayPage.includes("fetch('/data/acties.json'"),'Black Friday page 
 assert(!blackFridayPage.includes("fetch('/data/black-friday-acties.json'"),'Legacy action feed must not power live pages');
 for(const shop of ['dutchplaza','mobielnl'])assert(blackFridayPage.includes(shop+':{name:'),'Black Friday page must list '+shop);
 for(const code of ['BF3','SAVE10','GPU10'])assert(data.promotions.some(p=>p.code===code),'Expected already-announced Acer promotion '+code);
+const winter = data.promotions.find(p => p.id === 'acer-winter-sale-2027');
+assert(winter && winter.startAt === '2027-01-05T09:00:00+01:00' && winter.endAt === '2027-03-05T11:00:00+01:00');
+assert(!policy.active(winter, Date.parse(winter.startAt)-1));
+assert(policy.active(winter, Date.parse(winter.startAt)));
+assert(!policy.active(winter, Date.parse(winter.endAt)));
+const promoScript=fs.readFileSync('assets/acties.js','utf8');
+assert(promoScript.includes("heading.textContent='Actuele winkelacties'"));
+assert(!promoScript.includes('Actuele Black Friday-acties'));
 console.log('Promotion tests passed: central and legacy shop policies, source checks, exact start and expiry, safe fallback.');
 
 assert.equal(Object.keys(renderer.shops).length,12);

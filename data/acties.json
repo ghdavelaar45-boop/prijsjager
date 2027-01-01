@@ -262,6 +262,16 @@
       "code": "MYSTERY"
     },
     {
+      "id": "acer-winter-sale-2027",
+      "shop": "acer",
+      "source": "awin",
+      "approved": true,
+      "title": "Acer Winter Sale: tot 25% korting",
+      "detail": "Volgens Acer op deelnemende laptops, desktops, monitoren, gamingproducten en accessoires. Korting wordt automatisch in de winkelwagen verrekend. Controleer de voorwaarden en actuele prijs bij Acer.",
+      "startAt": "2027-01-05T09:00:00+01:00",
+      "endAt": "2027-03-05T11:00:00+01:00"
+    },
+    {
       "id": "acer-save10-jan-2027",
       "shop": "acer",
       "source": "awin",

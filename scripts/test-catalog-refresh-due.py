@@ -1,3 +1,4 @@
+import hashlib
 import json
 import runpy
 import tempfile
@@ -21,7 +22,10 @@ class RefreshDueTests(unittest.TestCase):
     def write(self, shop, stamp):
         path = self.root / 'data' / shop / 'manifest.json'
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({'fetchedAt': stamp.isoformat()}))
+        payload = b'test data part'
+        (path.parent / 'catalog-00.json.gz').write_bytes(payload)
+        path.write_text(json.dumps({'fetchedAt': stamp.isoformat(), 'files': [
+            {'file': 'catalog-00.json.gz', 'sha256': hashlib.sha256(payload).hexdigest()}]}))
 
     def due(self, event='schedule'):
         return refresh_due(self.root, event, self.now)[0]
@@ -36,8 +40,33 @@ class RefreshDueTests(unittest.TestCase):
         self.assertTrue(self.due())
 
     def test_missing_required_manifest_repairs_instead_of_skipping(self):
-        (self.root / 'data' / 'acer' / 'manifest.json').unlink()
+        for shop in module['REQUIRED_SHOPS']:
+            with self.subTest(shop=shop):
+                (self.root / 'data' / shop / 'manifest.json').unlink()
+                self.assertTrue(self.due())
+                self.write(shop, self.now)
+
+    def test_missing_or_corrupted_part_requires_refresh(self):
+        path = self.root / 'data' / 'audioshop' / 'catalog-00.json.gz'
+        path.unlink()
         self.assertTrue(self.due())
+        self.write('audioshop', self.now)
+        path.write_bytes(b'corrupted')
+        self.assertTrue(self.due())
+
+    def test_registry_matches_both_importers(self):
+        awin = runpy.run_path(str(Path(__file__).with_name('update-shop-catalogs.py')))['SHOPS']
+        trade = runpy.run_path(str(Path(__file__).with_name('update-tradetracker-catalogs.py')))['SHOPS']
+        self.assertEqual(set(module['REQUIRED_SHOPS']), set(awin) | set(trade))
+
+    def test_partial_refresh_is_detected(self):
+        check = module['incomplete_refreshes']
+        for shop in module['REQUIRED_SHOPS']:
+            self.write(shop, self.now)
+        self.assertEqual(check(self.root, self.now.isoformat()), [])
+        self.write('hobo', self.now - timedelta(hours=7))
+        (self.root / 'data' / 'expert' / 'manifest.json').unlink()
+        self.assertEqual(check(self.root, self.now.isoformat()), ['expert', 'hobo'])
 
     def test_invalid_and_future_timestamps_do_not_skip_repairs(self):
         path = self.root / 'data' / 'acer' / 'manifest.json'
