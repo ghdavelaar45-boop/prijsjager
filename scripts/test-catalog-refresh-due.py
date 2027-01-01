@@ -69,6 +69,26 @@ class RefreshDueTests(unittest.TestCase):
         self.assertEqual(publish['obsolete_parts'](tracked, expected),
                          ['data/coolblue/catalog-17.json.gz', 'data/expert/catalog-09.json.gz'])
 
+    def test_only_feed_producers_force_download_on_push(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / '.github/workflows/refresh-coolblue.yml').read_text()
+        push = text.split('  push:', 1)[1].split('  schedule:', 1)[0]
+        paths = {line.strip()[2:] for line in push.splitlines()
+                 if line.strip().startswith('- scripts/')}
+        self.assertEqual(paths, {
+            'scripts/update-tradetracker-catalogs.py', 'scripts/feed_retry.py',
+            'scripts/update-shop-catalogs.py', 'scripts/update-coolblue-prices.py',
+            'scripts/match-shop-products.py', 'scripts/price-drops.py',
+            'scripts/publish-shop-catalogs.py', 'scripts/audit-catalog-quality.py',
+            'scripts/catalog_registry.py', 'scripts/catalog-refresh-due.py'})
+        for unrelated in ('assets/', 'data/acties.json', 'lg.html', '.github/workflows/', 'scripts/test-'):
+            self.assertNotIn(unrelated, push)
+        self.assertIn('  workflow_dispatch:', text)
+        self.assertIn("- cron: '17 * * * *'", text)
+        checks = (root / '.github/workflows/security-checks.yml').read_text()
+        for path in ("'**.html'", "'scripts/**'", "'assets/**/*.js'", "'data/acties.json'", "'.github/workflows/**'"):
+            self.assertIn(path, checks.split('  push:', 1)[1].split('  pull_request:', 1)[0])
+
     def test_partial_refresh_is_detected(self):
         check = module['incomplete_refreshes']
         for shop in module['REQUIRED_SHOPS']:
