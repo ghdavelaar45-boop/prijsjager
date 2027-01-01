@@ -17,7 +17,7 @@ function render(){
  const eligible=data?selectBanners(data,Date.now(),locationKey):[];
  let section=document.getElementById('kh-acties');
  if(!eligible.length){if(section)section.remove();return;}
- if(!section){section=document.createElement('section');section.id='kh-acties';section.className='khDeals';section.setAttribute('aria-label','Actuele winkelacties');if(locationKey)host.insertBefore(section,document.getElementById('catalogStatus')||host.firstChild);else {const strip=host.querySelector('.qualityStrip');if(strip)strip.insertAdjacentElement('afterend',section);else host.prepend(section);}}
+ if(!section){section=document.createElement('section');section.id='kh-acties';section.className='khDeals';section.setAttribute('aria-label','Actuele winkelacties');if(locationKey)host.insertBefore(section,document.getElementById('catalogStatus')||host.firstChild);else host.prepend(section);}
  section.replaceChildren();
  const heading=document.createElement('h2');heading.textContent='Actuele winkelacties';section.append(heading);
  const intro=document.createElement('p');intro.className='khDealIntro';intro.textContent='Gecontroleerde winkelacties binnen hun geldige periode. Verlopen acties verdwijnen automatisch.';section.append(intro);
