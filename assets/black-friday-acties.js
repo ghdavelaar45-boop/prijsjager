@@ -57,18 +57,19 @@ function selectOffers(data,now){
  const upcoming=promotions.filter(x=>now<Date.parse(x.startAt)&&productCurrent(x,now)).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));
  return {active,upcoming};
 }
+const dropHref=x=>actionHref({shop:x.shop,productId:x.id,checkedAt:x.checkedAt});
 function selectDrops(data,now){
- if(!data||data.schema!==1||!Array.isArray(data.drops)||data.drops.length>33)return [];
+ if(!data||data.schema!==1||!Array.isArray(data.drops)||data.drops.length>Object.keys(shops).length*3)return [];
  const seen=new Set(),counts={};
  return data.drops.filter(x=>{
-  if(!owned(x)||typeof x.id!=='string'||!/^\d+$/.test(x.id)||typeof x.title!=='string'||x.title.length<1||x.title.length>250||!validDate(x.referenceAt)||!validDate(x.checkedAt))return false;
+  if(!owned(x)||typeof x.id!=='string'||!/^\d{10,16}$/.test(x.id)||!Number.isSafeInteger(Number(x.id))||typeof x.title!=='string'||x.title.length<1||x.title.length>250||!validDate(x.referenceAt)||!validDate(x.checkedAt))return false;
   const a=Date.parse(x.referenceAt),b=Date.parse(x.checkedAt),key=x.shop+':'+x.id;
   if(seen.has(key)||(counts[x.shop]||0)>=3||!(a<b&&b<=now&&now-b<48*3600000&&now-a<=7*86400000))return false;
   if(!Number.isSafeInteger(x.previousCents)||!Number.isSafeInteger(x.currentCents)||x.previousCents>100000000||x.currentCents<=0||x.previousCents-x.currentCents<100||(x.previousCents-x.currentCents)*100<x.previousCents*2)return false;
   seen.add(key);counts[x.shop]=(counts[x.shop]||0)+1;return true;
  });
 }
-if(typeof module==='object'&&module.exports){module.exports={shops,valid,validPublic,selectOffers,selectDrops,selectSales,actionHref};return}
+if(typeof module==='object'&&module.exports){module.exports={shops,valid,validPublic,selectOffers,selectDrops,selectSales,actionHref,dropHref};return}
 const status=document.getElementById('actieStatus'),list=document.getElementById('actieLijst');
 if(!status||!list)return;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -92,7 +93,7 @@ function dropCard(x){
  const shop=shops[x.shop],card=el('article',undefined,'deal');
  const euro=c=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(c/100);
  card.append(el('span','Gemeten prijsdaling','state'),el('h3',x.title),el('p',euro(x.currentCents)+' · eerder gemeten '+euro(x.previousCents)+' op '+fmtDay(x.referenceAt)),el('p','€ '+((x.previousCents-x.currentCents)/100).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})+' lager dan onze vorige referentiemeting. Geen officiële kortingsclaim.','muted'),el('p','Bron: officiële productfeed · gemeten '+fmt(x.checkedAt)+' · exclusief eventuele verzendkosten','source'));
- const a=el('a','Bekijk assortiment bij '+shop.name,'button');a.href=shop.href;card.append(a);return card;
+ const a=el('a','Bekijk dit product bij '+shop.name,'button');a.href=dropHref(x);card.append(a);return card;
 }
 function render(data,dropData){
  const {active,upcoming}=selectOffers(data,Date.now()),drops=selectDrops(dropData,Date.now()),sales=selectSales(data,Date.now());

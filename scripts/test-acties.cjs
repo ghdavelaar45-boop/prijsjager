@@ -80,12 +80,16 @@ assert(page.includes('href="#advertentielinks"'));
 assert(page.includes('<footer id="advertentielinks">'));
 console.log('Public retailer campaigns: validated official domains, no voucher code, exact expiry, Expert restrictions, internal shop links and preserved footer anchor.');
 
-const drop={shop:'expert',id:'123',title:'Testproduct',previousCents:10000,currentCents:8000,referenceAt:'2026-12-27T00:00:00Z',checkedAt:'2026-12-28T00:00:00Z'};
+const drop={shop:'expert',id:'1234567890123',title:'Testproduct',previousCents:10000,currentCents:8000,referenceAt:'2026-12-27T00:00:00Z',checkedAt:'2026-12-28T00:00:00Z'};
 assert.equal(renderer.selectDrops({schema:1,drops:[drop]},now).length,1);
 for(const invalid of [{...drop,shop:'unknown'},{...drop,currentCents:11000},{...drop,id:'bad'},{...drop,checkedAt:'2026-12-29T00:00:00Z'},{...drop,checkedAt:'2026-12-23T00:00:00Z'}])assert.equal(renderer.selectDrops({schema:1,drops:[invalid]},now).length,0);
 assert.equal(renderer.selectDrops({schema:1,drops:[drop,drop]},now).length,1);
 assert.equal(renderer.selectDrops({schema:1,drops:[drop]},now+49*3600000).length,0);
-console.log('Verified price drop rendering: date range, duplicate, price and shop guards.');
+const fullDrops=Object.keys(renderer.shops).flatMap((shop,i)=>Array.from({length:3},(_,j)=>({...drop,shop,id:String(1234567890000+i*3+j)})));
+assert.equal(renderer.selectDrops({schema:1,drops:fullDrops},now).length,36);
+for(const entry of fullDrops)assert.equal(renderer.dropHref(entry),'/?product='+entry.id);
+assert.equal(renderer.selectDrops({schema:1,drops:[{...drop,id:'9999999999999999'}]},now).length,0);
+console.log('Verified price drop rendering: all 12 shops, exact product routes, date range, duplicate, price and shop guards.');
 
 const sale={shop:'smartphonehoesjes',title:'Wisselende sale',detail:'Selectie wisselt per dag.',source:'merchant',reviewed:true,checkedAt:'2026-12-28T02:31:00+01:00',sourceUrl:'https://www.smartphonehoesjes.nl/sale/'};
 assert.equal(renderer.selectSales({publicSales:[sale]},now).length,1);
