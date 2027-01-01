@@ -1108,6 +1108,23 @@ body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard
   #footer .footerColumn:nth-child(2) h3{grid-column:1/-1}
 }
 </style>
+<style id="kh-home-shopcards-mobile-20270101">
+/* Only the homepage on phones/small tablets: two usable shop cards per row. */
+@media(max-width:760px){
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowse{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard{min-width:0;padding:9px;gap:4px;border-radius:9px}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard>span:first-child{width:100%!important;height:54px!important;max-width:180px;margin:0 auto 2px!important;overflow:hidden}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard>span:first-child img{width:100%!important;height:48px!important;max-width:100%;max-height:48px;object-fit:contain}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard[href="/acer.html"]>span:first-child img{width:min(130px,100%)!important;height:auto!important;max-height:none}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard[href="/audioshop.html"]>span:first-child img,
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseCard[href="/coolblue.html"]>span:first-child img{width:auto!important;height:48px!important;max-height:48px;max-width:100%}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseName{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseDescription{font-size:12px;line-height:1.35;margin:1px 0 6px;overflow-wrap:anywhere}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseAction{min-height:44px;padding:7px;gap:4px;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;border-radius:6px}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht .shopBrowseAction>span{font-size:16px;flex:none}
+  body:not(.sectionPageOpen):not(.detailPageOpen)>#winkeloverzicht{padding-top:12px;padding-bottom:12px}
+}
+</style>
 <link rel="stylesheet" href="/assets/kh-inline-sfeer.css?v=20261230"></head><body><a class="skipLink" href="#homeContent">Ga naar de inhoud</a>
 <header class="top" id="top"><div class="wrap nav"><a aria-label="KoopHelder – naar de startpagina" class="brand" href="#top"><img class="fullBrandLogo" src="/assets/koophelder-woordlogo-donker.svg" alt="KoopHelder – Helder vergeleken" width="560" height="138" decoding="async" fetchpriority="high"/></a><button aria-controls="sectionOverlay" aria-expanded="false" aria-label="Menu openen" class="mobileMenuButton" id="menuToggle" type="button">☰  Menu</button><nav aria-label="Hoofdnavigatie" class="navlinks" id="hoofdmenu"><a href="/?pagina=producten">Producten</a><a href="/?pagina=keuzehulp">Keuzehulp</a><a href="/?pagina=pastcheck">PastCheck</a><a href="/?pagina=accessoires">Accessoires</a><a href="/?pagina=koopgids">Koopgids</a><a href="/?pagina=werkwijze">Zo kiezen we</a><a href="#favorieten">Mijn bewaarde producten</a></nav></div></header>
 <section class="hero kh-start"><div class="wrap"><div class="kh-start-head"><span class="kh-home-location">Startpagina</span><h1 tabindex="-1">Wat zoek je?</h1><p>Vergelijk producten, prijzen en winkels.</p><form class="searchbar" id="searchForm" role="search"><input aria-label="Zoek producten" id="zoek" placeholder="Bijvoorbeeld Samsung Galaxy of laptop" type="search"/><button class="primary" type="submit">Zoeken</button></form></div></div></section>
