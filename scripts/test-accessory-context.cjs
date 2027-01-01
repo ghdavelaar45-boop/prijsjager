@@ -56,3 +56,5 @@ pricing.price=null;pricing.available=false;
 assert.equal(Object.fromEntries(display.rows(offer)).Productprijs,'Zie winkel');
 assert.equal(display.rows({...offer,exactMatch:{}}).length,0);
 console.log('Accessoirecontext: 22 feed- en modeltests; telefoonblok alleen bij smartphones; canonieke URL en organisatiegegevens gecontroleerd.');
+
+assert.equal(ctx.categoryFor({source:'ep',type:'Vaatwasseraccessoires',name:'A1DHFLEXH 4in1 Flex Holder'}),'Accessoires');

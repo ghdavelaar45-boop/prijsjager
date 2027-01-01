@@ -91,6 +91,17 @@ class FeedTests(unittest.TestCase):
   self.assertTrue(expected.issubset(included))
   self.assertTrue(included.isdisjoint(tt.catalog_id('yorcom',p['ID']) for p in rows[:3]))
   self.assertEqual({r['catalog_id'] for r in tt.match_rows(data,'yorcom')},expected)
+ def test_ep_dishwasher_attachments_are_reclassified_not_removed(self):
+  data=feed('ep')
+  names=['A1DHFLEXH 4in1 Flex Holder','AEG A1DHCUTBAS Splitbare Bestekmand','AEG A9SZGB01 glazenrek','Miele G 7380 SCVi FF','AEG FFB64627ZW 6000 SatelliteClean Vaatwasser']
+  for p,name in zip(data['products'],names):
+   p['name']=name;p['properties']['brand']=['AEG' if 'Miele' not in name else 'Miele'];p['properties']['categoryPath']=['Witgoed > Vaatwasmachines']
+  out=tt.build(data,'ep');rows={r[0]:r for r in json.loads(gzip.decompress(out['catalog-00.json.gz']))}
+  self.assertEqual(len(rows),100)
+  for i,name in enumerate(names):
+   self.assertEqual(rows[name][2],'Vaatwasseraccessoires' if i<3 else 'Vaatwasmachines')
+   self.assertEqual(rows[name][4],tt.catalog_id('ep',data['products'][i]['ID']))
+   self.assertEqual(rows[name][5],99.5)
  def test_audioshop_quantity_and_quarantine(self):
   data=feed('audioshop');p=data['products'];p[0]['properties']['stock']=['21'];p[1]['properties']['stock']=['0'];p[2]['name']='Test 2ekans';p[3]['properties']['MPN']=[]
   out=tt.build(data,'audioshop');rows={r[4]:r for r in json.loads(gzip.decompress(out['catalog-00.json.gz']))};self.assertEqual(len(rows),98);self.assertTrue(rows[tt.catalog_id('audioshop',p[0]['ID'])][7]);self.assertFalse(rows[tt.catalog_id('audioshop',p[1]['ID'])][7]);self.assertNotIn(tt.catalog_id('audioshop',p[2]['ID']),rows);self.assertNotIn(tt.catalog_id('audioshop',p[3]['ID']),rows);self.assertEqual(len(list(tt.match_rows(data,'audioshop'))),97)
