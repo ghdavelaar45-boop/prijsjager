@@ -151,6 +151,11 @@ async function check(cdp, origin, width, height) {
     && !document.getElementById('detailModal').classList.contains('hidden')), 'product details');
   fits(await evaluate(cdp, layout, ['#modalTitle', '#closeModal', '#detailModal .modalPhoto',
     '#detailModal .kh-detail-offers', '#detailModal .kh-detail-offers .shopBtn']), width, 'product details');
+  // A product image loads asynchronously. Wait for a real image or its explicit fallback.
+  await until(() => evaluate(cdp, () => {
+    const photo = document.querySelector('#detailModal .modalPhoto');
+    return photo?.complete && photo.naturalWidth > 0;
+  }), 'product detail photo or explicit fallback', 30000);
   const details = await evaluate(cdp, () => {
     const photo = document.querySelector('#detailModal .modalPhoto');
     return { name: document.querySelector('#modalTitle').innerText,
@@ -159,7 +164,8 @@ async function check(cdp, origin, width, height) {
       links: [...document.querySelectorAll('#detailModal .kh-detail-offers .shopBtn')]
         .some(link => link.href.includes('16964_') && link.href.includes('_518245_')) };
   });
-  assert(details.name && details.links, 'detail must show product identity and official TradeTracker site ID');
+  assert(!/flex holder|bestekmand|glazenrek/i.test(details.name),'dishwasher accessory must not be shown as a complete dishwasher');
+  assert(details.name && details.links && details.imageLoaded, 'detail must show product identity and official TradeTracker site ID');
   await evaluate(cdp, () => document.getElementById('closeModal').click());
   await until(() => evaluate(cdp, () => !document.getElementById('sectionOverlay').classList.contains('hidden')
     && document.getElementById('detailModal').classList.contains('hidden')), 'return to filtered catalogue');

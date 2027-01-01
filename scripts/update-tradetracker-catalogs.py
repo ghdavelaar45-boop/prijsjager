@@ -112,6 +112,13 @@ def audioshop_category(p,category):
  if category=='Versterkers & Receivers':return 'Versterkers'
  if category=='HiFi' and 'platenspeler' in name:return 'Platenspelers'
  return category
+def ep_category(name,brand,category):
+ # EP puts these three exact AEG add-ons in the complete dishwasher group.
+ # Preserve the product, price, URL and ID; correct only the known product type.
+ if (category.lower()=='vaatwasmachines' and brand.lower()=='aeg'
+     and re.search(r'\b(?:A1DHFLEXH|A1DHCUTBAS|A9SZGB01)\b',name,re.I)):
+  return 'Vaatwasseraccessoires'
+ return category
 def catalog_id(shop,product_id):
  return str(1000000000000000+int(hashlib.sha256((shop+':'+str(product_id)).encode()).hexdigest()[:12],16))
 
@@ -158,6 +165,7 @@ def build(data,shop,stamp=None):
   stock=prop(p,'stock').lower() in {'ja','yes','1','in stock','op voorraad','true'}
   if shop=='audioshop':
    stock=audioshop_stock(p);category=audioshop_category(p,category)
+  if shop=='ep':category=ep_category(p['name'],prop(p,'brand'),category)
   items.append([str(p.get('name','')).strip(),prop(p,'brand','Overige merken'),category,image,pid,price,money(prop(p,'deliveryCosts_NL') or prop(p,'deliveryCosts')),stock,p['URL']])
  if any(not p[0] for p in items):raise ValueError('Missing product name')
  items.sort(key=lambda p:p[0].casefold());out={};files=[]

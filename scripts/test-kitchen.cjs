@@ -10,6 +10,9 @@ for(const [type,name,expected] of examples)assert.equal(context.classify(type,na
 for(const [type,name,expected] of [
  ['Vaatwasmachines','AEG FFB64627ZW 6000 SatelliteClean Vaatwasser','Vaatwassers'],
  ['Vaatwasmachines','Miele G 7380 SCVi FF','Vaatwassers'],
+ ['Vaatwasseraccessoires','A1DHFLEXH 4in1 Flex Holder',''],
+ ['Vaatwasseraccessoires','AEG A1DHCUTBAS Splitbare Bestekmand',''],
+ ['Vaatwasseraccessoires','AEG A9SZGB01 glazenrek',''],
  ['afvoerslangen voor vaatwasmachines','Afvoerslang voor de vaatwasmachine',''],
  ['Vaatwasmachines','Vaatwasmachine onderdelen',''],
  ['Inductie inbouwkookplaten','AEG HGB64400SB Inductie kookplaat Zwart','Kookplaten'],
@@ -38,7 +41,7 @@ for(const shop of ['coolblue','ep','expert','yorcom','dutchplaza']){
  shops[shop]=0;
  for(const part of m.files){
   const rows=JSON.parse(zlib.gunzipSync(fs.readFileSync(dir+'/'+part.file)));
-  for(const row of rows){const type=context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;}if(shop==='ep'&&row[2]==='Vaatwasmachines'&&!/onderdelen|accessoires|afvoerslangen|filters/i.test(row[0]))assert.equal(type,'Vaatwassers',row[0]);}
+  for(const row of rows){const type=context.classify(row[2],row[0]);if(type){counts[type]++;shops[shop]++;}if(shop==='ep'&&/\b(?:A1DHFLEXH|A1DHCUTBAS|A9SZGB01)\b/i.test(row[0])){assert.equal(row[2],'Vaatwasseraccessoires',row[0]);assert.equal(type,'',row[0]);}if(shop==='ep'&&row[2]==='Vaatwasmachines'&&!/onderdelen|accessoires|afvoerslangen|filters/i.test(row[0]))assert.equal(type,'Vaatwassers',row[0]);}
  }
 }
 assert.ok(Object.values(counts).reduce((a,b)=>a+b,0)>0,'At least one real kitchen product is expected');
