@@ -1,4 +1,4 @@
-import importlib.util
+import importlib.util, tempfile
 from datetime import datetime,timezone
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('drops',Path(__file__).with_name('price-drops.py'))
@@ -20,4 +20,16 @@ c['hobo']['rows'].clear()
 assert len(m.calculate(b,c,result,now)['drops'])==len(m.SHOPS)-2
 assert not m.calculate(a,b,{},datetime(2027,1,1,tzinfo=timezone.utc))['drops']
 assert len(m.snapshot(m.ROOT/'data'))==len(m.SHOPS)
+# No prior valid shop snapshot must not block a repair or create a synthetic price drop.
+partial = dict(a)
+del partial['audioshop']
+drops = m.calculate(partial,b,{},now)['drops']
+assert 'audioshop' not in {x['shop'] for x in drops}
+assert len(drops)==len(m.SHOPS)-1
+with tempfile.TemporaryDirectory() as folder:
+    assert m.snapshot(Path(folder), allow_missing=True)=={}
+    try: m.snapshot(Path(folder))
+    except FileNotFoundError: pass
+    else: raise AssertionError('New snapshot must reject missing catalog')
+
 print('Price-drop checks passed for all configured shops, exact identity, expiry and unavailable products')
