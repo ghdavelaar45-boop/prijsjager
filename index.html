@@ -1133,6 +1133,19 @@ body.sectionPageOpen:not(.detailPageOpen)>#footer{flex-shrink:0}
 body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay .sectionTopIdentity>span{display:none}
 body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay .sectionTop h1{margin:0;color:var(--kh-navy)}
 body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay .sectionTop{background:#f7f9fc;border-bottom:1px solid var(--kh-line)}
+/* Section title bar only: reuse the approved home welcome panel colours. */
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop{background:linear-gradient(112deg,#102841,#1b426b);border-top:4px solid var(--kh-orange);border-bottom:0;color:#fff;border-radius:11px 11px 0 0;gap:12px 20px}
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop h1{color:#fff;font-size:clamp(23px,2.1vw,30px);line-height:1.25;font-weight:700;letter-spacing:-.4px}
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop .sectionMenuBtn{background:transparent;color:#fff;border:1px solid #aebed0;border-radius:8px;font-size:13px}
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop .sectionCloseBtn{background:var(--kh-orange);color:#132e50;border:1px solid var(--kh-orange);border-radius:8px;font-size:13px}
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop .sectionMenuBtn:hover{background:#ffffff18;color:#fff}
+body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop .sectionCloseBtn:hover{background:#ffbb55;border-color:#ffbb55;color:#132e50}
+@media(max-width:600px){
+  body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop{gap:10px}
+  body.sectionPageOpen:not(.detailPageOpen) #sectionOverlay:has(#sectionBody :is(#producten,#keuzehulp,#pastcheck,#accessoires,#werkwijze,#favoritePanel)) .sectionTop h1{font-size:23px}
+}
+
+
 body.sectionPageOpen:not(.detailPageOpen):has(#sectionBody #producten) #hoofdmenu a[href="/?pagina=producten"],
 body.sectionPageOpen:not(.detailPageOpen):has(#sectionBody #keuzehulp) #hoofdmenu a[href="/?pagina=keuzehulp"],
 body.sectionPageOpen:not(.detailPageOpen):has(#sectionBody #pastcheck) #hoofdmenu a[href="/?pagina=pastcheck"],
